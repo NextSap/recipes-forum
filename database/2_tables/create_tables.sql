@@ -85,12 +85,15 @@ CREATE TABLE RECIPE_PRODUCT
     id_recipe  NUMBER        NOT NULL,
     id_product NUMBER        NOT NULL,
     quantity   NUMBER(10, 2) NOT NULL,
+    id_unit    NUMBER        NOT NULL,
     CONSTRAINT pk_recipes_product PRIMARY KEY (id_recipe, id_product),
     CONSTRAINT chk_rp_quantity CHECK (quantity > 0),
     CONSTRAINT fk_rp_recipes FOREIGN KEY (id_recipe)
         REFERENCES RECIPES (id_recipe) ON DELETE CASCADE,
     CONSTRAINT fk_rp_product FOREIGN KEY (id_product)
-        REFERENCES PRODUCTS (id_product)
+        REFERENCES PRODUCTS (id_product),
+    CONSTRAINT fk_rp_unit FOREIGN KEY (id_unit)
+        REFERENCES STOCK_UNIT (id_unit)
 );
 
 CREATE TABLE RECIPE_TAG
