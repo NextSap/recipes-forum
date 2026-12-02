@@ -146,7 +146,7 @@ CREATE TABLE AUDIT_LOG (
     CONSTRAINT fk_audit_user FOREIGN KEY (email)
         REFERENCES users (email) ON DELETE SET NULL,
     CONSTRAINT chk_audit_op CHECK (
-        operation_type IN ('PUBLISH', 'REJECT', 'ARCHIVE', 'DELETE', 'ROLE_CHANGE')
+        operation_type IN ('PUBLISH', 'REJECT', 'ARCHIVE', 'DELETE', 'ROLE_CHANGE', 'UPDATE', 'CREATE')
     )
     CONSTRAINT chk_audit_op_diff_value CHECK (old_value <> new_value)
 );
