@@ -61,6 +61,7 @@ CREATE TABLE RECIPE
     version          NUMBER    DEFAULT 1 NOT NULL,
     
     CONSTRAINT chk_recipe_views_count CHECK (views_count >=0),
+    CONSTRAINT chk_recipe_version CHECK (version >=1),
     CHECK (publication_date IS NULL OR publication_date >= creation_date),
     
     CONSTRAINT fk_recipe_status FOREIGN KEY (id_status)
