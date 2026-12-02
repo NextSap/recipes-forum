@@ -1,5 +1,5 @@
 -- ==========================================================
--- 1. STATUTS
+-- 1. STATUSES
 -- ==========================================================
 INSERT INTO STATUS (id_status, name) VALUES (1, 'DRAFT');
 INSERT INTO STATUS (id_status, name) VALUES (2, 'TO_VALIDATE');
