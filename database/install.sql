@@ -1,20 +1,34 @@
-SET SERVEROUTPUT ON;
+-- 1. Scheme cleaning
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('1. Scheme cleaning');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@1_drop/drop_tables.sql
 
-PROMPT ======================================================
-PROMPT 1. Scheme cleaning
-PROMPT ======================================================
-@@1_drop/drop_tables.sql
+-- 2. Tables creation
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('2. Tables creation');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@2_tables/create_tables.sql
 
-PROMPT ======================================================
-PROMPT 2. Tables creation
-PROMPT ======================================================
-@@2_tables/create_tables.sql
+-- 3. Tables population
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('3. Tables population');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@7_populate/populate.sql
 
-PROMPT ======================================================
-PROMPT 3. Tables population
-PROMPT ======================================================
-@@7_populate/populate.sql
-
-PROMPT ======================================================
-PROMPT Scheme successfully installed
-PROMPT ======================================================
+-- Fin
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('Scheme successfully installed');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
