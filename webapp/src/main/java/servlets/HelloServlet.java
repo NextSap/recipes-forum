@@ -1,4 +1,4 @@
-package be.lesdatlon.webapp;
+package servlets;
 
 import java.io.*;
 import jakarta.servlet.http.*;
