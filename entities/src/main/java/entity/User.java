@@ -1,4 +1,4 @@
-package be.lesdalton;
+package entity;
 
 public class User {
 
