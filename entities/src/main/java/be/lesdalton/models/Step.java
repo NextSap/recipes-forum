@@ -5,6 +5,9 @@ public class Step {
     private int order_number;
     private String instruction;
 
+    public Step() {
+    }
+
     public Step(int order_number, String instruction) {
         this.order_number = order_number;
         this.instruction = instruction;
@@ -16,5 +19,13 @@ public class Step {
 
     public String getInstruction() {
         return instruction;
+    }
+
+    public void setOrderNumber(int order_number) {
+        this.order_number = order_number;
+    }
+
+    public void setInstruction(String instruction) {
+        this.instruction = instruction;
     }
 }

@@ -3,9 +3,12 @@ package be.lesdalton.models;
 public class RecipeProduct {
     private Product product;
     private StockUnit stockUnit;
-    private int quantity;
+    private double quantity;
 
-    public RecipeProduct(Product product, StockUnit stockUnit, int quantity) {
+    public RecipeProduct() {
+    }
+
+    public RecipeProduct(Product product, StockUnit stockUnit, double quantity) {
         this.product = product;
         this.stockUnit = stockUnit;
         this.quantity = quantity;
@@ -19,7 +22,19 @@ public class RecipeProduct {
         return stockUnit;
     }
 
-    public int getQuantity() {
+    public double getQuantity() {
         return quantity;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public void setStockUnit(StockUnit stockUnit) {
+        this.stockUnit = stockUnit;
+    }
+
+    public void setQuantity(double quantity) {
+        this.quantity = quantity;
     }
 }
