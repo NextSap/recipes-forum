@@ -1,10 +1,13 @@
 package be.lesdalton.models;
 
-import java.util.Objects;
-
 public class Tag {
     private int id_tag;
     private String name;
+
+    public Tag(int id_tag, String name) {
+        this.id_tag = id_tag;
+        this.name = name;
+    }
 
     public int getId() {
         return id_tag;

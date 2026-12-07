@@ -1,5 +1,6 @@
 package be.lesdalton.models;
 
+import java.sql.Blob;
 import java.util.Date;
 import java.util.List;
 
@@ -10,11 +11,59 @@ public class Recipe {
     private Date creation_date;
     private Date publication_date;
     private int views_count;
-    private String photo;
+    private Blob photo;
     private int version;
     private Status status;
     private User user;
     private List<Tag> tags;
     private List<RecipeProduct> recipeProducts;
     private List<Step> steps;
+
+    public Recipe(String name, String description, Date publication_date, Blob photo, Status status, User user, List<Tag> tags, List<RecipeProduct> recipeProducts, List<Step> steps) {
+        this.name = name;
+        this.description = description;
+        this.publication_date = publication_date;
+        this.photo = photo;
+        this.status = status;
+        this.user = user;
+        this.tags = tags;
+        this.recipeProducts = recipeProducts;
+        this.steps = steps;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Date getPublicationDate() {
+        return publication_date;
+    }
+
+    public Blob getPhoto() {
+        return photo;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public List<Step> getSteps() {
+        return steps;
+    }
+
+    public List<RecipeProduct> getRecipeProducts() {
+        return recipeProducts;
+    }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
 }
