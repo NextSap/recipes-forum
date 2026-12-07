@@ -112,13 +112,13 @@ textarea {
     min-height: 84px;
 }
 
-.families-grid {
+.tags-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-.family-pill {
+.tag-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -133,11 +133,11 @@ textarea {
     transition: all 0.15s ease;
 }
 
-.family-pill:hover {
+.tag-pill:hover {
     border-color: #B8B2A8;
 }
 
-.family-pill input[type="checkbox"] {
+.tag-pill input[type="checkbox"] {
     accent-color: var(--accent-rust);
     width: 15px;
     height: 15px;
@@ -175,9 +175,9 @@ input[type="file"]::file-selector-button {
     margin-bottom: 12px;
 }
 
-.ingredient-row {
+.product-row {
     display: grid;
-    grid-template-columns: 1fr 100px 42px;
+    grid-template-columns: 0.9fr 100px 150px 30px;
     gap: 10px;
     align-items: center;
 }

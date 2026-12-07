@@ -6,16 +6,18 @@ window.onload = () => {
 
 function addProductRow() {
     const container = document.getElementById('productsContainer');
-    const template = document.getElementById('productSelectTemplate');
+    const productTemplate = document.getElementById('productSelectTemplate');
+    const unitTemplate = document.getElementById('unitSelectTemplate');
 
     const row = document.createElement('div');
     row.className = 'product-row';
 
-    const selectClone = template.content.cloneNode(true);
+    const productSelectClone = productTemplate.content.cloneNode(true);
+    const unitSelectClone = unitTemplate.content.cloneNode(true);
 
     const qtyInput = document.createElement('input');
     qtyInput.type = 'number';
-    qtyInput.name = 'quantites[]';
+    qtyInput.name = 'quantities[]';
     qtyInput.classList.add("quantity-input");
     qtyInput.min = '0.001';
     qtyInput.step = 'any';
@@ -30,8 +32,9 @@ function addProductRow() {
         removeProductRow(this);
     };
 
-    row.appendChild(selectClone);
+    row.appendChild(productSelectClone);
     row.appendChild(qtyInput);
+    row.appendChild(unitSelectClone);
     row.appendChild(removeBtn);
 
     container.appendChild(row);
@@ -43,7 +46,7 @@ function removeProductRow(button) {
         button.closest('.product-row').remove();
     } else {
         const row = button.closest('.product-row');
-        row.querySelector('select').value = '';
+        row.querySelectorAll('select').forEach(select => select.value = '');
         row.querySelector('input').value = '1';
     }
 }
@@ -117,14 +120,31 @@ function recipeFormValidateInputs() {
     if (description.length > 4000)
         errorMessages.push("La description doit être inférieure à 4000 caractères");
 
-    // Products
-    const productQuantities = document.getElementsByClassName("quantity-input");
-    if (productQuantities.length === 0)
+    // Tags
+    const checkedTags = document.querySelectorAll('input[name="tags"]:checked');
+    if (checkedTags.length === 0)
+        errorMessages.push("Au moins un tag est requis");
+
+    // Products, Quantities & Units
+    const productRows = document.querySelectorAll('#productsContainer .product-row');
+    if (productRows.length === 0)
         errorMessages.push("Au moins un produit est requis");
-    for (let i = 0; i < productQuantities.length; i++) {
-        const productQuantity = productQuantities.value;
-        if (productQuantity <= 0)
+
+    for (let i = 0; i < productRows.length; i++) {
+        const row = productRows[i];
+        const productSelect = row.querySelector('select[name="productIds[]"]');
+        const qtyInput = row.querySelector('.quantity-input');
+        const unitSelect = row.querySelector('select[name="unitIds[]"]');
+
+        if (!productSelect || productSelect.value === "")
+            errorMessages.push(`Veuillez sélectionner un ingrédient à la ligne ${i + 1}`);
+
+        const productQuantity = parseFloat(qtyInput.value);
+        if (isNaN(productQuantity) || productQuantity <= 0)
             errorMessages.push(`La quantité du produit ${i + 1} doit être supérieure à 0`);
+
+        if (!unitSelect || unitSelect.value === "")
+            errorMessages.push(`Veuillez sélectionner une unité de mesure à la ligne ${i + 1}`);
     }
 
     // Steps
@@ -132,7 +152,7 @@ function recipeFormValidateInputs() {
     if (steps.length === 0)
         errorMessages.push("Au moins une étape est requise");
     for (let i = 0; i < steps.length; i++) {
-        const stepInstruction = steps[i].value;
+        const stepInstruction = steps[i].value.trim();
         if (stepInstruction.length === 0)
             errorMessages.push(`La description de l'étape ${i + 1} est requise`);
         if (stepInstruction.length > 4000)
@@ -141,10 +161,14 @@ function recipeFormValidateInputs() {
 
     return {
         isError: errorMessages.length !== 0,
-        message: "Error: " + errorMessages.join("\n")
+        message: "Error:\n" + errorMessages.join("\n")
     }
 }
 
 function showErrorMessage(message) {
-    // TODO
+    const errorBox = document.getElementById("formErrorBox");
+    if (errorBox) {
+        errorBox.textContent = message;
+        errorBox.style.display = message ? 'block' : 'none';
+    }
 }

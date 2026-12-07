@@ -3,12 +3,16 @@
 <%@ page import="be.lesdalton.models.Tag" %>
 <%@ page import="be.lesdalton.models.Product" %>
 <%@ page import="java.util.ArrayList" %>
+<%@ page import="be.lesdalton.models.StockUnit" %>
 
 <%
     Object tagsObject = request.getAttribute("tags");
     Object productsObject = request.getAttribute("products");
+    Object stockUnitsObject = request.getAttribute("stockUnits");
+
     List<Tag> tags = tagsObject != null ? (List<Tag>) tagsObject : new ArrayList<>();
     List<Product> products = productsObject != null ? (List<Product>) productsObject : new ArrayList<>();
+    List<StockUnit> stockUnits = stockUnitsObject != null ? (List<StockUnit>) stockUnitsObject : new ArrayList<>();
     String contextPath = request.getContextPath();
 %>
 
@@ -24,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="<%= contextPath %>/src/main/webapp/styles/create-recipe.css">
+    <link rel="stylesheet" href="<%= contextPath %>/styles/create-recipe.css">
     <script src="<%= contextPath %>/js/create-recipe.js" defer></script>
 </head>
 <body>
@@ -39,7 +43,7 @@
     </header>
 
     <div class="form-card">
-        <form id="recipeForm" action="<%= contextPath %>/recipes/save" method="post" enctype="multipart/form-data">
+        <form id="recipeForm" method="post">
 
             <!-- Title -->
             <div class="form-group">
@@ -85,14 +89,13 @@
                 </div>
 
                 <!-- New product in database -->
-                <form id="newProductForm" class="quick-add-box" style="display: none; margin-top: 12px;"
-                      action="<%= contextPath %>/products/save" method="post">
+                <div id="newProductForm" class="quick-add-box" style="display: none; margin-top: 12px;">
                     <input type="text" id="newProductName" placeholder="Nom (ex: Farine d'épeautre)"/>
                     <input type="text" id="newProductUnit" placeholder="Unité de mesure"/>
-                    <button type="submit" form="newProductForm" class="btn-secondary">
+                    <button type="button" form="newProductForm" class="btn-secondary">
                         Créer et sélectionner
                     </button>
-                </form>
+                </div>
             </div>
 
             <!-- Steps -->
@@ -106,6 +109,7 @@
             <!-- Submit button -->
             <div class="form-actions">
                 <button type="submit" class="btn-primary">Enregistrer le brouillon</button>
+                <p id="formErrorBox" class="error-banner"></p>
             </div>
 
         </form>
@@ -121,6 +125,22 @@
         %>
         <option value="<%= product.getId() %>">
             <%= product.getName() %>
+        </option>
+        <%
+            }
+        %>
+    </select>
+</template>
+
+<!-- Add stock unit template -->
+<template id="unitSelectTemplate">
+    <select name="unitIds[]">
+        <option value="">Unité</option>
+        <%
+            for (StockUnit unit : stockUnits) {
+        %>
+        <option value="<%= unit.getId() %>">
+            <%= unit.getUnitReference() %>
         </option>
         <%
             }
