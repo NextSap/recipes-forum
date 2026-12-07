@@ -1,5 +1,7 @@
 package be.lesdalton.models;
 
+import be.lesdalton.dao.Dao;
+
 import java.sql.Blob;
 import java.util.Date;
 import java.util.List;
@@ -65,5 +67,9 @@ public class Recipe {
 
     public List<Tag> getTags() {
         return tags;
+    }
+
+    public boolean save(Dao<Integer, Recipe> dao) {
+        return dao.save(this);
     }
 }

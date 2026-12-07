@@ -1,5 +1,6 @@
 package be.lesdatlon.api.dao;
 
+import be.lesdalton.dao.Dao;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
