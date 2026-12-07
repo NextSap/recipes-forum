@@ -1,0 +1,55 @@
+package be.lesdalton.mapper;
+
+import be.lesdalton.dto.requests.RecipeCreateRequestDto;
+import be.lesdalton.models.*;
+
+import java.util.List;
+
+public class RecipeMapper {
+
+    public static Recipe toEntity(RecipeCreateRequestDto dto) {
+        Recipe recipe = new Recipe();
+        recipe.setName(dto.getName());
+        recipe.setDescription(dto.getDescription());
+        recipe.setPhoto(dto.getPhoto());
+
+        User user = new User();
+        user.setEmail(dto.getUserEmail());
+        recipe.setUser(user);
+
+        // Steps
+        List<Step> steps = dto.getSteps() != null ? dto.getSteps().stream().map(s -> {
+            Step step = new Step();
+            step.setOrderNumber(s.getOrderNumber());
+            step.setInstruction(s.getInstruction());
+            return step;
+        }).toList() : List.of();
+        recipe.setSteps(steps);
+
+        // RecipeProducts
+        List<RecipeProduct> products = dto.getRecipeProducts() != null ? dto.getRecipeProducts().stream().map(rpDto -> {
+            RecipeProduct rp = new RecipeProduct();
+            Product product = new Product();
+            product.setId(rpDto.getProductId());
+            rp.setProduct(product);
+
+            rp.setQuantity(rpDto.getQuantity());
+
+            StockUnit unit = new StockUnit();
+            unit.setId(rpDto.getStockUnitId());
+            rp.setStockUnit(unit);
+            return rp;
+        }).toList() : List.of();
+        recipe.setRecipeProducts(products);
+
+        // Tags
+        List<Tag> tags = dto.getTagsIds() != null ? dto.getTagsIds().stream().map(id -> {
+            Tag tag = new Tag();
+            tag.setId(id);
+            return tag;
+        }).toList() : List.of();
+        recipe.setTags(tags);
+
+        return recipe;
+    }
+}
