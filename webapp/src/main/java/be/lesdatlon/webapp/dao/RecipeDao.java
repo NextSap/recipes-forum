@@ -1,11 +1,9 @@
 package be.lesdatlon.webapp.dao;
 
-import jakarta.annotation.PostConstruct;
+import be.lesdalton.dto.requests.RecipeCreateRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.json.bind.Jsonb;
 import be.lesdalton.models.Recipe;
-import jakarta.json.bind.JsonbBuilder;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -13,20 +11,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Optional;
 
-@ApplicationScoped
-public class RecipeDao implements Dao<Integer, Recipe> {
+public class RecipeDao {
 
-    private static final String ENDPOINT = "/recipe"; // TODO: get base url api from env
-    private HttpClient httpClient;
-    private Jsonb jsonb;
+    private static final String ENDPOINT = "http://localhost:8080/api/recipe"; // TODO: get base url api from env
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @PostConstruct
-    public void init() {
-        httpClient = HttpClient.newHttpClient();
-        jsonb = JsonbBuilder.create();
-    }
-
-    @Override
     public Optional<Recipe> findById(Integer id) {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(ENDPOINT + "/" + id))
@@ -35,16 +25,34 @@ public class RecipeDao implements Dao<Integer, Recipe> {
 
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            return Optional.ofNullable(jsonb.fromJson(response.body(), Recipe.class));
+            return Optional.ofNullable(objectMapper.readValue(response.body(), Recipe.class));
         } catch (Exception exception) {
             // TODO handle exception
         }
         return Optional.empty();
     }
 
+    public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
+
+            HttpRequest apiRequest = HttpRequest.newBuilder()
+                    .uri(URI.create(ENDPOINT))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> apiResponse = httpClient.send(apiRequest, HttpResponse.BodyHandlers.ofString());
+
+            return apiResponse.statusCode() == 201;
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return false;
+    }
+
     @PreDestroy
-    public void destroy() throws Exception {
+    public void destroy() {
         httpClient.close();
-        jsonb.close();
     }
 }

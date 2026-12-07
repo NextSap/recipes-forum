@@ -67,7 +67,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             }
 
             statement.setBlob(4, recipe.getPhoto());
-            statement.setInt(5, recipe.getStatus().getId());
+            statement.setInt(5, 1);
             statement.setString(6, recipe.getUser().getEmail());
             statement.setArray(7, stepsArray);
             statement.setArray(8, recipeProductsArray);
@@ -76,7 +76,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
 
             statement.execute();
             int generatedId = statement.getInt(10);
-            // recipe.setId(generatedId);
+            recipe.setId(generatedId);
 
             return true;
         } catch (SQLException e) {
