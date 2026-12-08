@@ -11,6 +11,7 @@ import oracle.jdbc.OracleConnection;
 
 import java.sql.*;
 import java.util.List;
+import java.util.Objects;
 
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
@@ -43,24 +44,24 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             Struct[] recipeProductsTab = new Struct[products.size()];
             for (int i = 0; i < products.size(); i++) {
                 RecipeProduct rp = products.get(i);
-    Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
-    Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
+                Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
+                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
 
-    recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
-            productId,
-            rp.getQuantity(),
-            stockUnitId
-    });
+                recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
+                        productId,
+                        rp.getQuantity(),
+                        stockUnitId
+                });
             }
             recipeProductsArray = oracleConnection.createOracleArray("T_RECIPE_PRODUCT_TAB", recipeProductsTab);
 
             // Get a list of the tag ids
-           List<Tag> tags = recipe.getTags() != null ? recipe.getTags() : List.of();
-Integer[] tagIds = tags.stream()
-        .filter(t -> t != null && t.getId() != null)
-        .map(Tag::getId)
-        .toArray(Integer[]::new);
-tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
+            List<Tag> tags = recipe.getTags() != null ? recipe.getTags() : List.of();
+            Integer[] tagIds = tags.stream()
+                    .filter(Objects::nonNull)
+                    .map(Tag::getId)
+                    .toArray(Integer[]::new);
+            tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
 
             statement.setString(1, recipe.getName());
             statement.setString(2, recipe.getDescription());
@@ -85,13 +86,12 @@ tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
 
             return true;
         } catch (SQLException e) {
-            System.err.println( 
-                     "RecipeDao.save - Erreur SQL [code=" + e.getErrorCode()
-                        + ", state=" + e.getSQLState()
-                        + "] pour la recette '" + recipe.getName() + "' : " + e.getMessage()
-    );
-    throw new IllegalStateException("Échec de l'enregistrement de la recette en base de données", e);
-}
+            System.err.println(
+                    "RecipeDao.save - Erreur SQL [code=" + e.getErrorCode()
+                            + ", state=" + e.getSQLState()
+                            + "] pour la recette '" + recipe.getName() + "' : " + e.getMessage()
+            );
+            throw new IllegalStateException("Échec de l'enregistrement de la recette en base de données", e);
         } finally {
             freeQuietly(stepsArray, "stepsArray");
             freeQuietly(recipeProductsArray, "recipeProductsArray");
@@ -99,16 +99,16 @@ tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
         }
     }
 
-   private void freeQuietly(Array array, String arrayName) {
-    if (array != null) {
-        try {
-            array.free();
-        } catch (SQLException e) {
-            System.err.println(
-                    "RecipeDao.freeQuietly - Impossible de libérer '" + arrayName
-                            + "' [code=" + e.getErrorCode() + "] : " + e.getMessage()
-            );
+    private void freeQuietly(Array array, String arrayName) {
+        if (array != null) {
+            try {
+                array.free();
+            } catch (SQLException e) {
+                System.err.println(
+                        "RecipeDao.freeQuietly - Impossible de libérer '" + arrayName
+                                + "' [code=" + e.getErrorCode() + "] : " + e.getMessage()
+                );
+            }
         }
     }
-}
 }
