@@ -24,9 +24,10 @@
          <tr>
            <th>Email</th>
            <td><input type="email"
-                id="login"
-                name="login"
-                required/></td>
+                id="email"
+                name="email"
+                required
+                value="${loginValue}"/></td>
          </tr>
          <tr>
            <th>mot de passe</th>
