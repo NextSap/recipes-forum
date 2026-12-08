@@ -57,6 +57,6 @@ INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_va
 VALUES ('admin@admin.com', 'ROLE_CHANGE', 'ADMINISTRATOR', 'admin@admin.com', 'USER', 'ADMINISTRATOR');
 
 INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_value, new_value)
-VALUES ('modo@modo.com', 'ROLE_CHANGE', 'MODERATOR', 'modo@modo.com', 'USER', 'MODERATOR');
+VALUES ('admin@admin.com', 'ROLE_CHANGE', 'MODERATOR', 'modo@modo.com', 'USER', 'MODERATOR');
 
 COMMIT;
