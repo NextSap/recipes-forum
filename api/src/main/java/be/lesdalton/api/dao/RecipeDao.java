@@ -17,7 +17,7 @@ import java.util.Objects;
 public class RecipeDao implements Dao<Integer, Recipe> {
     @Override
     public boolean save(Recipe recipe) {
-        String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?,?)}";
+        String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?)}";
 
         Array stepsArray = null;
         Array recipeProductsArray = null;
@@ -73,15 +73,14 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             }
 
             statement.setBlob(4, recipe.getPhoto());
-            statement.setInt(5, 1);
-            statement.setString(6, recipe.getUser().getEmail());
-            statement.setArray(7, stepsArray);
-            statement.setArray(8, recipeProductsArray);
-            statement.setArray(9, tagsArray);
-            statement.registerOutParameter(10, Types.INTEGER);
+            statement.setString(5, recipe.getUser().getEmail());
+            statement.setArray(6, stepsArray);
+            statement.setArray(7, recipeProductsArray);
+            statement.setArray(8, tagsArray);
+            statement.registerOutParameter(9, Types.INTEGER);
 
             statement.execute();
-            int generatedId = statement.getInt(10);
+            int generatedId = statement.getInt(9);
             recipe.setId(generatedId);
 
             return true;
