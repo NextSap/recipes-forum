@@ -107,9 +107,9 @@ public class CreateRecipeServlet extends HttpServlet {
     // Temporary method, will be replaced by call api when implemented
     private List<Tag> getMockTags() {
         return List.of(
-                new Tag(1, "ENTREE"),
-                new Tag(2, "PLAT"),
-                new Tag(3, "DESSERT")
+                new Tag(1, "Entrée"),
+                new Tag(2, "Plat"),
+                new Tag(3, "Dessert")
         );
     }
 

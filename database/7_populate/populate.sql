@@ -10,9 +10,9 @@ INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 -- ==========================================================
 -- 2. TAGS
 -- ==========================================================
-INSERT INTO TAG (name) VALUES ('ENTREE');
-INSERT INTO TAG (name) VALUES ('PLAT');
-INSERT INTO TAG (name) VALUES ('DESSERT');
+INSERT INTO TAG (name) VALUES ('Entrée');
+INSERT INTO TAG (name) VALUES ('Plat');
+INSERT INTO TAG (name) VALUES ('Dessert');
 
 -- ==========================================================
 -- 3. STOCK_UNIT
