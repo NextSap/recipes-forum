@@ -1,4 +1,4 @@
-package be.lesdatlon.webapp.servlets;
+package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipeProductDto;
@@ -6,7 +6,7 @@ import be.lesdalton.dto.StepDto;
 import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import be.lesdalton.models.Tag;
-import be.lesdatlon.webapp.dao.RecipeDao;
+import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

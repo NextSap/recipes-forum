@@ -1,4 +1,4 @@
-package be.lesdatlon.webapp.dao;
+package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import com.fasterxml.jackson.databind.ObjectMapper;

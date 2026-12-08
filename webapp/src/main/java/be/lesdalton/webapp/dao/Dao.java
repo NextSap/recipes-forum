@@ -1,4 +1,4 @@
-package be.lesdatlon.webapp.dao;
+package be.lesdalton.webapp.dao;
 
 import java.util.ArrayList;
 import java.util.List;
