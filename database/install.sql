@@ -44,11 +44,10 @@ END;
 /
 @7_populate/populate.sql
 
--- Fin
+-- End
 BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
     DBMS_OUTPUT.PUT_LINE('Scheme successfully installed');
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
-/
 /

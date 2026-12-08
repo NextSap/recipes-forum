@@ -54,7 +54,9 @@ INSERT INTO ADMINISTRATOR (email) VALUES ('admin@admin.com');
 INSERT INTO MODERATOR (email) VALUES ('modo@modo.com');
 
 INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_value, new_value)
-VALUES ('admin@admin.com', 'ROLE_CHANGE', 'ADMINISTRATOR', '?', 'USER', 'ADMINISTRATOR');
+VALUES ('admin@admin.com', 'ROLE_CHANGE', 'ADMINISTRATOR', 'admin@admin.com', 'USER', 'ADMINISTRATOR');
 
 INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_value, new_value)
-VALUES ('modo@modo.com', 'ROLE_CHANGE', 'MODERATOR', '?', 'USER', 'MODERATOR');
+VALUES ('modo@modo.com', 'ROLE_CHANGE', 'MODERATOR', 'modo@modo.com', 'USER', 'MODERATOR');
+
+COMMIT;
