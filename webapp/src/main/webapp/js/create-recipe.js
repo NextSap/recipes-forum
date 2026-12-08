@@ -161,7 +161,7 @@ function recipeFormValidateInputs() {
 
     return {
         isError: errorMessages.length !== 0,
-        message: "Error:\n" + errorMessages.join("\n")
+        message: "Erreurr:\n" + errorMessages.join("\n")
     }
 }
 
