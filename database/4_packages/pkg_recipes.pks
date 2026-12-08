@@ -14,3 +14,4 @@ CREATE OR REPLACE PACKAGE pkg_recipes AS
     );
 
 END pkg_recipes;
+/

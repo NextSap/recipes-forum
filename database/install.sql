@@ -23,7 +23,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
 /
-@3_tables/create_types.sql
+@3_types/create_types.sql
 
 -- 4. Packages creation
 BEGIN
@@ -32,8 +32,8 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
 /
-@4_packages/pkg_recipes.pkb
 @4_packages/pkg_recipes.pks
+@4_packages/pkg_recipes.pkb
 
 -- 5. Tables population
 BEGIN
@@ -50,4 +50,5 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Scheme successfully installed');
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
+/
 /
