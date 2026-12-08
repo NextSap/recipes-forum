@@ -1,6 +1,6 @@
 package be.lesdalton.mapper;
 
-import be.lesdalton.dto.requests.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.models.*;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package be.lesdalton.dto.requests;
+package be.lesdalton.dto;
 
 public class StepDto {
     private int orderNumber;

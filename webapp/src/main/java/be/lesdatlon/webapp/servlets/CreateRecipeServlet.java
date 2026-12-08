@@ -1,8 +1,8 @@
 package be.lesdatlon.webapp.servlets;
 
-import be.lesdalton.dto.requests.RecipeCreateRequestDto;
-import be.lesdalton.dto.requests.RecipeProductDto;
-import be.lesdalton.dto.requests.StepDto;
+import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipeProductDto;
+import be.lesdalton.dto.StepDto;
 import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import be.lesdalton.models.Tag;

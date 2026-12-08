@@ -1,4 +1,4 @@
-package be.lesdalton.dto.requests;
+package be.lesdalton.dto;
 
 import java.sql.Blob;
 import java.util.List;

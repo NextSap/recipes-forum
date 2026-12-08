@@ -1,6 +1,6 @@
 package be.lesdatlon.api.resources;
 
-import be.lesdalton.dto.requests.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdatlon.api.dao.RecipeDao;

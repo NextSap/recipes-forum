@@ -1,6 +1,6 @@
 package be.lesdatlon.webapp.dao;
 
-import be.lesdalton.dto.requests.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipeCreateRequestDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
