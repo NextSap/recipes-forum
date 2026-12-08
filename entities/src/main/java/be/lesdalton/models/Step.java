@@ -8,11 +8,6 @@ public class Step {
     public Step() {
     }
 
-    public Step(int order_number, String instruction) {
-        this.order_number = order_number;
-        this.instruction = instruction;
-    }
-
     public int getOrderNumber() {
         return order_number;
     }

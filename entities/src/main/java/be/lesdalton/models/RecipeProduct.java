@@ -8,12 +8,6 @@ public class RecipeProduct {
     public RecipeProduct() {
     }
 
-    public RecipeProduct(Product product, StockUnit stockUnit, double quantity) {
-        this.product = product;
-        this.stockUnit = stockUnit;
-        this.quantity = quantity;
-    }
-
     public Product getProduct() {
         return product;
     }

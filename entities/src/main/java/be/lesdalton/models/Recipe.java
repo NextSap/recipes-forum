@@ -24,18 +24,6 @@ public class Recipe {
     public Recipe() {
     }
 
-    public Recipe(String name, String description, Date publication_date, Blob photo, Status status, User user, List<Tag> tags, List<RecipeProduct> recipeProducts, List<Step> steps) {
-        this.name = name;
-        this.description = description;
-        this.publication_date = publication_date;
-        this.photo = photo;
-        this.status = status;
-        this.user = user;
-        this.tags = tags;
-        this.recipeProducts = recipeProducts;
-        this.steps = steps;
-    }
-
     public int getId() {
         return id_recipe;
     }
@@ -56,10 +44,6 @@ public class Recipe {
         return photo;
     }
 
-    public Status getStatus() {
-        return status;
-    }
-
     public User getUser() {
         return user;
     }
@@ -76,47 +60,29 @@ public class Recipe {
         return tags;
     }
 
-    public boolean save(Dao<Integer, Recipe> dao) {
-        return dao.save(this);
-    }
-
     public void setId(int id_recipe) {
         this.id_recipe = id_recipe;
     }
 
     public void setName(String name) {
+        if(name == null || name.isEmpty() || name.length() > 200)
+            throw new IllegalArgumentException("Name should be between 1 and 200 characters");
         this.name = name;
     }
 
     public void setDescription(String description) {
+        if(description == null || description.isEmpty() || description.length() > 4000)
+            throw new IllegalArgumentException("Description should be between 1 and 4000 characters");
         this.description = description;
-    }
-
-    public void setCreation_date(Date creation_date) {
-        this.creation_date = creation_date;
-    }
-
-    public void setPublication_date(Date publication_date) {
-        this.publication_date = publication_date;
-    }
-
-    public void setViews_count(int views_count) {
-        this.views_count = views_count;
     }
 
     public void setPhoto(Blob photo) {
         this.photo = photo;
     }
 
-    public void setVersion(int version) {
-        this.version = version;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
-    }
-
     public void setUser(User user) {
+        if(user == null)
+            throw new IllegalArgumentException("User cannot be null");
         this.user = user;
     }
 
@@ -130,5 +96,9 @@ public class Recipe {
 
     public void setSteps(List<Step> steps) {
         this.steps = steps;
+    }
+
+    public boolean save(Dao<Integer, Recipe> dao) {
+        return dao.save(this);
     }
 }

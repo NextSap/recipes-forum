@@ -9,10 +9,6 @@ public class User {
     public User() {
     }
 
-    public User(String email) {
-        this.email = email;
-    }
-
     public String getEmail() {
         return email;
     }

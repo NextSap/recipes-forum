@@ -8,8 +8,4 @@ public class Status {
         this.id_status = id_status;
         this.name = name;
     }
-
-    public int getId() {
-        return id_status;
-    }
 }

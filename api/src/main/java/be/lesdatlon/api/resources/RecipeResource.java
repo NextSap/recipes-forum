@@ -23,7 +23,7 @@ public class RecipeResource {
     public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto) {
         try {
             Recipe recipe = RecipeMapper.toEntity(recipeCreateRequestDto);
-            boolean isSaved = recipeDao.save(recipe);
+            boolean isSaved = recipe.save(recipeDao);
 
             if (isSaved) {
                 return Response.status(Response.Status.CREATED)
