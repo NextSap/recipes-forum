@@ -1,9 +1,9 @@
-package be.lesdatlon.api.resources;
+package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
-import be.lesdatlon.api.dao.RecipeDao;
+import be.lesdalton.api.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

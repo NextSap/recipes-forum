@@ -1,4 +1,4 @@
-package be.lesdatlon.api.config;
+package be.lesdalton.api.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

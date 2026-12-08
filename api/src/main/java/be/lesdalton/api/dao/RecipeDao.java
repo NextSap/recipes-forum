@@ -1,11 +1,11 @@
-package be.lesdatlon.api.dao;
+package be.lesdalton.api.dao;
 
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
 import be.lesdalton.models.Tag;
-import be.lesdatlon.api.config.Database;
+import be.lesdalton.api.config.Database;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 
