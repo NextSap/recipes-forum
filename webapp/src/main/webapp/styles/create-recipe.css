@@ -1,0 +1,321 @@
+:root {
+    --bg-page: #FAF8F5;
+    --bg-card: #FFFFFF;
+    --text-primary: #1F1D1B;
+    --text-secondary: #6E6A66;
+    --border-color: #DCD7D0;
+    --accent-rust: #9F3D22;
+    --accent-rust-hover: #83311B;
+    --radius-card: 16px;
+    --radius-input: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    padding: 32px 16px 64px;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 24px;
+    transition: color 0.15s ease;
+}
+
+.back-link:hover {
+    color: var(--text-primary);
+}
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.form-card {
+    background-color: var(--bg-card);
+    border: 1px solid #EBE6DF;
+    border-radius: var(--radius-card);
+    padding: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.925rem;
+    color: var(--text-primary);
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-input);
+    padding: 10px 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent-rust);
+    box-shadow: 0 0 0 1px var(--accent-rust);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 84px;
+}
+
+.tags-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background-color: #FFFFFF;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+}
+
+.tag-pill:hover {
+    border-color: #B8B2A8;
+}
+
+.tag-pill input[type="checkbox"] {
+    accent-color: var(--accent-rust);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.file-input-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-input);
+    padding: 8px 12px;
+    background-color: #FFFFFF;
+}
+
+input[type="file"] {
+    width: 100%;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+input[type="file"]::file-selector-button {
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+.dynamic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.product-row {
+    display: grid;
+    grid-template-columns: 0.9fr 100px 150px 30px;
+    gap: 10px;
+    align-items: center;
+}
+
+.step-row {
+    display: grid;
+    grid-template-columns: 20px 1fr 42px;
+    gap: 10px;
+    align-items: center;
+}
+
+.step-number {
+    color: var(--accent-rust);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.step-row textarea {
+    min-height: 54px;
+}
+
+.btn-remove {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-input);
+    color: var(--text-primary);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.step-row .btn-remove {
+    height: 54px;
+}
+
+.btn-remove:hover {
+    background-color: #F7F4F0;
+    border-color: #B8B2A8;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-input);
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+    background-color: #F7F4F0;
+}
+
+.form-actions {
+    margin-top: 28px;
+}
+
+.btn-primary {
+    background-color: var(--accent-rust);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-input);
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 0.925rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-rust-hover);
+}
+
+.error-banner {
+    background-color: #FDECEA;
+    color: #9F3D22;
+    border: 1px solid #F5C2BC;
+    padding: 12px 16px;
+    border-radius: var(--radius-input);
+    margin-bottom: 20px;
+    font-size: 0.875rem;
+    display: none;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--accent-rust);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.quick-add-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background-color: #FAF8F5;
+    border: 1px dashed var(--border-color);
+    padding: 10px 12px;
+    border-radius: var(--radius-input);
+    max-width: 520px;
+}
+
+.quick-add-box input[type="text"] {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.875rem;
+}
+
+.quick-add-box select {
+    width: 95px;
+    padding: 7px 10px;
+    font-size: 0.875rem;
+}
+
+.button-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}

@@ -56,7 +56,7 @@ CREATE TABLE RECIPE
     publication_date DATE,
     views_count  NUMBER DEFAULT 0       NOT NULL,
     photo            BLOB,
-    id_status        NUMBER                 NOT NULL,
+    id_status        NUMBER                DEFAULT 1 NOT NULL ,
     email             VARCHAR2(100)                NOT NULL,
     version          NUMBER    DEFAULT 1 NOT NULL,
     

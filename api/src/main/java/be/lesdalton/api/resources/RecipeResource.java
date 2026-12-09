@@ -1,0 +1,49 @@
+package be.lesdalton.api.resources;
+
+import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.mapper.RecipeMapper;
+import be.lesdalton.models.*;
+import be.lesdalton.api.dao.RecipeDao;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import java.util.Map;
+
+@Path("/recipe")
+public class RecipeResource {
+
+    @Inject
+    private RecipeDao recipeDao;
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto) {
+        try {
+            Recipe recipe = RecipeMapper.toEntity(recipeCreateRequestDto);
+            boolean isSaved = recipe.save(recipeDao);
+
+            if (isSaved) {
+                return Response.status(Response.Status.CREATED)
+                        .entity(Map.of("message", "Recipe successfully created", "id", recipe.getId()))
+                        .build();
+            }
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Recipe couldn't be created"))
+                    .build();
+
+        } catch (IllegalArgumentException e) {
+              String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
+               return Response.status(Response.Status.BAD_REQUEST)
+                   .entity(Map.of("error", message))
+                   .build();
+        } catch (Exception e) {
+            System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Unexpected error while creating recipe"))
+                .build();
+        }
+    }
+}

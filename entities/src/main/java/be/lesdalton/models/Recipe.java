@@ -1,0 +1,104 @@
+package be.lesdalton.models;
+
+import be.lesdalton.dao.Dao;
+
+import java.sql.Blob;
+import java.util.Date;
+import java.util.List;
+
+public class Recipe {
+    private int id_recipe;
+    private String name;
+    private String description;
+    private Date creation_date;
+    private Date publication_date;
+    private int views_count;
+    private Blob photo;
+    private int version;
+    private Status status;
+    private User user;
+    private List<Tag> tags;
+    private List<RecipeProduct> recipeProducts;
+    private List<Step> steps;
+
+    public Recipe() {
+    }
+
+    public int getId() {
+        return id_recipe;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Date getPublicationDate() {
+        return publication_date;
+    }
+
+    public Blob getPhoto() {
+        return photo;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public List<Step> getSteps() {
+        return steps;
+    }
+
+    public List<RecipeProduct> getRecipeProducts() {
+        return recipeProducts;
+    }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    public void setId(int id_recipe) {
+        this.id_recipe = id_recipe;
+    }
+
+    public void setName(String name) {
+        if(name == null || name.isEmpty() || name.length() > 200)
+            throw new IllegalArgumentException("Name should be between 1 and 200 characters");
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        if(description == null || description.isEmpty() || description.length() > 4000)
+            throw new IllegalArgumentException("Description should be between 1 and 4000 characters");
+        this.description = description;
+    }
+
+    public void setPhoto(Blob photo) {
+        this.photo = photo;
+    }
+
+    public void setUser(User user) {
+        if(user == null)
+            throw new IllegalArgumentException("User cannot be null");
+        this.user = user;
+    }
+
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
+    }
+
+    public void setRecipeProducts(List<RecipeProduct> recipeProducts) {
+        this.recipeProducts = recipeProducts;
+    }
+
+    public void setSteps(List<Step> steps) {
+        this.steps = steps;
+    }
+
+    public boolean save(Dao<Integer, Recipe> dao) {
+        return dao.save(this);
+    }
+}
