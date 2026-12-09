@@ -32,14 +32,17 @@ public class CreateRecipeServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // TODO: Replace hard coded tags, products and stockUnits lists by call api when implemented
-        List<Tag> tags = getMockTags();
-        List<Product> products = getMockProducts();
-        List<StockUnit> stockUnits = getMockStockUnits();
+        HttpSession session = req.getSession();
 
-        req.setAttribute("tags", tags);
-        req.setAttribute("products", products);
-        req.setAttribute("stockUnits", stockUnits);
+        if (session.getAttribute("error") != null) {
+            req.setAttribute("error", session.getAttribute("error"));
+            session.removeAttribute("error");
+        }
+
+        // TODO: Replace hard coded tags, products and stockUnits lists by call api when implemented
+        req.setAttribute("tags", getMockTags());
+        req.setAttribute("products", getMockProducts());
+        req.setAttribute("stockUnits", getMockStockUnits());
 
         req.getRequestDispatcher("/WEB-INF/views/create-recipe.jsp").forward(req, resp);
     }
@@ -99,8 +102,8 @@ public class CreateRecipeServlet extends HttpServlet {
             session.removeAttribute("draftRecipe");
             resp.sendRedirect("/WEB-INF/views/my-recipes.jsp");
         } else {
-            req.setAttribute("error", "Erreur lors de la création de la recette.");
-            req.getRequestDispatcher("/WEB-INF/views/create-recipe.jsp").forward(req, resp);
+            session.setAttribute("error", "Erreur lors de la création de la recette.");
+            resp.sendRedirect(req.getContextPath() + req.getServletPath());
         }
     }
 
