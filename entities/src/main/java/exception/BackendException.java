@@ -1,22 +1,20 @@
 package exception;
 
-import jakarta.ws.rs.core.Response;
-
 public class BackendException extends Exception {
-    private Response.Status status;
-    private String errorMessage;
 
-    public BackendException(Response.Status status, String errorMessage) {
-        super(errorMessage);
-        this.errorMessage = errorMessage;
-        this.status = status;
+    private final ErrorCode errorCode;
+    public BackendException(ErrorCode errorCode,  String message) {
+        super(message);
+        this.errorCode = errorCode;
     }
 
-    public Response.Status getStatus() {
-        return status;
+    public BackendException(ErrorCode errorCode, String message, Throwable cause) {
+        super(message, cause);
+        this.errorCode = errorCode;
     }
 
-    public String getErrorMessage() {
-        return errorMessage;
+    public ErrorCode getErrorCode()
+    {
+        return errorCode;
     }
 }
