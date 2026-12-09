@@ -23,4 +23,8 @@ public class Product {
     public void setId(int id_product) {
         this.id_product = id_product;
     }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }
