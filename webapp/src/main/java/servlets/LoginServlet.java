@@ -3,6 +3,7 @@ package servlets;
 import dao.UserDao;
 import dto.UserLoginDto;
 import entity.User;
+import exception.BackendException;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -52,7 +53,13 @@ public class LoginServlet extends HttpServlet {
         }
 
         UserLoginDto loginRequest = new UserLoginDto(email.trim(), password);
-        Optional<User> authenticatedUser = userDao.authenticate(loginRequest);
+        Optional<User> authenticatedUser = Optional.empty();
+
+        try {
+            authenticatedUser = userDao.authenticate(loginRequest);
+        } catch (BackendException e) {
+            throw new RuntimeException(e);
+        }
 
         if(authenticatedUser.isPresent())
         {
