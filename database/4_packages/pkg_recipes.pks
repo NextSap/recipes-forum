@@ -12,5 +12,13 @@ CREATE OR REPLACE PACKAGE pkg_recipes AS
         p_id_recipe         OUT recipe.id_recipe%TYPE
     );
 
+    PROCEDURE get_recipes_by_status(
+        p_status_id      IN  NUMBER,
+        p_recipes_cursor OUT SYS_REFCURSOR,
+        p_tags_cursor    OUT SYS_REFCURSOR,
+        p_prods_cursor   OUT SYS_REFCURSOR,
+        p_steps_cursor   OUT SYS_REFCURSOR
+    );
+
 END pkg_recipes;
 /
