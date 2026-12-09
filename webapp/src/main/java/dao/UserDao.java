@@ -1,13 +1,12 @@
 package dao;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dto.UserLoginDto;
 import entity.User;
 import exception.BackendException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.json.bind.Jsonb;
-import jakarta.json.bind.JsonbBuilder;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -23,7 +22,7 @@ public class UserDao implements Dao<String, User> {
 
     private String baseUrl;
     private HttpClient httpClient;
-    private Jsonb jsonb;
+    private ObjectMapper objectMapper;
 
     // idempotence
     private boolean initialized = false;
@@ -45,7 +44,7 @@ public class UserDao implements Dao<String, User> {
         this.baseUrl = configuredUrl.replaceAll("/+$", "");
 
         this.httpClient = HttpClient.newHttpClient();
-        this.jsonb = JsonbBuilder.create();
+        this.objectMapper = new ObjectMapper();
         this.initialized = true;
     }
     // dao implementation
@@ -67,7 +66,7 @@ public class UserDao implements Dao<String, User> {
                 if (response.body() == null || response.body().isBlank()) {
                     return Optional.empty();
                 }
-                return Optional.ofNullable(jsonb.fromJson(response.body(), User.class));
+                return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
             }
             if (response.statusCode() != 404) {
                 System.err.println("UserDao.findById - HTTP " + response.statusCode() + " pour URI " + uri);
@@ -89,16 +88,17 @@ public class UserDao implements Dao<String, User> {
         }
 
         URI uri = URI.create(baseUrl + USER_PATH + "/login");
-        String jsonBody = jsonb.toJson(requestDto);
-
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(uri)
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .build();
 
         try {
+            String jsonBody = objectMapper.writeValueAsString(requestDto);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
@@ -113,7 +113,7 @@ public class UserDao implements Dao<String, User> {
                 return Optional.empty();
             }
 
-            return Optional.ofNullable(jsonb.fromJson(response.body(), User.class));
+            return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             return Optional.empty();
@@ -128,9 +128,6 @@ public class UserDao implements Dao<String, User> {
     public void destroy() throws Exception {
         if (httpClient != null) {
             httpClient.close();
-        }
-        if (jsonb != null) {
-            jsonb.close();
         }
     }
 }
