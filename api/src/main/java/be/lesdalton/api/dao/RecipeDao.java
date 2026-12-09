@@ -1,22 +1,23 @@
-package be.lesdatlon.api.dao;
+package be.lesdalton.api.dao;
 
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
 import be.lesdalton.models.Tag;
-import be.lesdatlon.api.config.Database;
+import be.lesdalton.api.config.Database;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 
 import java.sql.*;
 import java.util.List;
+import java.util.Objects;
 
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
     @Override
     public boolean save(Recipe recipe) {
-        String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?,?)}";
+        String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?)}";
 
         Array stepsArray = null;
         Array recipeProductsArray = null;
@@ -27,7 +28,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             OracleConnection oracleConnection = connection.unwrap(OracleConnection.class);
 
             // Steps tab
-            List<Step> steps = recipe.getSteps();
+            List<Step> steps = recipe.getSteps() != null ? recipe.getSteps() : List.of();
             Struct[] stepsTab = new Struct[steps.size()];
             for (int i = 0; i < steps.size(); i++) {
                 Step s = steps.get(i);
@@ -39,20 +40,25 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             stepsArray = oracleConnection.createOracleArray("T_STEP_TAB", stepsTab);
 
             // Recipe products tab
-            List<RecipeProduct> products = recipe.getRecipeProducts();
+            List<RecipeProduct> products = recipe.getRecipeProducts() != null ? recipe.getRecipeProducts() : List.of();
             Struct[] recipeProductsTab = new Struct[products.size()];
             for (int i = 0; i < products.size(); i++) {
                 RecipeProduct rp = products.get(i);
+                Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
+                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
+
                 recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
-                        rp.getProduct().getId(),
+                        productId,
                         rp.getQuantity(),
-                        rp.getStockUnit().getId()
+                        stockUnitId
                 });
             }
             recipeProductsArray = oracleConnection.createOracleArray("T_RECIPE_PRODUCT_TAB", recipeProductsTab);
 
             // Get a list of the tag ids
-            Integer[] tagIds = recipe.getTags().stream()
+            List<Tag> tags = recipe.getTags() != null ? recipe.getTags() : List.of();
+            Integer[] tagIds = tags.stream()
+                    .filter(Objects::nonNull)
                     .map(Tag::getId)
                     .toArray(Integer[]::new);
             tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
@@ -67,33 +73,40 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             }
 
             statement.setBlob(4, recipe.getPhoto());
-            statement.setInt(5, 1);
-            statement.setString(6, recipe.getUser().getEmail());
-            statement.setArray(7, stepsArray);
-            statement.setArray(8, recipeProductsArray);
-            statement.setArray(9, tagsArray);
-            statement.registerOutParameter(10, Types.INTEGER);
+            statement.setString(5, recipe.getUser().getEmail());
+            statement.setArray(6, stepsArray);
+            statement.setArray(7, recipeProductsArray);
+            statement.setArray(8, tagsArray);
+            statement.registerOutParameter(9, Types.INTEGER);
 
             statement.execute();
-            int generatedId = statement.getInt(10);
+            int generatedId = statement.getInt(9);
             recipe.setId(generatedId);
 
             return true;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            System.err.println(
+                    "RecipeDao.save - Erreur SQL [code=" + e.getErrorCode()
+                            + ", state=" + e.getSQLState()
+                            + "] pour la recette '" + recipe.getName() + "' : " + e.getMessage()
+            );
+            throw new IllegalStateException("Échec de l'enregistrement de la recette en base de données", e);
         } finally {
-            freeQuietly(stepsArray);
-            freeQuietly(recipeProductsArray);
-            freeQuietly(tagsArray);
+            freeQuietly(stepsArray, "stepsArray");
+            freeQuietly(recipeProductsArray, "recipeProductsArray");
+            freeQuietly(tagsArray, "tagsArray");
         }
     }
 
-    private void freeQuietly(Array array) {
+    private void freeQuietly(Array array, String arrayName) {
         if (array != null) {
             try {
                 array.free();
-            } catch (SQLException ignored) {
+            } catch (SQLException e) {
+                System.err.println(
+                        "RecipeDao.freeQuietly - Impossible de libérer '" + arrayName
+                                + "' [code=" + e.getErrorCode() + "] : " + e.getMessage()
+                );
             }
         }
     }

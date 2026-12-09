@@ -8,6 +8,8 @@ import java.util.List;
 public class RecipeMapper {
 
     public static Recipe toEntity(RecipeCreateRequestDto dto) {
+        if (dto == null)
+            throw new IllegalArgumentException("RecipeCreateRequestDto cannot be null");
         Recipe recipe = new Recipe();
         recipe.setName(dto.getName());
         recipe.setDescription(dto.getDescription());

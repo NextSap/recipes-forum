@@ -1,9 +1,9 @@
-package be.lesdatlon.api.resources;
+package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
-import be.lesdatlon.api.dao.RecipeDao;
+import be.lesdalton.api.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -34,10 +34,16 @@ public class RecipeResource {
                     .entity(Map.of("error", "Recipe couldn't be created"))
                     .build();
 
+        } catch (IllegalArgumentException e) {
+              String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
+               return Response.status(Response.Status.BAD_REQUEST)
+                   .entity(Map.of("error", message))
+                   .build();
         } catch (Exception e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", e.getMessage()))
-                    .build();
+            System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Unexpected error while creating recipe"))
+                .build();
         }
     }
 }
