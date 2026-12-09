@@ -2,6 +2,9 @@ package entity;
 
 
 import dao.Dao;
+import dto.UserLoginDto;
+import exception.BackendException;
+import exception.ErrorCode;
 
 import java.util.regex.Pattern;
 
@@ -18,7 +21,7 @@ public class User {
 
     }
 
-    public User(String firstname, String email, String lastname, String password_hash) throws Exception{
+    public User(String email, String firstname, String lastname, String password_hash) throws BackendException{
         setEmail(email);
         setFirstname(firstname);
         setLastname(lastname);
@@ -32,10 +35,10 @@ public class User {
         return email;
     }
 
-    public void setEmail(String email) throws Exception {
+    public void setEmail(String email) throws BackendException {
         final String emailRegex = "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
         if (!Pattern.compile(emailRegex).matcher(email).matches())
-            throw new Exception("Email is not valid");
+            throw new BackendException(ErrorCode.INVALID_INPUT,"Email is not valid");
         this.email = email;
     }
 
@@ -43,8 +46,8 @@ public class User {
         return firstname;
     }
 
-    public void setFirstname(String firstname) throws Exception{
-        if(firstname == null || firstname.isBlank()) throw new Exception("firstname cannot be null or empty");
+    public void setFirstname(String firstname) throws BackendException{
+        if(firstname == null || firstname.isBlank()) throw new BackendException(ErrorCode.INVALID_INPUT,"firstname cannot be null or empty");
         this.firstname = firstname;
     }
 
@@ -52,8 +55,8 @@ public class User {
         return lastname;
     }
 
-    public void setLastname(String lastname) throws Exception {
-        if(lastname == null || lastname.isBlank()) throw new Exception("lastname cannot be null or empty");
+    public void setLastname(String lastname) throws BackendException {
+        if(lastname == null || lastname.isBlank()) throw new BackendException(ErrorCode.INVALID_INPUT,"lastname cannot be null or empty");
         this.lastname = lastname;
     }
 
@@ -61,24 +64,21 @@ public class User {
         return password_hash;
     }
 
-    public void setPassword_hash(String password_hash) throws Exception {
-        if(password_hash == null || password_hash.isBlank()) throw new Exception("password cannot be null or empty");
+    public void setPassword_hash(String password_hash) throws BackendException {
+        if(password_hash == null || password_hash.isBlank()) throw new BackendException(ErrorCode.INVALID_INPUT,"password cannot be null or empty");
         this.password_hash = password_hash;
     }
 
     // function
-    public static User get (Dao<String, User> userDao, String email) throws Exception {
-        if(email == null || email.isBlank())
+    public static User auth (Dao<String, User> userDao, UserLoginDto user) throws BackendException {
+        if(user.getEmail() == null || user.getEmail().isBlank())
         {
-            throw new Exception("email cannot be null");
+            throw new BackendException(ErrorCode.INVALID_INPUT,"email cannot be null");
         }
-        return userDao.findById(email).orElse(null);
+        return userDao.authenticate(user).orElse(null);
     }
 
-    public boolean verifyPassword(String password)
-    {
-        return true;
-    }
+
 
     // function override
 }

@@ -2,6 +2,7 @@ package dao;
 
 import dto.UserLoginDto;
 import entity.User;
+import exception.BackendException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -81,7 +82,7 @@ public class UserDao implements Dao<String, User> {
         }
     }
 
-    public Optional<User> authenticate(UserLoginDto requestDto)
+    public Optional<User> authenticate(UserLoginDto requestDto) throws BackendException
     {
         if (requestDto == null) {
             return Optional.empty();
