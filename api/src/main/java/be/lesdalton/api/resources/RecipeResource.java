@@ -1,6 +1,7 @@
 package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
@@ -9,6 +10,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.sql.SQLException;
 import java.util.Map;
 
 @Path("/recipe")
@@ -35,7 +37,7 @@ public class RecipeResource {
                     .build();
 
         } catch (IllegalArgumentException e) {
-              String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
+               String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
                return Response.status(Response.Status.BAD_REQUEST)
                    .entity(Map.of("error", message))
                    .build();
@@ -44,6 +46,31 @@ public class RecipeResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                 .entity(Map.of("error", "Unexpected error while creating recipe"))
                 .build();
+        }
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getPublishedRecipes(@QueryParam("page") @DefaultValue("1") int page,
+                                        @QueryParam("size") @DefaultValue("12") int size) {
+        try {
+            Pagination pagination = new Pagination(page, size);
+
+            RecipePageDto dto = recipeDao.findPublished(pagination.getPage(), pagination.getSize());
+
+            return Response.ok(dto).build();
+
+        } catch (IllegalArgumentException e) {
+            String message = e.getMessage() != null ? e.getMessage() : "Invalid page or size";
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", message))
+                    .build();
+
+        } catch (SQLException e) {
+            System.err.println("RecipeResource.getPublishedRecipes - Error : " + e.getMessage());
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while fetching recipes"))
+                    .build();
         }
     }
 }
