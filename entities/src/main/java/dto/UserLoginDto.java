@@ -8,6 +8,7 @@ public class UserLoginDto {
         setEmail(email);
         setPassword(password);
     }
+    public UserLoginDto(){}
 
     public String getEmail() {
         return email;
