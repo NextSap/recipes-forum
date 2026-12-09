@@ -10,20 +10,25 @@ INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 -- ==========================================================
 -- 2. USERS, MODERATORS, ADMINISTRATORS
 -- ==========================================================
-INSERT INTO USERS (firstname, lastname, email, password_hash, salt)
-VALUES ('Admin', 'Admin', 'admin@admin.com', 'password', 'U2tw657mRnW3sN');
+INSERT INTO users (email, firstname, lastname, password_hash)
+VALUES (
+           'jean@test.be', 'Jean', 'Dupont',
+           '000102030405060708090A0B0C0D0E0F:33BA4B74AAB878A428A82994432CD73C41A966FD36205117C1BCBB4C7C211C63'
+       );
+INSERT INTO USERS (firstname, lastname, email, password_hash)
+VALUES ('Admin', 'Admin', 'admin@admin.com', 'password');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, salt)
-VALUES ('Modo', 'Modo', 'modo@modo.com', 'password', 'kYKt78Zis22n2C');
+INSERT INTO USERS (firstname, lastname, email, password_hash)
+VALUES ('Modo', 'Modo', 'modo@modo.com', 'password');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, salt)
-VALUES ('Gemini', 'User', 'gemini@user.com', 'password', '29QxENfg87kJa9');
+INSERT INTO USERS (firstname, lastname, email, password_hash)
+VALUES ('Gemini', 'User', 'gemini@user.com', 'password');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, salt)
-VALUES ('ChatGPT', 'User', 'chatgpt@user.com', 'password', 'pP3Ae57CzhZg45');
+INSERT INTO USERS (firstname, lastname, email, password_hash)
+VALUES ('ChatGPT', 'User', 'chatgpt@user.com', 'password');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, salt)
-VALUES ('Claude', 'User', 'claude@user.com', 'password', 'rX89Z43xqJwBr3');
+INSERT INTO USERS (firstname, lastname, email, password_hash)
+VALUES ('Claude', 'User', 'claude@user.com', 'password');
 
 INSERT INTO ADMINISTRATOR (email) VALUES ('admin@admin.com');
 INSERT INTO MODERATOR (email) VALUES ('modo@modo.com');
