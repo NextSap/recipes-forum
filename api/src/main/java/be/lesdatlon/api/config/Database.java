@@ -15,8 +15,8 @@ public class Database {
         try {
             Class.forName("oracle.jdbc.OracleDriver");
             this.url = System.getenv("DB_URL");
-            this.username = System.getenv("DB_USERNAME");
-            this.password = System.getenv("DB_PASSWORD");
+            this.username = System.getenv("DB_USERNAME_DEV");
+            this.password = System.getenv("DB_PASSWORD_DEV");
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Driver JDBC Oracle not found", e);
         }
