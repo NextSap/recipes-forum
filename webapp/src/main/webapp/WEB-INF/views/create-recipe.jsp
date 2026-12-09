@@ -70,7 +70,7 @@
             <!-- Description -->
             <div class="form-group">
                 <label for="description" class="form-label">Description</label>
-                <textarea id="description" name="description" rows="3"></textarea>
+                <textarea id="description" name="description" rows="3"><%= draftDescription %></textarea>
             </div>
 
             <!-- Tags -->
