@@ -9,6 +9,7 @@ import be.lesdalton.api.config.Database;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 
+import java.io.ByteArrayInputStream;
 import java.sql.*;
 import java.util.List;
 import java.util.Objects;
@@ -72,7 +73,12 @@ public class RecipeDao implements Dao<Integer, Recipe> {
                 statement.setNull(3, Types.DATE);
             }
 
-            statement.setBlob(4, recipe.getPhoto());
+            if (recipe.getPhoto() != null) {
+                statement.setBinaryStream(4, new ByteArrayInputStream(recipe.getPhoto()), recipe.getPhoto().length);
+            } else {
+                statement.setNull(4, Types.BLOB);
+            }
+
             statement.setString(5, recipe.getUser().getEmail());
             statement.setArray(6, stepsArray);
             statement.setArray(7, recipeProductsArray);

@@ -9,18 +9,23 @@ import be.lesdalton.models.Tag;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.*;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 
 @WebServlet(urlPatterns = {"/recipes/create"})
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,      // 1 Mo
+        maxFileSize = 1024 * 1024 * 5,        // 5 Mo max (photo)
+        maxRequestSize = 1024 * 1024 * 10     // 10 Mo max (request)
+)
 public class CreateRecipeServlet extends HttpServlet {
 
     private RecipeDao recipeDao;
@@ -50,6 +55,19 @@ public class CreateRecipeServlet extends HttpServlet {
 
         String title = req.getParameter("title");
         String description = req.getParameter("description");
+
+        // Photo
+        String photoBase64 = null;
+        Part photoPart = req.getPart("photo");
+
+        if (photoPart != null && photoPart.getSize() > 0) {
+            try (InputStream is = photoPart.getInputStream()) {
+                byte[] imageBytes = is.readAllBytes();
+                photoBase64 = Base64.getEncoder().encodeToString(imageBytes);
+            }
+        } else if (session.getAttribute("draftRecipe") != null) {
+            photoBase64 = ((RecipeCreateRequestDto) session.getAttribute("draftRecipe")).getPhotoBase64();
+        }
 
         // Tags
         String[] tagParams = req.getParameterValues("tags");
@@ -86,7 +104,7 @@ public class CreateRecipeServlet extends HttpServlet {
         RecipeCreateRequestDto dto = new RecipeCreateRequestDto(
                 title,
                 description,
-                null, // TODO: photo
+                photoBase64,
                 "gemini@user.com", // TODO: get from session
                 tagIds,
                 products,

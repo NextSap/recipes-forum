@@ -3,6 +3,7 @@ package be.lesdalton.mapper;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.models.*;
 
+import java.util.Base64;
 import java.util.List;
 
 public class RecipeMapper {
@@ -13,7 +14,8 @@ public class RecipeMapper {
         Recipe recipe = new Recipe();
         recipe.setName(dto.getName());
         recipe.setDescription(dto.getDescription());
-        recipe.setPhoto(dto.getPhoto());
+        if (dto.getPhotoBase64() != null)
+            recipe.setPhoto(Base64.getDecoder().decode(dto.getPhotoBase64()));
 
         User user = new User();
         user.setEmail(dto.getUserEmail());

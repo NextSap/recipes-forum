@@ -57,6 +57,12 @@
                 <textarea id="description" name="description" rows="3"></textarea>
             </div>
 
+            <!-- Photo -->
+            <div class="form-group">
+                <label for="photo" class="form-label">Photo de la recette</label>
+                <input type="file" id="photo" name="photo" accept="image/png, image/jpeg, image/webp">
+            </div>
+
             <!-- Tags -->
             <div class="form-group">
                 <label class="form-label">Tags * (au moins un)</label>
