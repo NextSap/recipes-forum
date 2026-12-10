@@ -1,5 +1,6 @@
-package be.lesdalton.api.dao;
+package be.lesdalton.api.resources;
 
+import be.lesdalton.api.dao.UserDao;
 import be.lesdalton.dto.UserLoginDto;
 import be.lesdalton.dto.UserResponseDto;
 import be.lesdalton.exception.BackendException;
