@@ -43,7 +43,7 @@ public class GetRecipesServlet extends HttpServlet {
             req.setAttribute("recipePage", recipePage);
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "Impossible ti load reciep now");
+            req.setAttribute("error", "Impossible to load reciep now");
         }
 
         req.getRequestDispatcher("/WEB-INF/views/view-all-recipe.jsp").forward(req, resp);
