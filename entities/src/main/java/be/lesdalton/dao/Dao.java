@@ -1,5 +1,8 @@
 package be.lesdalton.dao;
 
+import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.exception.BackendException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +25,5 @@ public interface Dao<S, T> {
     default boolean delete(T entity) {
         return false;
     };
+    default Optional<T> authenticate(UserLoginDto dto) throws BackendException {return Optional.empty();}
 }

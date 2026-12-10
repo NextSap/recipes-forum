@@ -1,4 +1,4 @@
-package dto;
+package be.lesdalton.dto;
 
 public class UserLoginDto {
     private String email;

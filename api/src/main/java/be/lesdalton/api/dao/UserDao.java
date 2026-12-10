@@ -1,10 +1,11 @@
-package dao;
+package be.lesdalton.api.dao;
 
 import be.lesdalton.api.config.Database;
-import dto.UserLoginDto;
-import entity.User;
-import exception.BackendException;
-import exception.ErrorCode;
+import be.lesdalton.dao.Dao;
+import be.lesdalton.models.User;
+import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.sql.CallableStatement;

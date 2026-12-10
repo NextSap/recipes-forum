@@ -1,9 +1,9 @@
-package servlets;
+package be.lesdalton.webapp.servlets;
 
-import dao.UserDao;
-import dto.UserLoginDto;
-import entity.User;
-import exception.BackendException;
+import be.lesdalton.models.User;
+import be.lesdalton.webapp.dao.UserDao;
+import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.exception.BackendException;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;

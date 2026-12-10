@@ -1,4 +1,4 @@
-package exception;
+package be.lesdalton.exception;
 
 public enum ErrorCode {
     USER_NOT_FOUND,

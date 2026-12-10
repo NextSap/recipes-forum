@@ -1,9 +1,10 @@
-package dao;
+package be.lesdalton.webapp.dao;
 
+import be.lesdalton.dao.Dao;
+import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dto.UserLoginDto;
-import entity.User;
-import exception.BackendException;
+import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.exception.BackendException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;

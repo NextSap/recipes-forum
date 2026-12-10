@@ -1,4 +1,4 @@
-package exception;
+package be.lesdalton.exception;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import jakarta.ws.rs.core.MediaType;

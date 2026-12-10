@@ -1,11 +1,10 @@
-package resources;
+package be.lesdalton.api.dao;
 
-import dao.UserDao;
-import dto.UserLoginDto;
-import dto.UserResponseDto;
-import entity.User;
-import exception.BackendException;
-import exception.ErrorCode;
+import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.dto.UserResponseDto;
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
+import be.lesdalton.models.User;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
