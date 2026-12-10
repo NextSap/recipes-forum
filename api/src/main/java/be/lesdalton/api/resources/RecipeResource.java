@@ -54,7 +54,7 @@ public class RecipeResource {
     public Response getPublishedRecipes(@QueryParam("page") @DefaultValue("1") int page,
                                         @QueryParam("size") @DefaultValue("12") int size) {
         try {
-            Pagination pagination = new Pagination(page, size);
+            Pagination pagination = new Pagination(size, page);
 
             RecipePageDto dto = recipeDao.findPublished(pagination.getPage(), pagination.getSize());
 
