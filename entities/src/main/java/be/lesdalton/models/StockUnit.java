@@ -23,4 +23,8 @@ public class StockUnit {
     public String getUnitReference() {
         return unit_reference;
     }
+
+    public void setUnitReference(String unit_reference) {
+        this.unit_reference = unit_reference;
+    }
 }
