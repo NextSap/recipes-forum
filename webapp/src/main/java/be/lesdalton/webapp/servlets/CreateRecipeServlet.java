@@ -7,7 +7,7 @@ import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import be.lesdalton.models.Tag;
 import be.lesdalton.webapp.dao.RecipeDao;
-import jakarta.servlet.ServletConfig;
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -28,12 +28,8 @@ import java.util.List;
 )
 public class CreateRecipeServlet extends HttpServlet {
 
+    @Inject
     private RecipeDao recipeDao;
-
-    @Override
-    public void init(ServletConfig config) {
-        recipeDao = new RecipeDao();
-    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

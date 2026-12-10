@@ -54,6 +54,12 @@
             <version>2.23.0</version>
             <scope>compile</scope>
         </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/org.jboss.weld.servlet/weld-servlet-shaded -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>7.0.0.Final</version>
+        </dependency>
     </dependencies>
 
     <build>
