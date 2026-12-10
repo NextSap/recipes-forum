@@ -40,6 +40,7 @@ public class UserDao implements Dao<String, User> {
 
             statement.execute();
 
+
             int isValid = statement.getInt(3);
 
             if (isValid == 0) {
