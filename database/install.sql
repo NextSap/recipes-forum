@@ -16,16 +16,35 @@ END;
 /
 @2_tables/create_tables.sql
 
--- 3. Tables population
+-- 3. Types creation
 BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
-    DBMS_OUTPUT.PUT_LINE('3. Tables population');
+    DBMS_OUTPUT.PUT_LINE('3. Types creation');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@3_types/create_types.sql
+
+-- 4. Packages creation
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('4. Packages creation');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@4_packages/pkg_recipes.pks
+@4_packages/pkg_recipes.pkb
+
+-- 5. Tables population
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('5. Tables population');
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
 /
 @7_populate/populate.sql
 
--- Fin
+-- End
 BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
     DBMS_OUTPUT.PUT_LINE('Scheme successfully installed');
