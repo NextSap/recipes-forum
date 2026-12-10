@@ -1,0 +1,107 @@
+/* Styles propres à la page "liste des recettes" */
+.recipes-head {
+    margin-bottom: 32px;
+}
+
+.eyebrow {
+    color: var(--accent-rust);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+.recipes-count {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ---------- Grille de cartes ---------- */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.recipe-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(31, 29, 27, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.recipe-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(31, 29, 27, 0.1);
+}
+
+.recipe-card__photo {
+    aspect-ratio: 3 / 2;
+    background: linear-gradient(135deg, #EAEFE6, #F3E4DE);
+}
+
+.recipe-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 20px 20px;
+    flex: 1;
+}
+
+.recipe-card__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.35rem;
+    line-height: 1.25;
+}
+
+.recipe-card__meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* ---------- Tags ---------- */
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+}
+
+.tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 40px;
+}
+
+.pagination__info {
+    font-weight: 600;
+}
