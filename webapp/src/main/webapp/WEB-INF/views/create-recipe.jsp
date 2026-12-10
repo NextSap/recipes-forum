@@ -59,7 +59,7 @@
     </header>
 
     <div class="form-card">
-        <form id="recipeForm" method="post">
+        <form id="recipeForm" method="post" enctype="multipart/form-data">
 
             <!-- Title -->
             <div class="form-group">
@@ -71,6 +71,12 @@
             <div class="form-group">
                 <label for="description" class="form-label">Description</label>
                 <textarea id="description" name="description" rows="3"><%= draftDescription %></textarea>
+            </div>
+
+            <!-- Photo -->
+            <div class="form-group">
+                <label for="photo" class="form-label">Photo de la recette</label>
+                <input type="file" id="photo" name="photo" accept="image/png, image/jpeg, image/webp">
             </div>
 
             <!-- Tags -->

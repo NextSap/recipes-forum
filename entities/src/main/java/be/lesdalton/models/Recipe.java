@@ -13,7 +13,7 @@ public class Recipe {
     private Date creation_date;
     private Date publication_date;
     private int views_count;
-    private Blob photo;
+    private byte[] photo;
     private int version;
     private Status status;
     private User user;
@@ -40,7 +40,7 @@ public class Recipe {
         return publication_date;
     }
 
-    public Blob getPhoto() {
+    public byte[] getPhoto() {
         return photo;
     }
 
@@ -76,7 +76,7 @@ public class Recipe {
         this.description = description;
     }
 
-    public void setPhoto(Blob photo) {
+    public void setPhoto(byte[] photo) {
         this.photo = photo;
     }
 
