@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
 import java.net.URI;
@@ -25,6 +26,7 @@ public class RecipeDao {
         endpoint = System.getenv("API_BASE_URL") + "/recipe";
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
     }
 
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
