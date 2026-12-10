@@ -43,7 +43,7 @@
     </header>
 
     <div class="form-card">
-        <form id="recipeForm" method="post">
+        <form id="recipeForm" method="post" enctype="multipart/form-data">
 
             <!-- Title -->
             <div class="form-group">
