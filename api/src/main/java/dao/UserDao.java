@@ -1,6 +1,6 @@
 package dao;
 
-import be.lesdatlon.api.config.Database;
+import be.lesdalton.api.config.Database;
 import dto.UserLoginDto;
 import entity.User;
 import exception.BackendException;
@@ -39,6 +39,7 @@ public class UserDao implements Dao<String, User> {
             statement.registerOutParameter(5, Types.VARCHAR);
 
             statement.execute();
+
 
             int isValid = statement.getInt(3);
 
