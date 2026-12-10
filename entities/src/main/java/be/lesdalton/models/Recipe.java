@@ -2,7 +2,6 @@ package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
 
-import java.sql.Blob;
 import java.util.Date;
 import java.util.List;
 

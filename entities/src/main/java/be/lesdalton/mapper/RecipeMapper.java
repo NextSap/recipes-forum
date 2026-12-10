@@ -70,7 +70,7 @@ public class RecipeMapper {
                     r.getStatus().getName(),
                     r.getUser().getFirstname(),
                     r.getUser().getLastname(),
-                    null, // TODO get base64 photo
+                    r.getPhoto() != null ? Base64.getEncoder().encodeToString(r.getPhoto()) : null,
                     r.getTags().stream().map(Tag::getName).toList());
             recipeSummaryDtoList.add(dto);
         });

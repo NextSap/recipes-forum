@@ -13,7 +13,7 @@ import java.util.*;
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
 
-    public List<Recipe> findByStatus(Integer statusId) throws SQLException {
+    public List<Recipe> findByStatus(Integer statusId) {
         String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
         Map<Integer, Recipe> recipeMap = new LinkedHashMap<>();
 
@@ -47,7 +47,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
                     Blob photoBlob = rs.getBlob("photo");
                     if (photoBlob != null) {
                         byte[] photoBytes = photoBlob.getBytes(1, (int) photoBlob.length());
-                        // TODO r.setPhoto(photoBytes);
+                        r.setPhoto(photoBytes);
                         photoBlob.free();
                     }
                     r.setVersion(rs.getInt("version"));
@@ -121,9 +121,15 @@ public class RecipeDao implements Dao<Integer, Recipe> {
                     }
                 }
             }
+            return new ArrayList<>(recipeMap.values());
+        } catch (SQLException e) {
+            System.err.println(
+                    "RecipeDao.findByStatus - Erreur SQL [code=" + e.getErrorCode()
+                            + ", state=" + e.getSQLState()
+                            + "] pour le status '" + statusId + "' : " + e.getMessage()
+            );
+            throw new IllegalStateException("Échec de la recherche des recettes en base de données", e);
         }
-
-        return recipeMap.values().stream().toList();
     }
 
     @Override
