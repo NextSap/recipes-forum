@@ -4,7 +4,7 @@
 INSERT INTO STATUS (id_status, name) VALUES (1, 'DRAFT');
 INSERT INTO STATUS (id_status, name) VALUES (2, 'TO_VALIDATE');
 INSERT INTO STATUS (id_status, name) VALUES (3, 'PUBLISHED');
-INSERT INTO STATUS (id_status, name) VALUES (4, 'REJECTED');
+/*INSERT INTO STATUS (id_status, name) VALUES (4, 'REJECTED');*/
 INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 
 -- ==========================================================
@@ -13,7 +13,7 @@ INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 INSERT INTO users (email, firstname, lastname, password_hash)
 VALUES (
            'jean@test.be', 'Jean', 'Dupont',
-           '000102030405060708090A0B0C0D0E0F:33BA4B74AAB878A428A82994432CD73C41A966FD36205117C1BCBB4C7C211C63'
+           '323B9B92BAB441089245A17859C09394:DE55D1743F1CF54B3EB9D349A01CF30AA40E8F3CE132B3800ACFF42B1C37CEF5'
        );
 INSERT INTO USERS (firstname, lastname, email, password_hash)
 VALUES ('Admin', 'Admin', 'admin@admin.com', 'password');
