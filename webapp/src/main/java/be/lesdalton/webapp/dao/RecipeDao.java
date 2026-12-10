@@ -40,4 +40,21 @@ public class RecipeDao {
         }
         return false;
     }
+
+    public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint + "?page=" + page + "&size=" + size))
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200){
+            throw new IOException("API a répondu " + response.statusCode());
+        } else {
+            return objectMapper.readValue(response.body(), RecipePageDto.class);
+        }
+    }
+
 }
