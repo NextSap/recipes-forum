@@ -1,11 +1,13 @@
 package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
