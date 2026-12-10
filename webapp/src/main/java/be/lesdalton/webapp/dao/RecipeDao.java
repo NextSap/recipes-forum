@@ -3,6 +3,7 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,6 +21,7 @@ public class RecipeDao {
         endpoint = System.getenv("API_BASE_URL") + "/recipe";
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
     }
 
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
