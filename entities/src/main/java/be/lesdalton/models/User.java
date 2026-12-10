@@ -72,11 +72,12 @@ public class User {
     }
 
     // function
-    public static User auth(Dao<String, User> userDao, UserLoginDto user) throws BackendException {
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
-            throw new BackendException(ErrorCode.INVALID_INPUT, "email cannot be null");
+    public void auth(Dao<String, User> userDao, String password) throws BackendException {
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
+            throw new BackendException(ErrorCode.INVALID_INPUT, "email or password cannot be null");
         }
-        return userDao.authenticate(user).orElse(null);
+
+        userDao.authenticate(this, password);
     }
 
 

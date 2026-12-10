@@ -3,7 +3,6 @@ package be.lesdalton.api.dao;
 import be.lesdalton.api.config.Database;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.User;
-import be.lesdalton.dto.UserLoginDto;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -23,8 +22,7 @@ public class UserDao implements Dao<String, User> {
         return Optional.empty();
     }
 
-    @Override
-    public Optional<User> authenticate(UserLoginDto user) throws BackendException {
+    public Optional<User> authenticate(User user, String password) throws BackendException {
         String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?)}";
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -32,7 +30,7 @@ public class UserDao implements Dao<String, User> {
 
             // IN parameters
             statement.setString(1, user.getEmail());
-            statement.setString(2, user.getPassword());
+            statement.setString(2, password);
 
             // OUT parameters
             statement.registerOutParameter(3, Types.NUMERIC);
@@ -52,8 +50,12 @@ public class UserDao implements Dao<String, User> {
             }
             String firstname = statement.getString(4);
             String lastname = statement.getString(5);
-            return Optional.of(new User(user.getEmail(), firstname, lastname, user.getPassword()));
 
+            user.setFirstname(firstname);
+            user.setLastname(lastname);
+            // TODO get password from sql
+
+            return Optional.of(user);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
         }
