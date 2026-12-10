@@ -34,16 +34,21 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_password IN VARCHAR2,
         p_salt     IN RAW
     ) RETURN RAW IS
+        v_hash RAW(32);
     BEGIN
         IF p_password IS NULL OR p_salt IS NULL THEN
             RETURN NULL;
         END IF;
-        RETURN DBMS_CRYPTO.HASH(
-                p_salt || UTL_I18N.STRING_TO_RAW(p_password, 'AL32UTF8'),
-                DBMS_CRYPTO.HASH_SH256
-               );
+        SELECT STANDARD_HASH(
+                       p_salt || UTL_I18N.STRING_TO_RAW(p_password, 'AL32UTF8'),
+                       'SHA256'
+               )
+        INTO v_hash
+        FROM DUAL;
+        RETURN v_hash;
     END compute_hash;
 
+    /*return 0 if error, 1 if ok*/
     PROCEDURE auth_user(
         p_email     IN  users.email%TYPE,
         p_password  IN  VARCHAR2,
@@ -63,7 +68,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_firstname := NULL;
         p_lastname  := NULL;
         IF p_email IS NULL OR TRIM(p_email) IS NULL OR p_password IS NULL THEN
-            p_password := NULL;
             RETURN;
         END IF;
 
@@ -74,7 +78,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             WHERE email = LOWER(TRIM(p_email));
         EXCEPTION
             WHEN NO_DATA_FOUND THEN
-                p_password  := NULL;
                 p_is_valid  := 0;
                 p_firstname := NULL;
                 p_lastname  := NULL;
@@ -92,7 +95,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             p_firstname := v_firstname;
             p_lastname  := v_lastname;
         ELSE
-            p_is_valid  := 0;
+            p_is_valid  := 2;
             p_firstname := NULL;
             p_lastname  := NULL;
         END IF;
