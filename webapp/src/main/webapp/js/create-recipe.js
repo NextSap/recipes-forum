@@ -1,6 +1,8 @@
 window.onload = () => {
-    addProductRow();
-    addStepRow();
+    if (document.getElementById('productsContainer').children.length === 0)
+        addProductRow();
+    if (document.getElementById('stepsContainer').children.length === 0)
+        addStepRow();
     recipeFormValidation();
 }
 
