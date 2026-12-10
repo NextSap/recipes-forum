@@ -1,6 +1,6 @@
-package be.lesdatlon.api;
+package be.lesdalton.api;
 
-import be.lesdatlon.api.config.Database;
+import be.lesdalton.api.config.Database;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;

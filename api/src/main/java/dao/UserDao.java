@@ -1,6 +1,6 @@
 package dao;
 
-import be.lesdatlon.api.config.Database;
+import be.lesdalton.api.config.Database;
 import dto.UserLoginDto;
 import entity.User;
 import exception.BackendException;
