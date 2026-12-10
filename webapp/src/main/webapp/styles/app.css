@@ -1,0 +1,155 @@
+/* Styles communs à toute l'application : variables, reset, layout, navbar, footer, boutons */
+:root {
+    --bg-page: #FAF8F5;
+    --bg-card: #FFFFFF;
+    --text-primary: #1F1D1B;
+    --text-secondary: #6E6A66;
+    --border-color: #DCD7D0;
+    --accent-rust: #9F3D22;
+    --accent-rust-hover: #83311B;
+    --accent-soft: #F3E4DE;
+    --tag-bg: #E6EDE3;
+    --radius-card: 16px;
+    --radius-input: 8px;
+    --page-width: 1200px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    flex: 1;
+}
+
+a {
+    color: inherit;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+}
+
+/* ---------- Navbar ---------- */
+.site-header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.site-header__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-logo {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.site-nav__link {
+    padding: 8px 16px;
+    border-radius: var(--radius-input);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease;
+}
+
+.site-nav__link:hover {
+    background: var(--accent-soft);
+}
+
+.site-nav__link--active {
+    background: var(--accent-soft);
+    color: var(--accent-rust);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+}
+
+.site-footer__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--text-secondary);
+}
+
+.site-footer .site-logo {
+    color: var(--text-primary);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-input);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover {
+    border-color: var(--accent-rust);
+    color: var(--accent-rust);
+}
+
+.btn--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ---------- Messages ---------- */
+.message {
+    padding: 16px 20px;
+    border-radius: var(--radius-input);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.message--error {
+    border-color: var(--accent-rust);
+    color: var(--accent-rust);
+}
