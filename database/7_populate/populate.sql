@@ -4,7 +4,7 @@
 INSERT INTO STATUS (id_status, name) VALUES (1, 'DRAFT');
 INSERT INTO STATUS (id_status, name) VALUES (2, 'TO_VALIDATE');
 INSERT INTO STATUS (id_status, name) VALUES (3, 'PUBLISHED');
-/*INSERT INTO STATUS (id_status, name) VALUES (4, 'REJECTED');*/
+INSERT INTO STATUS (id_status, name) VALUES (4, 'REJECTED');
 INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 
 -- ==========================================================
