@@ -101,18 +101,11 @@ public class UserDao implements Dao<String, User> {
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (response.statusCode() == 401 || response.statusCode() == 404) {
-                return Optional.empty();
-            }
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            if (response.statusCode() == 200 && response.body() != null && response.body().isBlank()) {
+                return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
+            } else {
                 System.err.println("UserDao.authenticate - HTTP " + response.statusCode() + " pour URI " + uri);
-                return Optional.empty();
             }
-            if (response.body() == null || response.body().isBlank()) {
-                return Optional.empty();
-            }
-
-            return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             return Optional.empty();
