@@ -32,12 +32,6 @@ public class UserResources {
         user.setEmail(loginRequest.getEmail());
         user.auth(userDao, loginRequest.getPassword());
 
-//        User user = userDao.authenticate(loginRequest)
-//                .orElseThrow(() -> {
-//                    LOG.warn("Connection failed for {}", loginRequest.getEmail());
-//                    return new BackendException(ErrorCode.INVALID_CREDENTIAL,
-//                            "Incorrect email address or password");
-//                });
 
         LOG.info("Connexion succes for {}", user.getEmail());
 

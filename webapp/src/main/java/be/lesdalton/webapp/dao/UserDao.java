@@ -26,25 +26,16 @@ public class UserDao implements Dao<String, User> {
     private ObjectMapper objectMapper;
 
 
-    // ctor
-    public UserDao() {
-        init();
-    }
     // init
     @PostConstruct
     public void init() {
-        if (initialized) {
-            return;
-        }
         String configuredUrl = System.getenv("API_BASE_URL");
         if (configuredUrl == null || configuredUrl.isBlank()) {
             configuredUrl = System.getProperty("api.base.url", DEFAULT_API_BASE_URL);
         }
         this.baseUrl = configuredUrl.replaceAll("/+$", "");
-
         this.httpClient = HttpClient.newHttpClient();
         this.objectMapper = new ObjectMapper();
-        this.initialized = true;
     }
     // dao implementation
     @Override
@@ -61,23 +52,17 @@ public class UserDao implements Dao<String, User> {
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                if (response.body() == null || response.body().isBlank()) {
-                    return Optional.empty();
-                }
+            if (response.statusCode() == 200 && response.body() != null || !response.body().isBlank()) {
                 return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
-            }
-            if (response.statusCode() != 404) {
+            } else {
                 System.err.println("UserDao.findById - HTTP " + response.statusCode() + " pour URI " + uri);
             }
-            return Optional.empty();
-
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            return Optional.empty();
         } catch (Exception exception) {
-            return Optional.empty();
+            System.err.println("UserDao.findById - Erreur : " + exception.getMessage());
         }
+        return Optional.empty();
     }
 
     public Optional<User> authenticate(UserLoginDto requestDto)
