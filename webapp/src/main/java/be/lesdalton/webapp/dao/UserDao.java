@@ -108,11 +108,10 @@ public class UserDao implements Dao<String, User> {
             }
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            return Optional.empty();
         } catch (Exception exception) {
             System.err.println("UserDao.authenticate - Erreur : " + exception.getMessage());
-            return Optional.empty();
         }
+        return Optional.empty();
     }
 
     // closure
