@@ -1,0 +1,108 @@
+CREATE OR REPLACE PACKAGE BODY pkg_user AS
+
+    /*separator for the salt*/
+    c_sep CONSTANT VARCHAR2(1) := ':';
+
+    /*function that give the salt */
+    FUNCTION extract_salt(
+        p_stored IN users.password_hash%TYPE
+    ) RETURN RAW IS /* natif data for the crypto function */
+        v_pos PLS_INTEGER;
+    BEGIN
+        v_pos := INSTR(p_stored, c_sep);
+        IF p_stored IS NULL OR v_pos <= 1 THEN
+            RETURN NULL;
+        END IF;
+        RETURN HEXTORAW(SUBSTR(p_stored, 1, v_pos - 1));
+    END extract_salt;
+
+    /*function that give the hash*/
+    FUNCTION extract_hash(
+        p_stored IN users.password_hash%TYPE
+    ) RETURN RAW IS
+        v_pos PLS_INTEGER;
+    BEGIN
+        v_pos := INSTR(p_stored, c_sep);
+        IF p_stored IS NULL OR v_pos = 0 OR v_pos >= LENGTH(p_stored) THEN
+            RETURN NULL;
+        END IF;
+        RETURN HEXTORAW(SUBSTR(p_stored, v_pos + 1));
+    END extract_hash;
+
+    /*function that compute the hash to the given password */
+    FUNCTION compute_hash(
+        p_password IN VARCHAR2,
+        p_salt     IN RAW
+    ) RETURN RAW IS
+        v_hash RAW(32);
+    BEGIN
+        IF p_password IS NULL OR p_salt IS NULL THEN
+            RETURN NULL;
+        END IF;
+        SELECT STANDARD_HASH(
+                       p_salt || UTL_I18N.STRING_TO_RAW(p_password, 'AL32UTF8'),
+                       'SHA256'
+               )
+        INTO v_hash
+        FROM DUAL;
+        RETURN v_hash;
+    END compute_hash;
+
+    /*return 0 if error, 1 if ok*/
+    PROCEDURE auth_user(
+        p_email     IN  users.email%TYPE,
+        p_password  IN  VARCHAR2,
+        p_is_valid  OUT NUMBER,
+        p_firstname OUT users.firstname%TYPE,
+        p_lastname  OUT users.lastname%TYPE
+    ) IS
+        v_firstname     users.firstname%TYPE;
+        v_lastname      users.lastname%TYPE;
+        v_stored        users.password_hash%TYPE;
+        v_salt          RAW(16);
+        v_stored_hash   RAW(32);
+        v_computed_hash RAW(32);
+    BEGIN
+
+        p_is_valid  := 0;
+        p_firstname := NULL;
+        p_lastname  := NULL;
+        IF p_email IS NULL OR TRIM(p_email) IS NULL OR p_password IS NULL THEN
+            RETURN;
+        END IF;
+
+        BEGIN
+            SELECT firstname, lastname, password_hash
+            INTO v_firstname, v_lastname, v_stored
+            FROM users
+            WHERE email = LOWER(TRIM(p_email));
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                p_is_valid  := 0;
+                p_firstname := NULL;
+                p_lastname  := NULL;
+                RETURN;
+        END;
+
+        v_salt          := extract_salt(v_stored);
+        v_stored_hash   := extract_hash(v_stored);
+        v_computed_hash := compute_hash(p_password, v_salt); /*hash of the given password*/
+
+        IF v_computed_hash IS NOT NULL
+            AND v_stored_hash IS NOT NULL
+            AND v_computed_hash = v_stored_hash THEN
+            p_is_valid  := 1;
+            p_firstname := v_firstname;
+            p_lastname  := v_lastname;
+        ELSE
+            p_is_valid  := 2;
+            p_firstname := NULL;
+            p_lastname  := NULL;
+        END IF;
+
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END auth_user;
+END pkg_user;
+/
