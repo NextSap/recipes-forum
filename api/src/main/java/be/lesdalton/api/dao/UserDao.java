@@ -42,11 +42,8 @@ public class UserDao implements Dao<String, User> {
 
             int isValid = statement.getInt(3);
 
-            if (isValid == 0) {
-                throw new BackendException(ErrorCode.INVALID_CREDENTIAL, "User or password not found ");
-            }else if (isValid == 2)
-            {
-                throw new BackendException(ErrorCode.INVALID_CREDENTIAL, "Invalid email or password ");
+            if (isValid != 1) {
+                throw new BackendException(ErrorCode.INVALID_CREDENTIAL, "Invalid email or password");
             }
             String firstname = statement.getString(4);
             String lastname = statement.getString(5);
