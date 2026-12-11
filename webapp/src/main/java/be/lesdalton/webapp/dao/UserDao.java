@@ -25,8 +25,6 @@ public class UserDao implements Dao<String, User> {
     private HttpClient httpClient;
     private ObjectMapper objectMapper;
 
-    // idempotence
-    private boolean initialized = false;
 
     // ctor
     public UserDao() {
