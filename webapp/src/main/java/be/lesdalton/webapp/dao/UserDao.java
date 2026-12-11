@@ -80,7 +80,7 @@ public class UserDao implements Dao<String, User> {
         }
     }
 
-    public Optional<User> authenticate(UserLoginDto requestDto) throws BackendException
+    public Optional<User> authenticate(UserLoginDto requestDto)
     {
         if (requestDto == null) {
             return Optional.empty();
