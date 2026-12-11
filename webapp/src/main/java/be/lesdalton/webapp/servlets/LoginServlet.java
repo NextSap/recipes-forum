@@ -53,13 +53,7 @@ public class LoginServlet extends HttpServlet {
         }
 
         UserLoginDto loginRequest = new UserLoginDto(email.trim(), password);
-        Optional<User> authenticatedUser = Optional.empty();
-
-        try {
-            authenticatedUser = userDao.authenticate(loginRequest);
-        } catch (BackendException e) {
-            throw new RuntimeException(e);
-        }
+        Optional<User> authenticatedUser = userDao.authenticate(loginRequest);
 
         if(authenticatedUser.isPresent())
         {
