@@ -4,11 +4,14 @@ import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
+import be.lesdalton.search.RecipeSearchCriteria;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @Path("/recipe")
@@ -45,5 +48,40 @@ public class RecipeResource {
                 .entity(Map.of("error", "Unexpected error while creating recipe"))
                 .build();
         }
+    }
+
+    @GET
+    @Path("/search")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response searchRecipes(
+            @QueryParam("keyword") String keyword,
+            @QueryParam("ingredient") List<String> ingredients,
+            @QueryParam("familyId") List<Integer> familyIds,
+            @QueryParam("author") String author,
+            @QueryParam("fullText") String fullText,
+            @QueryParam("publishedFrom") String publishedFrom,
+            //@QueryParam("status") String status, TODO: Ask to Mr Clemmen what is the point
+            @QueryParam("sortBy") String sortBy,
+            @QueryParam("sortDir") String sortDir,
+            @QueryParam("page") Integer page) {
+
+        RecipeSearchCriteria.Builder builder = RecipeSearchCriteria.newBuilder()
+                .keyword(keyword)
+                .ingredients(ingredients)
+                .familyIds(familyIds)
+                .author(author)
+                .fullText(fullText)
+                .sortBy(sortBy)
+                .sortDir(sortDir)
+                .page(page);
+
+        if (publishedFrom != null && !publishedFrom.isBlank()) {
+            builder.publishedFrom(LocalDate.parse(publishedFrom));
+        }
+
+        RecipeSearchCriteria criteria = builder.build();
+        List<Recipe> results = recipeDao.search(criteria);
+
+        return Response.ok(results).build();
     }
 }
