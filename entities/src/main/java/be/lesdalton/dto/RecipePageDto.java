@@ -10,6 +10,7 @@ public class RecipePageDto implements Serializable {
     private int page;
     private int size;
     private int total;
+    private int totalPages;
 
 //=================== GET/SET ===============================
 
@@ -18,6 +19,9 @@ public class RecipePageDto implements Serializable {
 
     public int getTotal() { return total;    }
     public void setTotal(int total) { this.total = total;    }
+
+    public int getTotalPages() { return totalPages;    }
+    public void setTotalPages(int totalPages) { this.totalPages = totalPages;    }
 
     public int getSize() { return size;    }
     public void setSize(int size) { this.size = size;    }
@@ -28,10 +32,11 @@ public class RecipePageDto implements Serializable {
 //=================== CONSTRUCTEURS ===============================
     public RecipePageDto() { }
 
-    public RecipePageDto (List<RecipeCardDto> recipes, int page, int size, int total){
+    public RecipePageDto (List<RecipeCardDto> recipes, int page, int size, int total, int totalPages){
         this.recipes = recipes;
         this.page = page;
         this.size = size;
         this.total = total;
+        this.totalPages = totalPages;
     }
 }
