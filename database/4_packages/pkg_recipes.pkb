@@ -1,6 +1,6 @@
 create or replace PACKAGE BODY pkg_recipes AS
 
-    c_page_size CONSTANT PLS_INTEGER := 10;
+    c_page_size CONSTANT PLS_INTEGER := 12;
 
     PROCEDURE add_recipe(
         p_name IN recipe.name%TYPE,
