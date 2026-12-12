@@ -10,7 +10,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.sql.SQLException;
 import java.util.Map;
 
 @Path("/recipe")
@@ -58,7 +57,12 @@ public class RecipeResource {
 
             RecipePageDto dto = recipeDao.findPublished(pagination.getPage(), pagination.getSize());
 
-            return Response.ok(dto).build();
+            if (dto != null) {
+                return Response.ok(dto).build();
+            }
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while fetching recipes"))
+                    .build();
 
         } catch (IllegalArgumentException e) {
             String message = e.getMessage() != null ? e.getMessage() : "Invalid page or size";
@@ -66,11 +70,6 @@ public class RecipeResource {
                     .entity(Map.of("error", message))
                     .build();
 
-        } catch (SQLException e) {
-            System.err.println("RecipeResource.getPublishedRecipes - Error : " + e.getMessage());
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(Map.of("error", "Unexpected error while fetching recipes"))
-                    .build();
         }
     }
 }

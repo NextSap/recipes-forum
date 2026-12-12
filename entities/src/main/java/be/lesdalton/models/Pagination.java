@@ -23,7 +23,7 @@ public class Pagination {
 
     public Pagination(){ }
     public Pagination(int size, int page){
-        this.page = page;
-        this.size = size;
+        setPage(page);
+        setSize(size);
     }
 }

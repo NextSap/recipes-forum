@@ -69,10 +69,9 @@
                 <span class="btn btn--disabled">Précédent</span>
             <% } %>
 
-            <% int totalPages = (int) Math.ceil((double) recipePage.getTotal() / recipePage.getSize()); %>
-            <span class="pagination__info"><%= recipePage.getPage() %> / <%= Math.max(totalPages, 1) %></span>
+            <span class="pagination__info"><%= recipePage.getPage() %> / <%= recipePage.getTotalPages() %></span>
 
-            <% if (recipePage.getPage() * recipePage.getSize() < recipePage.getTotal()) { %>
+            <% if (recipePage.getPage() < recipePage.getTotalPages()) { %>
                 <a class="btn" href="<%= contextPath %>/recipes?page=<%= recipePage.getPage() + 1 %>&size=<%= recipePage.getSize() %>">Suivant</a>
             <% } else { %>
                 <span class="btn btn--disabled">Suivant</span>

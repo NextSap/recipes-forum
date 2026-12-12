@@ -35,8 +35,6 @@ END;
 
 @4_packages/pkg_recipes.pks
 @4_packages/pkg_recipes.pkb
-@4_packages/pkg_recipes_read.pks
-@4_packages/pkg_recipes_read.pkb
 
 -- 5. Tables population
 BEGIN

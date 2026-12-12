@@ -109,8 +109,8 @@ public class RecipeDao implements Dao<Integer, Recipe> {
         }
     }
 
-    public RecipePageDto findPublished(int page, int size) throws SQLException {
-        String sql = "{call PKG_RECIPES_READ.GET_PUBLISHED_RECIPES(?,?,?,?)}";
+    public RecipePageDto findPublished(int page, int size) {
+        String sql = "{call PKG_RECIPES.GET_PUBLISHED_RECIPES(?,?,?,?)}";
 
         try (Connection conn = Database.getInstance().getConnection();
              CallableStatement cs = conn.prepareCall(sql)) {
@@ -145,8 +145,17 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             }
 
             int total = cs.getInt(4);
-            return new RecipePageDto(recipes, page, size, total);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / size));
+            return new RecipePageDto(recipes, page, size, total, totalPages);
+
+        } catch (SQLException e) {
+            System.err.println(
+                    "RecipeDao.findPublished - Erreur lors de la récupération des recettes "
+                            + " [code=" + e.getErrorCode() + "] : " + e.getMessage()
+            );
+            // TODO throw BackendException
         }
+        return null;
     }
 
     private void freeQuietly(Array array, String arrayName) {
