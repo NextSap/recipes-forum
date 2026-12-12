@@ -111,4 +111,30 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             }
         }
     }
+
+    public List<Recipe> search(RecipeSearchCriteria criteria) {
+        String sql = "{ call PKG_RECIPES.SEARCH_RECIPES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement cs = connection.prepareCall(sql)) {
+
+            setNullableString(1, criteria.getKeyword());
+            setNullableString(cs, 2, criteria.getAuthor());
+            setNullableString(cs, 3, criteria.getFullText());
+            setNullableDate(cs, 4, criteria.getPublishedFrom());
+            setNullableString(cs, 7, criteria.getSortBy());
+            setNullableString(cs, 8, criteria.getSortDir());
+            setNullableInt(cs, 9, criteria.getPage());
+
+            cs.registerOutParameter(11, Types.REF_CURSOR);
+            cs.execute();
+
+            try (ResultSet rs = (ResultSet) cs.getObject(11)) {
+                while (rs.next()) {
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

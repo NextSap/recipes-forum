@@ -12,18 +12,24 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_id_recipe         OUT recipe.id_recipe%TYPE
     );
 
+    FUNCTION get_recipe_tags (
+        p_id_recipe IN recipe.id_recipe%TYPE
+    ) RETURN VARCHAR2;
+
     PROCEDURE search_recipes (
-        p_keyword        IN VARCHAR2 DEFAULT NULL,
-        p_ingredients    IN t_varchar_tab DEFAULT NULL,
-        p_tag_ids        IN t_id_tab DEFAULT NULL,
-        p_author         IN VARCHAR2 DEFAULT NULL,
-        p_full_text      IN VARCHAR2 DEFAULT NULL,
+        p_keyword IN VARCHAR2 DEFAULT NULL,
+        p_ingredients IN t_varchar_tab DEFAULT NULL,
+        p_tag_ids IN t_id_tab DEFAULT NULL,
+        p_author IN VARCHAR2 DEFAULT NULL,
+        p_full_text IN VARCHAR2 DEFAULT NULL,
         p_published_from IN DATE DEFAULT NULL,
-        p_sort_by        IN VARCHAR2 DEFAULT 'DATE',
-        p_sort_dir       IN VARCHAR2 DEFAULT 'DESC',
-        p_page           IN NUMBER DEFAULT 1,
-        p_recipes        OUT SYS_REFCURSOR,
-        p_total          OUT NUMBER
+        p_status IN VARCHAR2 DEFAULT NULL,
+        p_requester_email IN VARCHAR2 DEFAULT NULL,
+        p_sort_by IN VARCHAR2 DEFAULT 'DATE',
+        p_sort_dir IN VARCHAR2 DEFAULT 'DESC',
+        p_page IN NUMBER DEFAULT 1,
+        p_recipes OUT SYS_REFCURSOR,
+        p_total OUT NUMBER
     );
 
 END pkg_recipes;

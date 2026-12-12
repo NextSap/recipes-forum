@@ -56,8 +56,15 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_tag_ids IN t_id_tab,
         p_author IN VARCHAR2,
         p_full_text IN VARCHAR2,
-        p_published_from IN DATE) IS
+        p_published_from IN DATE,
+        p_status IN VARCHAR2,
+        p_bind_status IN BOOLEAN
+    ) IS
     BEGIN
+        IF p_bind_status THEN
+            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_status', UPPER(TRIM(p_status)));
+        END IF;
+
         IF TRIM(p_keyword) IS NOT NULL THEN
             DBMS_SQL.BIND_VARIABLE(p_cur, ':b_keyword', '%' || TRIM(p_keyword) || '%');
         END IF;
@@ -83,7 +90,9 @@ create or replace PACKAGE BODY pkg_recipes AS
         END IF;
 
         IF TRIM(p_full_text) IS NOT NULL THEN
+            -- Une bind variable pour tester la description
             DBMS_SQL.BIND_VARIABLE(p_cur, ':b_full_text', '%' || TRIM(p_full_text) || '%');
+            -- Et une pour tester les instructions des étapes
             DBMS_SQL.BIND_VARIABLE(p_cur, ':b_full_text2', '%' || TRIM(p_full_text) || '%');
         END IF;
 
@@ -92,6 +101,19 @@ create or replace PACKAGE BODY pkg_recipes AS
         END IF;
     END bind_search_params;
 
+    FUNCTION get_recipe_tags (
+        p_id_recipe IN recipe.id_recipe%TYPE
+    ) RETURN VARCHAR2 IS
+        l_tags VARCHAR2(4000);
+    BEGIN
+        SELECT LISTAGG(t.name, ', ') WITHIN GROUP (ORDER BY t.name)
+        INTO l_tags
+        FROM recipe_tag rt
+                 JOIN tag t ON t.id_tag = rt.id_tag
+        WHERE rt.id_recipe = p_id_recipe;
+
+        RETURN l_tags;
+    END get_recipe_tags;
 
     PROCEDURE search_recipes (
         p_keyword IN  VARCHAR2 DEFAULT NULL,
@@ -100,25 +122,28 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_author IN  VARCHAR2 DEFAULT NULL,
         p_full_text IN VARCHAR2 DEFAULT NULL,
         p_published_from IN DATE DEFAULT NULL,
+        p_status IN VARCHAR2 DEFAULT NULL,
+        p_requester_email IN VARCHAR2 DEFAULT NULL,
         p_sort_by IN VARCHAR2 DEFAULT 'DATE',
         p_sort_dir IN VARCHAR2 DEFAULT 'DESC',
         p_page IN NUMBER DEFAULT 1,
         p_recipes OUT SYS_REFCURSOR,
         p_total OUT NUMBER
     ) IS
-        l_from_clause  VARCHAR2(1000);
-        l_where_clause VARCHAR2(16000);
+        l_from_where VARCHAR2(16000);
         l_count_query VARCHAR2(32767);
         l_data_query VARCHAR2(32767);
         l_order_col VARCHAR2(80);
         l_order_dir VARCHAR2(20);
 
-        l_page            PLS_INTEGER := NVL(p_page, 1);
-        l_offset          PLS_INTEGER;
+        l_page PLS_INTEGER := NVL(p_page, 1);
+        l_offset PLS_INTEGER;
+        l_is_staff PLS_INTEGER := 0;
+        l_bind_status BOOLEAN := FALSE;
 
-        l_count_cur         INTEGER;
-        l_data_cur        INTEGER;
-        l_dummy      INTEGER;
+        l_count_cur INTEGER;
+        l_data_cur INTEGER;
+        l_useless INTEGER;
     BEGIN
         IF l_page < 1 THEN
             RAISE_APPLICATION_ERROR(-20001, 'Numéro de page invalide.');
@@ -143,21 +168,56 @@ create or replace PACKAGE BODY pkg_recipes AS
                 RAISE_APPLICATION_ERROR(-20042, 'Sens de tri non autorisé.');
             END CASE;
 
-        l_from_clause := ' FROM RECIPE r'
+        IF TRIM(p_requester_email) IS NOT NULL THEN
+            SELECT COUNT(*)
+            INTO l_is_staff
+            FROM DUAL
+            WHERE EXISTS (SELECT 1 FROM MODERATOR m WHERE UPPER(m.email) = UPPER(TRIM(p_requester_email)))
+               OR EXISTS (SELECT 1 FROM ADMINISTRATOR a WHERE UPPER(a.email) = UPPER(TRIM(p_requester_email)));
+        END IF;
+
+        l_from_where := ' FROM RECIPE r'
             || ' JOIN STATUS s ON s.id_status = r.id_status'
             || ' JOIN USERS u  ON u.email = r.email';
 
-        l_where_clause := ' WHERE s.name = ''PUBLISHED''';
+        -- Quand c'est Admin ou Modo
+        IF l_is_staff > 0 THEN
+            -- Tous les statuts sauf brouillon
+            l_from_where := l_from_where || ' WHERE s.name <> ''DRAFT''';
+
+            IF TRIM(p_status) IS NOT NULL THEN
+                CASE UPPER(TRIM(p_status))
+                    WHEN 'DRAFT' THEN
+                        RAISE_APPLICATION_ERROR(-20043, 'Les brouillons ne sont pas accessibles.');
+                    WHEN 'TO_VALIDATE' THEN NULL;
+                    WHEN 'PUBLISHED'   THEN NULL;
+                    WHEN 'REJECTED'     THEN NULL;
+                    WHEN 'ARCHIVED'    THEN NULL;
+                    ELSE
+                        RAISE_APPLICATION_ERROR(-20044, 'Statut de recherche non autorisé.');
+                    END CASE;
+
+                l_from_where := l_from_where || ' AND s.name = :b_status';
+                l_bind_status := TRUE;
+            END IF;
+        ELSE
+            -- Quand c'est un utilisateur normal ou non connecté
+            IF TRIM(p_status) IS NOT NULL AND UPPER(TRIM(p_status)) <> 'PUBLISHED' THEN
+                RAISE_APPLICATION_ERROR(-20043, 'Accès non autorisé à ce statut.');
+            END IF;
+
+            l_from_where := l_from_where || ' WHERE s.name = ''PUBLISHED''';
+        END IF;
 
         -- Pour le nom de la recette
         IF TRIM(p_keyword) IS NOT NULL THEN
-            l_where_clause := l_where_clause || ' AND UPPER(r.name) LIKE UPPER(:b_keyword)';
+            l_from_where := l_from_where || ' AND UPPER(r.name) LIKE UPPER(:b_keyword)';
         END IF;
 
         IF p_ingredients IS NOT NULL AND p_ingredients.COUNT > 0 THEN
             FOR i IN 1 .. p_ingredients.COUNT LOOP
                     IF TRIM(p_ingredients(i)) IS NOT NULL THEN
-                        l_where_clause := l_where_clause
+                        l_from_where := l_from_where
                             || ' AND EXISTS (SELECT 1 FROM RECIPE_PRODUCT rp'
                             || ' JOIN PRODUCT p ON p.id_product = rp.id_product'
                             || ' WHERE rp.id_recipe = r.id_recipe'
@@ -169,22 +229,22 @@ create or replace PACKAGE BODY pkg_recipes AS
         IF p_tag_ids IS NOT NULL AND p_tag_ids.COUNT > 0 THEN
             FOR i IN 1 .. p_tag_ids.COUNT LOOP
                     IF p_tag_ids(i) IS NOT NULL THEN
-                        l_where_clause := l_where_clause
-                            || ' AND EXISTS (SELECT 1 FROM RECIPE_TAG rt2'
-                            || ' WHERE rt2.id_recipe = r.id_recipe'
-                            || ' AND rt2.id_tag = :b_tag_' || i || ')';
+                        l_from_where := l_from_where
+                            || ' AND EXISTS (SELECT 1 FROM RECIPE_TAG rt'
+                            || ' WHERE rt.id_recipe = r.id_recipe'
+                            || ' AND rt.id_tag = :b_tag_' || i || ')';
                     END IF;
                 END LOOP;
         END IF;
 
         IF TRIM(p_author) IS NOT NULL THEN
-            l_where_clause := l_where_clause
+            l_from_where := l_from_where
                 || ' AND (UPPER(u.firstname || '' '' || u.lastname) LIKE UPPER(:b_author)'
                 || ' OR UPPER(u.email) LIKE UPPER(:b_author))';
         END IF;
 
         IF TRIM(p_full_text) IS NOT NULL THEN
-            l_where_clause := l_where_clause
+            l_from_where := l_from_where
                 || ' AND (UPPER(r.description) LIKE UPPER(:b_full_text)'
                 || ' OR EXISTS (SELECT 1 FROM STEP st'
                 || ' WHERE st.id_recipe = r.id_recipe'
@@ -192,11 +252,11 @@ create or replace PACKAGE BODY pkg_recipes AS
         END IF;
 
         IF p_published_from IS NOT NULL THEN
-            l_where_clause := l_where_clause || ' AND r.publication_date >= :b_pub_from';
+            l_from_where := l_from_where || ' AND r.publication_date >= :b_pub_from';
         END IF;
 
         -- 'Combien de recettes répondent au filtres avant la pagination ?'
-        l_count_query := 'SELECT COUNT(DISTINCT r.id_recipe)' || l_from_clause || l_where_clause;
+        l_count_query := 'SELECT COUNT(r.id_recipe)' || l_from_where;
 
         -- Création du curseur qui va s'associer à la requête dynamique construite
         l_count_cur := DBMS_SQL.OPEN_CURSOR;
@@ -209,13 +269,15 @@ create or replace PACKAGE BODY pkg_recipes AS
                 p_tag_ids => p_tag_ids,
                 p_author => p_author,
                 p_full_text => p_full_text,
-                p_published_from => p_published_from
+                p_published_from => p_published_from,
+                p_status => p_status,
+                p_bind_status => l_bind_status
         );
 
         -- Associe le type de retour du SELECT (colonne 1) à la variable p_total
         DBMS_SQL.DEFINE_COLUMN(l_count_cur, 1, p_total);
-        -- Retourne normalement un entier mais pas besoin donc appelé comme ça
-        l_dummy := DBMS_SQL.EXECUTE(l_count_cur);
+        -- Variable qu'on utilisera pas, c'est juste pour exécuter la fonction
+        l_useless := DBMS_SQL.EXECUTE(l_count_cur);
         IF DBMS_SQL.FETCH_ROWS(l_count_cur) > 0 THEN
             -- Récupère la valeur du retour et le stocke dans p_total
             DBMS_SQL.COLUMN_VALUE(l_count_cur, 1, p_total);
@@ -228,15 +290,11 @@ create or replace PACKAGE BODY pkg_recipes AS
         l_data_query := 'SELECT r.id_recipe,'
             || ' r.name,'
             || ' u.firstname || '' '' || u.lastname AS author,'
+            || ' s.name AS status,'
             || ' r.views_count,'
             || ' r.publication_date,'
-            || ' LISTAGG(t.name, '','') WITHIN GROUP (ORDER BY t.name) AS tags'
-            || l_from_clause
-            || ' LEFT JOIN RECIPE_TAG rt ON rt.id_recipe = r.id_recipe'
-            || ' LEFT JOIN TAG t ON t.id_tag = rt.id_tag'
-            || l_where_clause
-            || ' GROUP BY r.id_recipe, r.name, u.firstname, u.lastname,'
-            || ' r.views_count, r.publication_date'
+            || 'pkg_recipes.get_recipe_tags(r.id_recipe) AS tags'
+            || l_from_where
             || ' ORDER BY ' || l_order_col || l_order_dir || ', r.id_recipe DESC'
             || ' OFFSET :b_offset ROWS FETCH NEXT :b_limit ROWS ONLY';
 
@@ -244,19 +302,21 @@ create or replace PACKAGE BODY pkg_recipes AS
         DBMS_SQL.PARSE(l_data_cur, l_data_query, DBMS_SQL.NATIVE);
 
         bind_search_params(
-                p_cur             => l_data_cur,
-                p_keyword         => p_keyword,
-                p_ingredients     => p_ingredients,
-                p_tag_ids         => p_tag_ids,
-                p_author          => p_author,
-                p_full_text       => p_full_text,
-                p_published_from  => p_published_from
+                p_cur => l_data_cur,
+                p_keyword => p_keyword,
+                p_ingredients => p_ingredients,
+                p_tag_ids => p_tag_ids,
+                p_author => p_author,
+                p_full_text => p_full_text,
+                p_published_from => p_published_from,
+                p_status => p_status,
+                p_bind_status => l_bind_status
         );
 
         DBMS_SQL.BIND_VARIABLE(l_data_cur, ':b_offset', l_offset);
         DBMS_SQL.BIND_VARIABLE(l_data_cur, ':b_limit', c_page_size);
 
-        l_dummy := DBMS_SQL.EXECUTE(l_data_cur);
+        l_useless := DBMS_SQL.EXECUTE(l_data_cur);
         p_recipes := DBMS_SQL.TO_REFCURSOR(l_data_cur);
 
     EXCEPTION

@@ -11,12 +11,9 @@ public class RecipeSearchCriteria {
     private final String author;
     private final String fullText;
     private final LocalDate publishedFrom;
-    private final LocalDate publishedTo;
-    private final String status;
     private final String sortBy;
     private final String sortDir; // ASC or DESC
     private final Integer page; // Page number
-    private final Integer pageSize; // Number of recipes in one page
 
     private RecipeSearchCriteria(Builder builder) {
         this.keyword = builder.keyword;
@@ -25,12 +22,9 @@ public class RecipeSearchCriteria {
         this.author = builder.author;
         this.fullText = builder.fullText;
         this.publishedFrom = builder.publishedFrom;
-        this.publishedTo = builder.publishedTo;
-        this.status = builder.status;
         this.sortBy = builder.sortBy;
         this.sortDir = builder.sortDir;
         this.page = builder.page;
-        this.pageSize = builder.pageSize;
     }
 
     public static Builder newBuilder() {
@@ -43,12 +37,9 @@ public class RecipeSearchCriteria {
     public String getAuthor() { return author; }
     public String getFullText() { return fullText; }
     public LocalDate getPublishedFrom() { return publishedFrom; }
-    public LocalDate getPublishedTo() { return publishedTo; }
-    public String getStatus() { return status; }
     public String getSortBy() { return sortBy; }
     public String getSortDir() { return sortDir; }
     public Integer getPage() { return page; }
-    public Integer getPageSize() { return pageSize; }
 
     public static class Builder {
         private String keyword;
@@ -57,12 +48,9 @@ public class RecipeSearchCriteria {
         private String author;
         private String fullText;
         private LocalDate publishedFrom;
-        private LocalDate publishedTo;
-        private String status;
         private String sortBy;
         private String sortDir;
         private Integer page;
-        private Integer pageSize;
 
         public RecipeSearchCriteria build() {
             return new RecipeSearchCriteria(this);
@@ -98,16 +86,6 @@ public class RecipeSearchCriteria {
             return this;
         }
 
-        public Builder publishedTo(LocalDate publishedTo) {
-            this.publishedTo = publishedTo;
-            return this;
-        }
-
-        public Builder status(String status) {
-            this.status = status;
-            return this;
-        }
-
         public Builder sortBy(String sortBy) {
             this.sortBy = sortBy;
             return this;
@@ -120,11 +98,6 @@ public class RecipeSearchCriteria {
 
         public Builder page(Integer page) {
             this.page = page;
-            return this;
-        }
-
-        public Builder pageSize(Integer pageSize) {
-            this.pageSize = pageSize;
             return this;
         }
     }
