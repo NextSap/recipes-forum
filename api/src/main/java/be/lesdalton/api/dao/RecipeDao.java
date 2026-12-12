@@ -1,6 +1,8 @@
 package be.lesdalton.api.dao;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dto.RecipeCardDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
@@ -11,8 +13,17 @@ import oracle.jdbc.OracleConnection;
 
 import java.io.ByteArrayInputStream;
 import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import oracle.jdbc.OracleTypes;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+
 
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
@@ -102,6 +113,55 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             freeQuietly(recipeProductsArray, "recipeProductsArray");
             freeQuietly(tagsArray, "tagsArray");
         }
+    }
+
+    public RecipePageDto findPublished(int page, int size) {
+        String sql = "{call PKG_RECIPES.GET_PUBLISHED_RECIPES(?,?,?,?)}";
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement cs = conn.prepareCall(sql)) {
+
+            cs.setInt(1, page);
+            cs.setInt(2, size);
+
+            cs.registerOutParameter(3, OracleTypes.CURSOR);
+            cs.registerOutParameter(4, Types.INTEGER);
+
+            cs.execute();
+
+            List<RecipeCardDto> recipes = new ArrayList<>();
+            try (ResultSet rs = (ResultSet) cs.getObject(3)) {
+                while (rs.next()) {
+                    java.sql.Date sqlDate = rs.getDate("PUBLICATION_DATE");
+                    LocalDate publicationDate = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+
+                    String rawTags = rs.getString("TAGS");
+                    List<String> tags = (rawTags == null)
+                            ? new ArrayList<>()
+                            : new ArrayList<>(List.of(rawTags.split(",")));
+
+                    recipes.add(new RecipeCardDto(
+                            rs.getInt("ID_RECIPE"),
+                            rs.getString("AUTHOR"),
+                            rs.getString("NAME"),
+                            rs.getInt("VIEWS_COUNT"),
+                            publicationDate,
+                            tags));
+                }
+            }
+
+            int total = cs.getInt(4);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / size));
+            return new RecipePageDto(recipes, page, size, total, totalPages);
+
+        } catch (SQLException e) {
+            System.err.println(
+                    "RecipeDao.findPublished - Erreur lors de la récupération des recettes "
+                            + " [code=" + e.getErrorCode() + "] : " + e.getMessage()
+            );
+            // TODO throw BackendException
+        }
+        return null;
     }
 
     private void freeQuietly(Array array, String arrayName) {
