@@ -1,6 +1,7 @@
 package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
@@ -9,6 +10,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.util.List;
 import java.util.Map;
 
 @Path("/recipe")
@@ -16,6 +18,25 @@ public class RecipeResource {
 
     @Inject
     private RecipeDao recipeDao;
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getRecipes(@QueryParam("status") Integer statusId) {
+        try {
+            List<Recipe> recipes = (statusId != null)
+                    ? recipeDao.findByStatus(statusId)
+                    : recipeDao.findAll();
+
+            List<RecipeSummaryDto> recipeSummaryDtoList = RecipeMapper.toRecipeSummaryDtoList(recipes);
+
+            return Response.ok(recipeSummaryDtoList).build();
+        } catch (Exception e) {
+            System.err.println("RecipeResource.getRecipes - Error : " + e.getMessage());
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while retrieving recipes"))
+                    .build();
+        }
+    }
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -35,15 +56,15 @@ public class RecipeResource {
                     .build();
 
         } catch (IllegalArgumentException e) {
-              String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
-               return Response.status(Response.Status.BAD_REQUEST)
-                   .entity(Map.of("error", message))
-                   .build();
+            String message = e.getMessage() != null ? e.getMessage() : "Invalid recipe payload";
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", message))
+                    .build();
         } catch (Exception e) {
             System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                .entity(Map.of("error", "Unexpected error while creating recipe"))
-                .build();
+                    .entity(Map.of("error", "Unexpected error while creating recipe"))
+                    .build();
         }
     }
 }

@@ -47,5 +47,73 @@ CREATE OR REPLACE PACKAGE BODY pkg_recipes AS
             RAISE;
     END add_recipe;
 
+    PROCEDURE get_recipes_by_status(
+        p_status_id IN NUMBER,
+        p_recipes_cursor OUT SYS_REFCURSOR,
+        p_tags_cursor OUT SYS_REFCURSOR,
+        p_prods_cursor OUT SYS_REFCURSOR,
+        p_steps_cursor OUT SYS_REFCURSOR
+    ) IS
+    BEGIN
+        -- Recipes
+        OPEN p_recipes_cursor FOR
+            SELECT r.id_recipe,
+                   r.name,
+                   r.description,
+                   r.creation_date,
+                   r.publication_date,
+                   r.views_count,
+                   r.photo,
+                   r.version,
+                   s.id_status AS status_id,
+                   s.name      AS status_name,
+                   u.email     AS user_email,
+                   u.firstname AS user_firstname,
+                   u.lastname  AS user_lastname
+            FROM recipe r
+                     JOIN status s ON r.id_status = s.id_status
+                     JOIN users u ON r.email = u.email
+            WHERE p_status_id IS NULL
+               OR r.id_status = p_status_id
+            ORDER BY r.creation_date ASC;
+
+        -- Tags
+        OPEN p_tags_cursor FOR
+            SELECT rt.id_recipe, t.id_tag AS tag_id, t.name AS tag_name
+            FROM recipe_tag rt
+                     JOIN tag t ON rt.id_tag = t.id_tag
+                     JOIN recipe r ON rt.id_recipe = r.id_recipe
+            WHERE p_status_id IS NULL
+               OR r.id_status = p_status_id;
+
+        -- RecipeProducts
+        OPEN p_prods_cursor FOR
+            SELECT rp.id_recipe,
+                   rp.quantity,
+                   p.id_product AS product_id,
+                   p.name       AS product_name,
+                   su.id_unit   AS unit_id,
+                   su.unit_reference
+            FROM recipe_product rp
+                     JOIN product p ON rp.id_product = p.id_product
+                     JOIN stock_unit su ON rp.id_unit = su.id_unit
+                     JOIN recipe r ON rp.id_recipe = r.id_recipe
+            WHERE p_status_id IS NULL
+               OR r.id_status = p_status_id;
+
+        -- Steps
+        OPEN p_steps_cursor FOR
+            SELECT st.id_recipe, st.order_number, st.instruction
+            FROM step st
+                     JOIN recipe r ON st.id_recipe = r.id_recipe
+            WHERE p_status_id IS NULL
+               OR r.id_status = p_status_id
+            ORDER BY st.id_recipe, st.order_number;
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- TODO call logging system
+            RAISE;
+    END get_recipes_by_status;
+
 END pkg_recipes;
 /

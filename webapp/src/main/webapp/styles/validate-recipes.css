@@ -1,0 +1,225 @@
+:root {
+    --bg-cream: #FAF8F5;
+    --surface-white: #FFFFFF;
+    --border-subtle: #E6E2DA;
+    --text-dark: #1E1E1E;
+    --text-muted: #6B6862;
+    --terracotta: #A8442A;
+    --terracotta-hover: #8E3720;
+    --red: #9e1c17;
+    --red-hover: #781c1c;
+    --sage-bg: #E7EFE8;
+    --sage-text: #465749;
+    --pill-green-bg: #DDF3E4;
+    --pill-green-text: #1B6E3E;
+    --role-pill-bg: #EDEAE4;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    padding: 40px 24px;
+}
+
+.page-wrapper {
+    max-width: 1040px;
+    margin: 0 auto;
+}
+
+/* Header */
+.mod-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--terracotta);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.15;
+}
+
+/* Batch Actions */
+.batch-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.btn-terracotta {
+    background-color: var(--terracotta);
+    color: #FFFFFF;
+    border: 1px solid var(--terracotta);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-terracotta:hover:not(:disabled) {
+    background-color: var(--terracotta-hover);
+}
+
+.btn-terracotta:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-red {
+    background-color: var(--red);
+    color: #FFFFFF;
+    border: 1px solid var(--red);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-red:hover:not(:disabled) {
+    background-color: var(--red-hover);
+}
+
+.btn-red:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background-color: var(--surface-white);
+    color: var(--text-dark);
+    border: 1px solid var(--border-subtle);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: #F6F4EF;
+    border-color: #D2CCC0;
+}
+
+.btn-outline:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Recipe Cards List */
+.recipes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.recipe-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background-color: var(--surface-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px 22px;
+}
+
+.recipe-card.is-own-recipe {
+    background-color: #FCFAF7;
+}
+
+.card-check input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--terracotta);
+    cursor: pointer;
+}
+
+.card-check input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
+.recipe-photo {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background-color: #EFECE6;
+}
+
+.recipe-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.status-pill {
+    display: inline-block;
+    background-color: var(--pill-green-bg);
+    color: var(--pill-green-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.recipe-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+}
+
+.recipe-author {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.card-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.empty-state {
+    background-color: var(--surface-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
