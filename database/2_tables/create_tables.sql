@@ -23,7 +23,6 @@ CREATE TABLE USERS
     email   VARCHAR2(100) PRIMARY KEY,
     firstname VARCHAR2(100) NOT NULL,
     lastname  VARCHAR2(100) NOT NULL,
-    salt      VARCHAR2(255) NOT NULL UNIQUE,
     password_hash  VARCHAR2(255) NOT NULL
 );
 
