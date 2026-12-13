@@ -1,6 +1,8 @@
 package be.lesdalton.api.dao;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dto.RecipeCardDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
@@ -11,11 +13,15 @@ import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
+    private static final int PAGE_SIZE = 12;
+
     @Override
     public boolean save(Recipe recipe) {
         String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?)}";
@@ -99,6 +105,93 @@ public class RecipeDao implements Dao<Integer, Recipe> {
         }
     }
 
+    // TODO: Exception threw will be managed later
+    public RecipePageDto findWithCriteria(RecipeSearchCriteria criteria, String requesterEmail) throws SQLException {
+        String sql = "{ call pkg_recipes.search_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+        List<RecipeCardDto> recipes = new ArrayList<>();
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement cs = conn.prepareCall(sql)) {
+
+            OracleConnection oracleConn = conn.unwrap(OracleConnection.class);
+
+            setNormalizeString(cs, 1, criteria.getKeyword());
+
+            if (criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) {
+                Array ingArray = oracleConn.createOracleArray("T_VARCHAR_TAB", criteria.getIngredients().toArray(new String[0]));
+                cs.setArray(2, ingArray);
+            } else {
+                cs.setNull(2, Types.ARRAY, "T_VARCHAR_TAB");
+            }
+
+            if (criteria.getTagIds() != null && !criteria.getTagIds().isEmpty()) {
+                Array tagArray = oracleConn.createOracleArray("T_ID_TAB", criteria.getTagIds().toArray(new Integer[0]));
+                cs.setArray(3, tagArray);
+            } else {
+                cs.setNull(3, Types.ARRAY, "T_ID_TAB");
+            }
+
+            setNormalizeString(cs, 4, criteria.getAuthor());
+            setNormalizeString(cs, 5, criteria.getFullText());
+
+            if (criteria.getPublishedFrom() != null) {
+                cs.setDate(6, java.sql.Date.valueOf(criteria.getPublishedFrom()));
+            } else {
+                cs.setNull(6, Types.DATE);
+            }
+
+            setNormalizeString(cs, 7, criteria.getStatus());
+            setNormalizeString(cs, 8, requesterEmail);
+            cs.setString(9, criteria.getSortBy());
+            cs.setString(10, criteria.getSortDir());
+            cs.setInt(11, criteria.getPage());
+
+            cs.registerOutParameter(12, Types.REF_CURSOR);
+            cs.registerOutParameter(13, Types.NUMERIC);
+
+            cs.execute();
+
+            int total = cs.getInt(13);
+
+            try (ResultSet rs = (ResultSet) cs.getObject(12)) {
+                while (rs.next()) {
+                    RecipeCardDto dto = new RecipeCardDto();
+                    dto.setId(rs.getInt("id_recipe"));
+                    dto.setName(rs.getString("name"));
+                    dto.setAuthor(rs.getString("author"));
+                    dto.setStatus(rs.getString("status"));
+                    dto.setViewsCount(rs.getInt("views_count"));
+                    // TODO: Include the blob photo attributes
+
+                    java.sql.Date publicationDate = rs.getDate("publication_date");
+                    if (publicationDate != null) {
+                        dto.setPublicationDate(publicationDate.toLocalDate());
+                    }
+
+                    String rawTags = rs.getString("tags");
+                    if (rawTags != null && !rawTags.isBlank()) {
+                        dto.setTags(Arrays.asList(rawTags.split(",")));
+                    } else {
+                        dto.setTags(List.of());
+                    }
+
+                    recipes.add(dto);
+                }
+            }
+
+            int totalPages = total == 0 ? 0 : (int) Math.ceil((double) total / PAGE_SIZE);
+            return new RecipePageDto(recipes, criteria.getPage(), PAGE_SIZE, total, totalPages);
+        }
+    }
+
+    private void setNormalizeString(CallableStatement cs, int index, String value) throws SQLException {
+        if (value != null && !value.isBlank()) {
+            cs.setString(index, value.trim());
+        } else {
+            cs.setNull(index, Types.VARCHAR);
+        }
+    }
+
     private void freeQuietly(Array array, String arrayName) {
         if (array != null) {
             try {
@@ -109,32 +202,6 @@ public class RecipeDao implements Dao<Integer, Recipe> {
                                 + "' [code=" + e.getErrorCode() + "] : " + e.getMessage()
                 );
             }
-        }
-    }
-
-    public List<Recipe> search(RecipeSearchCriteria criteria) {
-        String sql = "{ call PKG_RECIPES.SEARCH_RECIPES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
-
-        try (Connection connection = Database.getInstance().getConnection();
-             CallableStatement cs = connection.prepareCall(sql)) {
-
-            setNullableString(1, criteria.getKeyword());
-            setNullableString(cs, 2, criteria.getAuthor());
-            setNullableString(cs, 3, criteria.getFullText());
-            setNullableDate(cs, 4, criteria.getPublishedFrom());
-            setNullableString(cs, 7, criteria.getSortBy());
-            setNullableString(cs, 8, criteria.getSortDir());
-            setNullableInt(cs, 9, criteria.getPage());
-
-            cs.registerOutParameter(11, Types.REF_CURSOR);
-            cs.execute();
-
-            try (ResultSet rs = (ResultSet) cs.getObject(11)) {
-                while (rs.next()) {
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 }

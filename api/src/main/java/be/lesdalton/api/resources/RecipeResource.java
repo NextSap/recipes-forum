@@ -1,6 +1,7 @@
 package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
@@ -53,35 +54,47 @@ public class RecipeResource {
     @GET
     @Path("/search")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response searchRecipes(
+    public Response findRecipes(
             @QueryParam("keyword") String keyword,
             @QueryParam("ingredient") List<String> ingredients,
-            @QueryParam("familyId") List<Integer> familyIds,
+            @QueryParam("tagId") List<Integer> tagIds,
             @QueryParam("author") String author,
             @QueryParam("fullText") String fullText,
-            @QueryParam("publishedFrom") String publishedFrom,
-            //@QueryParam("status") String status, TODO: Ask to Mr Clemmen what is the point
-            @QueryParam("sortBy") String sortBy,
-            @QueryParam("sortDir") String sortDir,
-            @QueryParam("page") Integer page) {
+            @QueryParam("publishedFrom") String publishedFromStr,
+            @QueryParam("status") String status,
+            @QueryParam("sortBy") @DefaultValue("DATE") String sortBy,
+            @QueryParam("sortDir") @DefaultValue("DESC") String sortDir,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("requesterEmail") String requesterEmail) {
+            // TODO: use the api key or the JWT instead of the email
 
-        RecipeSearchCriteria.Builder builder = RecipeSearchCriteria.newBuilder()
-                .keyword(keyword)
-                .ingredients(ingredients)
-                .familyIds(familyIds)
-                .author(author)
-                .fullText(fullText)
-                .sortBy(sortBy)
-                .sortDir(sortDir)
-                .page(page);
+        try {
+            // TODO: the resource must not contain business logic
+            LocalDate publishedFrom = (publishedFromStr != null && !publishedFromStr.isBlank())
+                    ? LocalDate.parse(publishedFromStr)
+                    : null;
 
-        if (publishedFrom != null && !publishedFrom.isBlank()) {
-            builder.publishedFrom(LocalDate.parse(publishedFrom));
+            RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
+                    .keyword(keyword)
+                    .ingredients(ingredients)
+                    .tagIds(tagIds)
+                    .author(author)
+                    .fullText(fullText)
+                    .publishedFrom(publishedFrom)
+                    .status(status)
+                    .sortBy(sortBy)
+                    .sortDir(sortDir)
+                    .page(page)
+                    .build();
+
+            RecipePageDto dto = recipeDao.findWithCriteria(criteria, requesterEmail);
+            return Response.ok(dto).build();
+
+        } catch (Exception e) {
+            // TODO: System of exception
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Internal server error"))
+                    .build();
         }
-
-        RecipeSearchCriteria criteria = builder.build();
-        List<Recipe> results = recipeDao.search(criteria);
-
-        return Response.ok(results).build();
     }
 }
