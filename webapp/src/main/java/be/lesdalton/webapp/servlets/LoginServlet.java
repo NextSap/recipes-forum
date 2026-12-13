@@ -28,7 +28,7 @@ public class LoginServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         if(session != null && session.getAttribute("currentUser") != null)
         {
-            resp.sendRedirect("index");
+            resp.sendRedirect(req.getContextPath() + "/recipes")
             return;
         }
         RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/WEB-INF/views/login.jsp");
