@@ -52,7 +52,7 @@ public class UserDao implements Dao<String, User> {
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (response.statusCode() == 200 && response.body() != null || !response.body().isBlank()) {
+            if (response.statusCode() == 200 && response.body() != null && !response.body().isBlank()) {
                 return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
             } else {
                 System.err.println("UserDao.findById - HTTP " + response.statusCode() + " pour URI " + uri);
