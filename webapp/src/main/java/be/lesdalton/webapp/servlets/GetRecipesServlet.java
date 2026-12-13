@@ -2,7 +2,7 @@ package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.webapp.dao.RecipeDao;
-import jakarta.servlet.ServletConfig;
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,12 +14,8 @@ import java.io.IOException;
 @WebServlet(urlPatterns = {"/recipes"})
 public class GetRecipesServlet extends HttpServlet {
 
+    @Inject
     private RecipeDao recipeDao;
-
-    @Override
-    public void init(ServletConfig config) {
-        recipeDao = new RecipeDao();
-    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
