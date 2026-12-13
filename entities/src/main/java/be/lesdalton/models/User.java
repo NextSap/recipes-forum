@@ -1,8 +1,7 @@
 package be.lesdalton.models;
 
 
-import be.lesdalton.dao.Dao;
-import be.lesdalton.dto.UserLoginDto;
+import be.lesdalton.dao.IUserDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 
@@ -72,7 +71,7 @@ public class User {
     }
 
     // function
-    public void auth(Dao<String, User> userDao, String password) throws BackendException {
+    public void auth(IUserDao<String, User> userDao, String password) throws BackendException {
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
             throw new BackendException(ErrorCode.INVALID_INPUT, "email or password cannot be null");
         }

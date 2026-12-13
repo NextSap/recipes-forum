@@ -25,5 +25,4 @@ public interface Dao<S, T> {
     default boolean delete(T entity) {
         return false;
     };
-    default Optional<T> authenticate(User user, String password) throws BackendException {return Optional.empty();}
 }

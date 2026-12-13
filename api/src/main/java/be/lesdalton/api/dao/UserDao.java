@@ -2,6 +2,7 @@ package be.lesdalton.api.dao;
 
 import be.lesdalton.api.config.Database;
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IUserDao;
 import be.lesdalton.models.User;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
@@ -14,7 +15,7 @@ import java.sql.Types;
 import java.util.Optional;
 
 @ApplicationScoped
-public class UserDao implements Dao<String, User> {
+public class UserDao implements Dao<String, User>, IUserDao<String, User> {
     @Override
     public Optional<User> findById(String email)
     {
