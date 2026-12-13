@@ -23,7 +23,7 @@ public class UserDao implements IUserDao<String, User> {
         return Optional.empty();
     }
     @Override
-    public Optional<User> authenticate(User user, String password) throws BackendException {
+    public void authenticate(User user, String password) throws BackendException {
         String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?)}";
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -53,7 +53,6 @@ public class UserDao implements IUserDao<String, User> {
             user.setLastname(lastname);
             // TODO get password from sql
 
-            return Optional.of(user);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
         }
