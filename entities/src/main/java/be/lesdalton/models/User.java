@@ -71,7 +71,7 @@ public class User {
     }
 
     // function
-    public void auth(IUserDao<String, User> userDao, String password) throws BackendException {
+    public void auth(IUserDao<User> userDao, String password) throws BackendException {
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
             throw new BackendException(ErrorCode.INVALID_INPUT, "email or password cannot be null");
         }

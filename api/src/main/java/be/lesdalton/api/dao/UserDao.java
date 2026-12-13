@@ -15,14 +15,14 @@ import java.sql.Types;
 import java.util.Optional;
 
 @ApplicationScoped
-public class UserDao implements Dao<String, User>, IUserDao<String, User> {
+public class UserDao implements Dao<String, User>, IUserDao<User> {
     @Override
     public Optional<User> findById(String email)
     {
 
         return Optional.empty();
     }
-
+    @Override
     public Optional<User> authenticate(User user, String password) throws BackendException {
         String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?)}";
 
