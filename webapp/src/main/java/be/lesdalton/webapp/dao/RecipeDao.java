@@ -32,6 +32,25 @@ public class RecipeDao {
         objectMapper.registerModule(new JavaTimeModule());
     }
 
+    public boolean validateRecipes(List<Integer> recipeIdList) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/validate"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return false;
+    }
+
     public List<RecipeSummaryDto> findByStatus(int statusId) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
