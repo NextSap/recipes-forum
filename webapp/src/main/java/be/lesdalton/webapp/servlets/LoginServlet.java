@@ -20,13 +20,8 @@ import java.util.Optional;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
+    @Inject
     private UserDao userDao;
-
-    @Override
-    public void init(ServletConfig config) throws ServletException {
-        super.init(config);
-        userDao = new UserDao();
-    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
