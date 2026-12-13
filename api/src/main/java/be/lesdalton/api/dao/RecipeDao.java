@@ -1,6 +1,7 @@
 package be.lesdalton.api.dao;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.*;
 import be.lesdalton.api.config.Database;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -13,7 +14,7 @@ import java.util.*;
 @ApplicationScoped
 public class RecipeDao implements Dao<Integer, Recipe> {
 
-    public List<Recipe> findByStatus(Integer statusId) {
+    public List<Recipe> findByStatus(Integer statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
         Map<Integer, Recipe> recipeMap = new LinkedHashMap<>();
 
