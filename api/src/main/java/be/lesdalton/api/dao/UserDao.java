@@ -15,7 +15,7 @@ import java.sql.Types;
 import java.util.Optional;
 
 @ApplicationScoped
-public class UserDao implements Dao<String, User>, IUserDao<User> {
+public class UserDao implements IUserDao<String, User> {
     @Override
     public Optional<User> findById(String email)
     {
