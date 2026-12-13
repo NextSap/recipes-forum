@@ -2,6 +2,7 @@ package be.lesdalton.mapper;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.*;
 
 import java.util.ArrayList;
@@ -10,7 +11,7 @@ import java.util.List;
 
 public class RecipeMapper {
 
-    public static Recipe toEntity(RecipeCreateRequestDto dto) {
+    public static Recipe toEntity(RecipeCreateRequestDto dto) throws BackendException {
         if (dto == null)
             throw new IllegalArgumentException("RecipeCreateRequestDto cannot be null");
         Recipe recipe = new Recipe();

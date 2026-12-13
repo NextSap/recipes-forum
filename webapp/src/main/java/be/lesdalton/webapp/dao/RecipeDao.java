@@ -3,6 +3,9 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,13 +14,15 @@ import java.net.http.HttpResponse;
 import java.util.Arrays;
 import java.util.List;
 
+@ApplicationScoped
 public class RecipeDao {
 
-    private final String endpoint;
-    private final HttpClient httpClient;
-    private final ObjectMapper objectMapper;
+    private String endpoint;
+    private HttpClient httpClient;
+    private ObjectMapper objectMapper;
 
-    public RecipeDao() {
+    @PostConstruct
+    public void init() {
         endpoint = System.getenv("API_BASE_URL") + "/recipe";
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
@@ -63,5 +68,10 @@ public class RecipeDao {
             exception.printStackTrace();
         }
         return false;
+    }
+
+    @PreDestroy
+    public void destroy() {
+        if (httpClient != null) httpClient.close();
     }
 }
