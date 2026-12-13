@@ -3,6 +3,11 @@ package be.lesdalton.api.dao;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.*;
+import be.lesdalton.exception.ErrorCode;
+import be.lesdalton.models.Recipe;
+import be.lesdalton.models.RecipeProduct;
+import be.lesdalton.models.Step;
+import be.lesdalton.models.Tag;
 import be.lesdalton.api.config.Database;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
@@ -130,6 +135,37 @@ public class RecipeDao implements Dao<Integer, Recipe> {
                             + "] pour le status '" + statusId + "' : " + e.getMessage()
             );
             throw new IllegalStateException("Échec de la recherche des recettes en base de données", e);
+        }
+    }
+
+    public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException {
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
+        Array recipeIdListArray = null;
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement statement = conn.prepareCall(sql)) {
+
+            OracleConnection oracleConn = conn.unwrap(OracleConnection.class);
+
+            // RecipeIdList
+            Integer[] idsArray = recipeIdList.toArray(new Integer[0]);
+            recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
+
+            statement.setArray(1, recipeIdListArray);
+            statement.setInt(2, 3); // 3 = PUBLISHED
+            statement.setString(3, moderatorEmail);
+
+            statement.execute();
+            return true;
+        } catch (SQLException sqlException) {
+            System.err.println(
+                    "RecipeDao.validateRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
+                            + ", state=" + sqlException.getSQLState()
+                            + "] " + sqlException.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
+        } finally {
+            freeQuietly(recipeIdListArray, "recipeIdListArray");
         }
     }
 
