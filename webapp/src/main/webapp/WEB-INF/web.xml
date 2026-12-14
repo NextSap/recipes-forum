@@ -7,8 +7,16 @@
         <filter-name>AuthFilter</filter-name>
         <filter-class>be.lesdalton.webapp.filters.AuthFilter</filter-class>
     </filter>
+    <filter>
+        <filter-name>AlreadyLogFilter</filter-name>
+        <filter-class>be.lesdalton.webapp.filters.AlreadyLogFilter</filter-class>
+    </filter>
     <filter-mapping>
         <filter-name>AuthFilter</filter-name>
         <url-pattern>/recipes/*</url-pattern> <!-- add the url only for connected user this one is just for test -->
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>AlreadyLogFilter</filter-name>
+        <url-pattern>/login</url-pattern>
     </filter-mapping>
 </web-app>
