@@ -40,26 +40,26 @@
         <p class="message">Aucune recette publiée pour le moment.</p>
     <% } else { %>
         <div class="recipe-grid">
-            <% for (RecipeCardDto recipe : recipePage.getRecipes()) { %>
-                <article class="recipe-card">
-                    <%-- TODO : photo via l'endpoint dédié --%>
-                    <div class="recipe-card__photo" aria-hidden="true"></div>
-                    <div class="recipe-card__body">
-                        <% if (recipe.getTags() != null && !recipe.getTags().isEmpty()) { %>
-                            <ul class="tag-list">
-                                <% for (String tag : recipe.getTags()) { %>
-                                    <li class="tag"><%= tag %></li>
-                                <% } %>
-                            </ul>
-                        <% } %>
-                        <h2 class="recipe-card__title"><%= recipe.getName() %></h2>
-                        <div class="recipe-card__meta">
-                            <span>Par <%= recipe.getAuthor() %></span>
-                            <span><%= recipe.getViewsCount() %> vues</span>
-                        </div>
+            <article class="recipe-card" data-id="<%= recipe.getId() %>">
+                <%-- TODO : photo via l'endpoint dédié --%>
+                <div class="recipe-card__photo" aria-hidden="true"></div>
+                <div class="recipe-card__body">
+                    <% if (recipe.getTags() != null && !recipe.getTags().isEmpty()) { %>
+                        <ul class="tag-list">
+                            <% for (String tag : recipe.getTags()) { %>
+                                <li class="tag"><%= tag %></li>
+                            <% } %>
+                        </ul>
+                    <% } %>
+                    <h2 class="recipe-card__title">
+                        <a href="<%= contextPath %>/recipe?id=<%= recipe.getId() %>"><%= recipe.getName() %></a>
+                    </h2>
+                    <div class="recipe-card__meta">
+                        <span>Par <%= recipe.getAuthor() %></span>
+                        <span><%= recipe.getViewsCount() %> vues</span>
                     </div>
-                </article>
-            <% } %>
+                </div>
+            </article>
         </div>
 
         <nav class="pagination" aria-label="Pagination">
