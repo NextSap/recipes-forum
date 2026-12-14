@@ -12,6 +12,14 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_id_recipe         OUT recipe.id_recipe%TYPE
     );
 
+    PROCEDURE get_recipes_by_status(
+        p_status_id      IN  NUMBER,
+        p_recipes_cursor OUT SYS_REFCURSOR,
+        p_tags_cursor    OUT SYS_REFCURSOR,
+        p_prods_cursor   OUT SYS_REFCURSOR,
+        p_steps_cursor   OUT SYS_REFCURSOR
+    );
+
     FUNCTION get_recipe_tags (
         p_id_recipe IN recipe.id_recipe%TYPE
     ) RETURN VARCHAR2;

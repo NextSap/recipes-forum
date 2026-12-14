@@ -271,7 +271,7 @@ input[type="file"]::file-selector-button {
     border: 1px solid #F5C2BC;
     padding: 12px 16px;
     border-radius: var(--radius-input);
-    margin-bottom: 20px;
+    margin-top: 20px;
     font-size: 0.875rem;
     display: none;
 }

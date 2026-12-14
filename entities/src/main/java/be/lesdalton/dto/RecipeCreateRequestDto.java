@@ -1,12 +1,11 @@
 package be.lesdalton.dto;
 
-import java.sql.Blob;
 import java.util.List;
 
 public class RecipeCreateRequestDto {
     private String name;
     private String description;
-    private Blob photo;
+    private String photoBase64;
     private String userEmail;
     private List<Integer> tagsIds;
     private List<RecipeProductDto> recipeProducts;
@@ -15,10 +14,10 @@ public class RecipeCreateRequestDto {
     public RecipeCreateRequestDto() {
     }
 
-    public RecipeCreateRequestDto(String name, String description, Blob photo, String userEmail, List<Integer> tagsIds, List<RecipeProductDto> recipeProducts, List<StepDto> steps) {
+    public RecipeCreateRequestDto(String name, String description, String photoBase64, String userEmail, List<Integer> tagsIds, List<RecipeProductDto> recipeProducts, List<StepDto> steps) {
         setName(name);
         setDescription(description);
-        setPhoto(photo);
+        setPhotoBase64(photoBase64);
         setUserEmail(userEmail);
         setTagsIds(tagsIds);
         setRecipeProducts(recipeProducts);
@@ -41,12 +40,12 @@ public class RecipeCreateRequestDto {
         this.description = description;
     }
 
-    public Blob getPhoto() {
-        return photo;
+    public String getPhotoBase64() {
+        return photoBase64;
     }
 
-    public void setPhoto(Blob photo) {
-        this.photo = photo;
+    public void setPhotoBase64(String photoBase64) {
+        this.photoBase64 = photoBase64;
     }
 
     public String getUserEmail() {

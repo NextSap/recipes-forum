@@ -49,13 +49,22 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>2.23.0</version>
-            <scope>compile</scope>
+            <groupId>jakarta.json.bind</groupId>
+            <artifactId>jakarta.json.bind-api</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.yasson</groupId>
+            <artifactId>yasson</artifactId>
+            <version>3.0.5</version>
+        </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/org.jboss.weld.servlet/weld-servlet-shaded -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>7.0.0.Final</version>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>

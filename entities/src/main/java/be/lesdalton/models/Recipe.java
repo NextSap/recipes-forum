@@ -2,7 +2,6 @@ package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
 
-import java.sql.Blob;
 import java.util.Date;
 import java.util.List;
 
@@ -13,7 +12,7 @@ public class Recipe {
     private Date creation_date;
     private Date publication_date;
     private int views_count;
-    private Blob photo;
+    private byte[] photo;
     private int version;
     private Status status;
     private User user;
@@ -40,7 +39,7 @@ public class Recipe {
         return publication_date;
     }
 
-    public Blob getPhoto() {
+    public byte[] getPhoto() {
         return photo;
     }
 
@@ -76,7 +75,7 @@ public class Recipe {
         this.description = description;
     }
 
-    public void setPhoto(Blob photo) {
+    public void setPhoto(byte[] photo) {
         this.photo = photo;
     }
 
@@ -96,6 +95,30 @@ public class Recipe {
 
     public void setSteps(List<Step> steps) {
         this.steps = steps;
+    }
+
+    public void setCreationDate(Date creation_date) {
+        this.creation_date = creation_date;
+    }
+
+    public void setPublicationDate(Date publication_date) {
+        this.publication_date = publication_date;
+    }
+
+    public void setViewsCount(int views_count) {
+        this.views_count = views_count;
+    }
+
+    public void setVersion(int version) {
+        this.version = version;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public Status getStatus() {
+        return status;
     }
 
     public boolean save(Dao<Integer, Recipe> dao) {
