@@ -1,5 +1,8 @@
 package be.lesdalton.dao;
 
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.models.User;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
