@@ -45,7 +45,7 @@
   </a>
 
   <nav class="header-nav" aria-label="Navigation principale">
-    <a href="<%= contextPath %>/recipes" class="nav-link">Explorer</a>
+    <a href="<%= contextPath %>/recipes/create" class="nav-link">Explorer</a> <!-- later it will be the welcoming page-->
     <a href="<%= contextPath %>/login" class="nav-pill">
       <span class="nav-pill-arrow" aria-hidden="true">&#8599;</span>
       <span>Recettes</span>
