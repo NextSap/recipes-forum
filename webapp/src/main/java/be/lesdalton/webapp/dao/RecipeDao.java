@@ -76,7 +76,7 @@ public class RecipeDao {
 
     public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(endpoint + "?page=" + page + "&size=" + size))
+                .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
                 .header("Accept", "application/json")
                 .GET()
                 .build();

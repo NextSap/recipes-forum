@@ -13,10 +13,12 @@ CREATE OR REPLACE PACKAGE pkg_recipes AS
     );
 
     PROCEDURE get_published_recipes(
-        p_page     IN  NUMBER,
-        p_size     IN  NUMBER,
-        p_recipes  OUT SYS_REFCURSOR,
-        p_total    OUT NUMBER
+        p_page IN NUMBER,
+        p_size IN NUMBER,
+        p_recipes OUT SYS_REFCURSOR,
+        p_total OUT NUMBER
+    );
+
     PROCEDURE get_recipes_by_status(
         p_status_id      IN  NUMBER,
         p_recipes_cursor OUT SYS_REFCURSOR,

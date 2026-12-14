@@ -70,6 +70,7 @@ public class RecipeResource {
     }
 
     @GET
+    @Path("/published")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getPublishedRecipes(@QueryParam("page") @DefaultValue("1") int page,
                                         @QueryParam("size") @DefaultValue("12") int size) {
