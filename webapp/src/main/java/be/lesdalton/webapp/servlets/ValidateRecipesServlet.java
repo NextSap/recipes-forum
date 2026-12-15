@@ -24,7 +24,7 @@ public class ValidateRecipesServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
 
-        if (session.getAttribute("flashMessage") != null) {
+        if (session != null && session.getAttribute("flashMessage") != null) {
             req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
             session.removeAttribute("flashMessage");
         }
