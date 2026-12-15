@@ -25,12 +25,7 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-        if(session != null && session.getAttribute("currentUser") != null)
-        {
-            resp.sendRedirect(req.getContextPath() + "/recipes");
-            return;
-        }
+        // session is verified by the filter alreadyLog
         RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/WEB-INF/views/login.jsp");
         dispatcher.forward(req, resp);
     }
