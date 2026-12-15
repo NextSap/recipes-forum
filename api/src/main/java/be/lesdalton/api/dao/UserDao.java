@@ -1,7 +1,6 @@
 package be.lesdalton.api.dao;
 
 import be.lesdalton.api.config.Database;
-import be.lesdalton.dao.Dao;
 import be.lesdalton.dao.IUserDao;
 import be.lesdalton.models.User;
 import be.lesdalton.exception.BackendException;
