@@ -51,11 +51,20 @@ public class LoginServlet extends HttpServlet {
         UserLoginDto loginRequest = new UserLoginDto(email.trim(), password);
         Optional<User> authenticatedUser = userDao.authenticate(loginRequest);
 
-        if(authenticatedUser.isPresent())
-        {
+        if (authenticatedUser.isPresent()) {
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", authenticatedUser.get());
-            resp.sendRedirect(req.getContextPath() + "/");
+
+            String redirectUrl = (String) session.getAttribute("redirectUrl");
+            if (redirectUrl != null) {
+                session.removeAttribute("redirectUrl");
+            }
+
+            String target = (redirectUrl != null && redirectUrl.startsWith("/"))
+                    ? req.getContextPath() + redirectUrl
+                    : req.getContextPath() + "/";
+
+            resp.sendRedirect(resp.encodeRedirectURL(target));
             return;
         }
 

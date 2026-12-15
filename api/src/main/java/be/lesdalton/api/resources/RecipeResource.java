@@ -1,6 +1,7 @@
 package be.lesdalton.api.resources;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.mapper.RecipeMapper;
@@ -69,6 +70,32 @@ public class RecipeResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity(Map.of("error", "Unexpected error while creating recipe"))
                     .build();
+        }
+    }
+
+    @GET
+    @Path("/published")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getPublishedRecipes(@QueryParam("page") @DefaultValue("1") int page,
+                                        @QueryParam("size") @DefaultValue("12") int size) {
+        try {
+            Pagination pagination = new Pagination(size, page);
+
+            RecipePageDto dto = recipeDao.findPublished(pagination.getPage(), pagination.getSize());
+
+            if (dto != null) {
+                return Response.ok(dto).build();
+            }
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while fetching recipes"))
+                    .build();
+
+        } catch (IllegalArgumentException e) {
+            String message = e.getMessage() != null ? e.getMessage() : "Invalid page or size";
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", message))
+                    .build();
+
         }
     }
 

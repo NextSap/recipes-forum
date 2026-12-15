@@ -32,7 +32,6 @@ public class UserResources {
         user.setEmail(loginRequest.getEmail());
         user.auth(userDao, loginRequest.getPassword());
 
-
         LOG.info("Connexion succes for {}", user.getEmail());
 
         return Response.ok(new UserResponseDto(user.getEmail(), user.getFirstname(), user.getLastname())).build();

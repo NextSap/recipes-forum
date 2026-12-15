@@ -1,12 +1,15 @@
 package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -26,6 +29,7 @@ public class RecipeDao {
         endpoint = System.getenv("API_BASE_URL") + "/recipe";
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
     }
 
     public List<RecipeSummaryDto> findByStatus(int statusId) {
@@ -68,6 +72,22 @@ public class RecipeDao {
             exception.printStackTrace();
         }
         return false;
+    }
+
+    public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200){
+            throw new IOException("API a répondu " + response.statusCode());
+        } else {
+            return objectMapper.readValue(response.body(), RecipePageDto.class);
+        }
     }
 
     @PreDestroy

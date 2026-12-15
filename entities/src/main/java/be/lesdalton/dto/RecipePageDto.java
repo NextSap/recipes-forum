@@ -5,14 +5,14 @@ import java.util.List;
 
 public class RecipePageDto implements Serializable {
 
-    //=================== ATTRIBUTS ===============================
+//=================== ATTRIBUTS ===============================
     private List<RecipeCardDto> recipes;
     private int page;
     private int size;
     private int total;
     private int totalPages;
 
-    //=================== GET/SET ===============================
+//=================== GET/SET ===============================
 
     public List<RecipeCardDto> getRecipes() { return recipes;    }
     public void setRecipes(List<RecipeCardDto> recipes) { this.recipes = recipes;    }
@@ -29,7 +29,7 @@ public class RecipePageDto implements Serializable {
     public int getPage() {  return page;    }
     public void setPage(int page) { this.page = page;    }
 
-    //=================== CONSTRUCTEURS ===============================
+//=================== CONSTRUCTEURS ===============================
     public RecipePageDto() { }
 
     public RecipePageDto (List<RecipeCardDto> recipes, int page, int size, int total, int totalPages){
