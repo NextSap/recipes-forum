@@ -51,7 +51,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
     /*return 0 if error, 1 if ok*/
     PROCEDURE auth_user(
         p_email     IN  users.email%TYPE,
-        p_password  IN  VARCHAR2,
+        p_password  IN OUT  VARCHAR2,
         p_is_valid  OUT NUMBER,
         p_firstname OUT users.firstname%TYPE,
         p_lastname  OUT users.lastname%TYPE
@@ -78,9 +78,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             WHERE email = LOWER(TRIM(p_email));
         EXCEPTION
             WHEN NO_DATA_FOUND THEN
-                p_is_valid  := 0;
-                p_firstname := NULL;
-                p_lastname  := NULL;
+
                 RETURN;
         END;
 
@@ -94,10 +92,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             p_is_valid  := 1;
             p_firstname := v_firstname;
             p_lastname  := v_lastname;
+            p_password := v_computed_hash;
+
         ELSE
             p_is_valid  := 2;
-            p_firstname := NULL;
-            p_lastname  := NULL;
         END IF;
 
     EXCEPTION
