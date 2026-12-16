@@ -22,11 +22,11 @@ public class ValidateRecipesServlet extends HttpServlet {
         recipeDao = new RecipeDao();
     }
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
-        req.setAttribute("pendingRecipes", pendingRecipes);
-
-        req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
-    }
+//    @Override
+//    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+//        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
+//        req.setAttribute("pendingRecipes", pendingRecipes);
+//
+//        req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
+//    }
 }

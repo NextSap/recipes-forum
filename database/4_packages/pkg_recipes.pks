@@ -12,26 +12,11 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_id_recipe         OUT recipe.id_recipe%TYPE
     );
 
-    PROCEDURE get_published_recipes(
-        p_page IN NUMBER,
-        p_size IN NUMBER,
-        p_recipes OUT SYS_REFCURSOR,
-        p_total OUT NUMBER
-    );
-
-    PROCEDURE get_recipes_by_status(
-        p_status_id      IN  NUMBER,
-        p_recipes_cursor OUT SYS_REFCURSOR,
-        p_tags_cursor    OUT SYS_REFCURSOR,
-        p_prods_cursor   OUT SYS_REFCURSOR,
-        p_steps_cursor   OUT SYS_REFCURSOR
-    );
-
     FUNCTION get_recipe_tags (
         p_id_recipe IN recipe.id_recipe%TYPE
     ) RETURN VARCHAR2;
 
-    PROCEDURE search_recipes (
+    PROCEDURE find_recipes (
         p_keyword IN VARCHAR2 DEFAULT NULL,
         p_ingredients IN t_varchar_tab DEFAULT NULL,
         p_tag_ids IN t_id_tab DEFAULT NULL,

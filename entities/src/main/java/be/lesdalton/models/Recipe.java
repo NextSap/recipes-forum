@@ -1,10 +1,12 @@
 package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Date;
 import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Recipe {
     private int id_recipe;
     private String name;
@@ -23,6 +25,19 @@ public class Recipe {
     public Recipe() {
     }
 
+    public Recipe(int id_recipe, String name, Date creation_date, Date publication_date, int views_count, byte[] photo, int version, Status status, User user, List<Tag> tags) {
+        this.id_recipe = id_recipe;
+        this.name = name;
+        this.creation_date = creation_date;
+        this.publication_date = publication_date;
+        this.views_count = views_count;
+        this.photo = photo;
+        this.version = version;
+        this.status = status;
+        this.user = user;
+        this.tags = tags;
+    }
+
     public int getId() {
         return id_recipe;
     }
@@ -37,6 +52,16 @@ public class Recipe {
 
     public Date getPublicationDate() {
         return publication_date;
+    }
+
+    public Date getCreationDate() { return creation_date; }
+
+    public int getViewsCount() {
+        return views_count;
+    }
+
+    public int getVersion() {
+        return version;
     }
 
     public byte[] getPhoto() {
@@ -57,6 +82,10 @@ public class Recipe {
 
     public List<Tag> getTags() {
         return tags;
+    }
+
+    public Status getStatus() {
+        return status;
     }
 
     public void setId(int id_recipe) {
@@ -115,10 +144,6 @@ public class Recipe {
 
     public void setStatus(Status status) {
         this.status = status;
-    }
-
-    public Status getStatus() {
-        return status;
     }
 
     public boolean save(Dao<Integer, Recipe> dao) {

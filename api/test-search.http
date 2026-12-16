@@ -1,1 +1,1 @@
-http://localhost:8080/api/recipe/search?keyword=Cou
+http://localhost:8080/api/recipe/?mode=simple&keyword=&ingredient=&author=&fullText=&publishedFrom=&sortBy=DATE&sortDir=DESC
