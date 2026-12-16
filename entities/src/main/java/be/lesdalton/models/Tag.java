@@ -4,10 +4,14 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Tag {
-    private int id_tag;
+    private Integer id_tag;
     private String name;
 
     public Tag() {
+    }
+
+    public Tag(String name) {
+        this.name = name;
     }
 
     public Tag(int id_tag, String name) {
@@ -15,11 +19,11 @@ public class Tag {
         this.name = name;
     }
 
-    public int getId() {
+    public Integer getId() {
         return id_tag;
     }
 
-    public void setId(int id_tag) {
+    public void setId(Integer id_tag) {
         this.id_tag = id_tag;
     }
 
