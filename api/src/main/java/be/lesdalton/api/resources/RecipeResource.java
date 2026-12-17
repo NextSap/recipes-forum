@@ -112,6 +112,7 @@ public class RecipeResource {
         try {
             // TODO: use the api key or the JWT to find the requester email when it will implemented
 
+            // TODO: Remove the business test from the resource
             LocalDate parsedPublishedFrom = (publishedFrom != null && !publishedFrom.isBlank())
                     ? LocalDate.parse(publishedFrom.trim())
                     : null;
@@ -129,7 +130,7 @@ public class RecipeResource {
                     .page(page)
                     .build();
 
-            RecipePage recipePage = recipeDao.findRecipes(criteria, requesterEmail);
+            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, requesterEmail);
             return Response.ok(recipePage).build();
 
         } catch (Exception e) {

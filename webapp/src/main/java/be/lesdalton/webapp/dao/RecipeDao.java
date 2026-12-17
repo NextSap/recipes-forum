@@ -1,5 +1,6 @@
 package be.lesdalton.webapp.dao;
 
+import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.search.RecipeSearchCriteria;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ApplicationScoped
-public class RecipeDao {
+public class RecipeDao implements IRecipeDao {
 
     private String endpoint;
     private HttpClient httpClient;
@@ -92,6 +93,7 @@ public class RecipeDao {
 //        }
 //    }
 
+    @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException {
         URI uri = buildSearchUri(criteria);
 

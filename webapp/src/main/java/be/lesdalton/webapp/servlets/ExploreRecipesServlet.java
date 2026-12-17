@@ -1,5 +1,6 @@
 package be.lesdalton.webapp.servlets;
 
+import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.models.Tag;
 import be.lesdalton.search.RecipeSearchCriteria;
@@ -79,12 +80,9 @@ public class ExploreRecipesServlet extends HttpServlet {
 
         if (req.getAttribute("error") == null) {
             try {
-                RecipePage recipePage = recipeDao.findRecipes(criteria, apiKey);
+                RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, apiKey);
                 req.setAttribute("recipePage", recipePage);
                 System.out.println(recipePage.getRecipes().get(1).getStatus().getName());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                req.setAttribute("error", "La requête vers l'API a été interrompue.");
             } catch (Exception e) {
                 req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Impossible de charger les recettes.");
             }

@@ -1,6 +1,9 @@
 package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IRecipeDao;
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.search.RecipeSearchCriteria;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Date;
@@ -148,5 +151,11 @@ public class Recipe {
 
     public boolean save(Dao<Integer, Recipe> dao) {
         return dao.save(this);
+    }
+
+
+    // DAO methods
+    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws BackendException {
+        return recipeDao.findRecipes(criteria, authContext);
     }
 }

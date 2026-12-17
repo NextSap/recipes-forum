@@ -1,6 +1,6 @@
 package be.lesdalton.api.dao;
 
-import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.*;
@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Objects;
 
 @ApplicationScoped
-public class RecipeDao implements Dao<Integer, Recipe> {
+public class RecipeDao implements IRecipeDao {
 
 //    public List<Recipe> findByStatus(Integer statusId) throws BackendException {
 //        String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
@@ -280,6 +280,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
 //    }
 
     // TODO: Exception threw will be managed later
+    @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String requesterEmail) throws SQLException, BackendException {
         String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
