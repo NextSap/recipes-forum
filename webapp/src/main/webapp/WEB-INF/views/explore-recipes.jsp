@@ -317,7 +317,7 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
 
             <% if (recipePage.getTotalPages() > 1) { %>
             <nav class="pagination" aria-label="Pagination des résultats">
-                <% if (recipePage.isHasPrevious()) { %>
+                <% if (recipePage.hasPrevious()) { %>
                 <button type="submit"
                         form="searchForm"
                         name="page"
