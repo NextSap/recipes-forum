@@ -54,7 +54,7 @@ public class RecipePage {
         setRecipes(recipes);
     }
 
-    public boolean isHasNext() {
+    public boolean hasNext() {
         return currentPage < totalPages;
     }
 
