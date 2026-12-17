@@ -286,9 +286,7 @@ public class RecipeDao implements IRecipeDao {
     // TODO: Exception threw will be managed later
     @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String requesterEmail) throws BackendException {
-        if (criteria == null) {
-            criteria = RecipeSearchCriteria.newBuilder().build();
-        }
+        criteria = (criteria != null) ? criteria : RecipeSearchCriteria.empty();
 
         String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
@@ -300,38 +298,24 @@ public class RecipeDao implements IRecipeDao {
 
             OracleConnection oracleConn = conn.unwrap(OracleConnection.class);
 
-            setNormalizeString(cs, 1, criteria.getKeyword());
+            cs.setString(1, criteria.getKeyword());
 
-            List<String> ingredients = criteria.getIngredients();
-            String[] cleanedIngredients = ingredients != null ?
-                    ingredients.stream()
-                    .filter(Objects::nonNull)
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .toArray(String[]::new)
-                    : new String[0];
-            if (cleanedIngredients.length > 0) {
-                ingArray = oracleConn.createOracleArray("T_VARCHAR_TAB", cleanedIngredients);
+            if (criteria.hasIngredients()) {
+                ingArray = oracleConn.createOracleArray("T_VARCHAR_TAB", criteria.getIngredientsArray());
                 cs.setArray(2, ingArray);
             } else {
                 cs.setNull(2, Types.ARRAY, "T_VARCHAR_TAB");
             }
 
-            List<Integer> tagIds = criteria.getTagIds();
-            Integer[] cleanedTagIds = tagIds != null ?
-                    tagIds.stream()
-                    .filter(Objects::nonNull)
-                    .toArray(Integer[]::new)
-                    : new Integer[0];
-            if (cleanedTagIds.length > 0) {
-                tagArray = oracleConn.createOracleArray("T_ID_TAB", cleanedTagIds);
+            if (criteria.hasTagIds()) {
+                tagArray = oracleConn.createOracleArray("T_ID_TAB", criteria.getTagIdsArray());
                 cs.setArray(3, tagArray);
             } else {
                 cs.setNull(3, Types.ARRAY, "T_ID_TAB");
             }
 
-            setNormalizeString(cs, 4, criteria.getAuthor());
-            setNormalizeString(cs, 5, criteria.getFullText());
+            cs.setString(4, criteria.getAuthor());
+            cs.setString(5, criteria.getFullText());
 
             if (criteria.getPublishedFrom() != null) {
                 cs.setDate(6, java.sql.Date.valueOf(criteria.getPublishedFrom()));
@@ -339,10 +323,16 @@ public class RecipeDao implements IRecipeDao {
                 cs.setNull(6, Types.DATE);
             }
 
-            setNormalizeString(cs, 7, criteria.getStatus());
-            setNormalizeString(cs, 8, requesterEmail);
-            cs.setString(9, criteria.getSortBy());
-            cs.setString(10, criteria.getSortDir());
+            cs.setString(7, criteria.getStatus());
+
+            if (requesterEmail != null && !requesterEmail.trim().isBlank()) {
+                cs.setString(8, requesterEmail);
+            } else {
+                cs.setNull(8, Types.VARCHAR);
+            }
+
+            cs.setString(9, criteria.getSortBy().name());
+            cs.setString(10, criteria.getSortDir().name());
             cs.setInt(11, criteria.getPage());
 
             cs.registerOutParameter(12, Types.REF_CURSOR);
@@ -391,29 +381,9 @@ public class RecipeDao implements IRecipeDao {
         recipe.setVersion(rs.getInt("version")); // For the feature 'view recipes to validate'
         recipe.setPublicationDate(rs.getDate("publication_date"));
 
-        String rawTags = rs.getString("tags");
-        if (rawTags != null && !rawTags.isBlank()) {
-            List<Tag> tags = new ArrayList<>();
-            for (String tagName : rawTags.split(",")) {
-                String trimmed = tagName.trim();
-                if (!trimmed.isEmpty()) {
-                    Tag tag = new Tag();
-                    tag.setName(trimmed);
-                    tags.add(tag);
-                }
-            }
-            recipe.setTags(tags);
-        }
+        recipe.setTagsFromRaw(rs.getString("tags"));
 
         return recipe;
-    }
-
-    private void setNormalizeString(CallableStatement cs, int index, String value) throws SQLException {
-        if (value != null && !value.isBlank()) {
-            cs.setString(index, value.trim());
-        } else {
-            cs.setNull(index, Types.VARCHAR);
-        }
     }
 
     private BackendException toBackendException(SQLException e, String fallbackMsg) {

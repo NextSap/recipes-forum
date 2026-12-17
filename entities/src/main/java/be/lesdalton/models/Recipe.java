@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -146,5 +147,22 @@ public class Recipe {
     // DAO methods
     public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws InterruptedException, IOException, SQLException, BackendException {
         return recipeDao.findRecipes(criteria, authContext);
+    }
+
+    // Utility methods
+    public void setTagsFromRaw(String rawTags) {
+        if (rawTags == null || rawTags.isBlank()) {
+            this.tags = List.of();
+            return;
+        }
+        this.tags = Arrays.stream(rawTags.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .map(name -> {
+                    Tag tag = new Tag();
+                    tag.setName(name);
+                    return tag;
+                })
+                .toList();
     }
 }

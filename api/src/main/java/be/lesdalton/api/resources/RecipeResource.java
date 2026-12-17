@@ -115,18 +115,13 @@ public class RecipeResource {
         try {
             // TODO: use the api key to find the requester email when it will be implemented
 
-            // TODO: Remove the business test from the resource
-            LocalDate parsedPublishedFrom = (publishedFrom != null && !publishedFrom.isBlank())
-                    ? LocalDate.parse(publishedFrom.trim())
-                    : null;
-
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .keyword(keyword)
                     .ingredients(ingredients)
                     .tagIds(tagIds)
                     .author(author)
                     .fullText(fullText)
-                    .publishedFrom(parsedPublishedFrom)
+                    .publishedFrom(publishedFrom)
                     .status(status)
                     .sortBy(sortBy)
                     .sortDir(sortDir)

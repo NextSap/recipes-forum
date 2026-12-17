@@ -14,10 +14,10 @@ public class RecipePage {
 
     private int currentPage;
     private int totalElements;
-    private int totalPages;
     private List<Recipe> recipes = new ArrayList<>();
 
     public int getCurrentPage() { return currentPage; }
+
     public void setCurrentPage(int currentPage) {
         if (currentPage < 1){
             throw new IllegalArgumentException("Valeur de page incorrecte");
@@ -26,6 +26,7 @@ public class RecipePage {
     }
 
     public int getTotalElements() { return totalElements; }
+
     public void setTotalElements(int totalElements) {
         if (totalElements < 0){
             throw new IllegalArgumentException("Nombre total d'éléments incorrect");
@@ -33,16 +34,10 @@ public class RecipePage {
         this.totalElements = totalElements;
     }
 
-    public int getTotalPages() { return totalPages; }
-
-    public void setTotalPages(int totalPages) {
-        this.totalPages = totalPages;
-    }
-
     public List<Recipe> getRecipes() { return recipes; }
 
     public void setRecipes(List<Recipe> recipes) {
-        this.recipes = recipes ==  null ? new ArrayList<>() : recipes;
+        this.recipes = (recipes ==  null) ? new ArrayList<>() : recipes;
     }
 
     public RecipePage(){ }
@@ -50,16 +45,20 @@ public class RecipePage {
     public RecipePage(int currentPage, int totalElements, List<Recipe> recipes) {
         setCurrentPage(currentPage);
         setTotalElements(totalElements);
-        this.totalPages = (this.totalElements == 0) ? 0 : (int) Math.ceil((double) this.totalElements / DEFAULT_PAGE_SIZE);
         setRecipes(recipes);
     }
 
-    public boolean hasNext() {
-        return currentPage < totalPages;
+    // Utility methods
+    public int getTotalPages() {
+        return (totalElements == 0) ? 0 : (int) Math.ceil((double) totalElements / DEFAULT_PAGE_SIZE);
     }
 
-    public boolean hasPrvious() {
-        return currentPage > 1 && totalPages > 0;
+    public boolean hasNext() {
+        return currentPage < getTotalPages();
+    }
+
+    public boolean hasPrevious() {
+        return currentPage > 1 && getTotalPages() > 0;
     }
 
     public boolean isEmpty() {

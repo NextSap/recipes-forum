@@ -51,8 +51,8 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
     String fullText = (criteria != null && criteria.getFullText() != null) ? criteria.getFullText() : "";
     String publishedFrom = (criteria != null && criteria.getPublishedFrom() != null) ? criteria.getPublishedFrom().toString() : "";
     String status = (criteria != null && criteria.getStatus() != null) ? criteria.getStatus() : "";
-    String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy() : "DATE";
-    String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir() : "DESC";
+    String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "DATE";
+    String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "DESC";
     List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
         String ingredientsInput = (criteria != null && criteria.getIngredients() != null)
         ? String.join(", ", criteria.getIngredients())
