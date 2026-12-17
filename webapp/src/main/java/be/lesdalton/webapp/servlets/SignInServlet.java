@@ -1,5 +1,7 @@
 package be.lesdalton.webapp.servlets;
 
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.UserDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.RequestDispatcher;
@@ -8,8 +10,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @WebServlet("/sign-in")
 public class SignInServlet extends HttpServlet {
@@ -20,5 +24,58 @@ public class SignInServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/WEB-INF/views/sign-in.jsp");
         dispatcher.forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String email = req.getParameter("email");
+        String password = req.getParameter("password");
+        String firstname = req.getParameter("firstname");
+        String lastname = req.getParameter("lastname");
+
+        email =  (email != null) ? email.trim() : "";
+        firstname = (firstname != null) ? firstname.trim() : "";
+        lastname = (lastname != null) ? lastname.trim() : "";
+
+
+        User signInRequest;
+
+        try {
+            signInRequest = new User(email, firstname, lastname, password);
+        }catch (BackendException e)
+        {
+            req.setAttribute("loginValue", email);
+            req.setAttribute("firstname", firstname);
+            req.setAttribute("lastname", lastname);
+            req.setAttribute("errorMessage", "Tout les champs doivent être rempli et l'adresse email doit être correct.");
+            req.getRequestDispatcher("/WEB-INF/views/sign-in.jsp").forward(req, resp);
+            return;
+        }
+
+        Optional<User> authenticatedUser = userDao.createAccount(signInRequest);
+
+        if (authenticatedUser.isPresent()) {
+            HttpSession session = req.getSession(true);
+            session.setAttribute("currentUser", authenticatedUser.get());
+
+            String redirectUrl = (String) session.getAttribute("redirectUrl");
+            if (redirectUrl != null) {
+                session.removeAttribute("redirectUrl");
+            }
+
+            String target = (redirectUrl != null && redirectUrl.startsWith("/"))
+                    ? req.getContextPath() + redirectUrl
+                    : req.getContextPath() + "/";
+
+            resp.sendRedirect(resp.encodeRedirectURL(target));
+            return;
+        }
+
+        req.setAttribute("loginValue", email);
+        req.setAttribute("firstname", firstname);
+        req.setAttribute("lastname", lastname);
+        req.setAttribute("errorMessage", "error.");
+        req.getRequestDispatcher("/WEB-INF/views/sign-in.jsp").forward(req, resp);
+
     }
 }
