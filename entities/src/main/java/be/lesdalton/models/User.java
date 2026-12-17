@@ -19,6 +19,12 @@ public class User {
 
     }
 
+    public User(String email, String password_hash) throws BackendException
+    {
+        setEmail(email);
+        setPassword_hash(password_hash);
+    }
+
     public User(String email, String firstname, String lastname, String password_hash) throws BackendException {
         setEmail(email);
         setFirstname(firstname);

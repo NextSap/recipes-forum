@@ -65,16 +65,16 @@ public class UserDao implements Dao<String, User> {
         return Optional.empty();
     }
 
-    public Optional<User> authenticate(UserLoginDto requestDto)
+    public Optional<User> authenticate(User user)
     {
-        if (requestDto == null) {
+        if (user == null) {
             return Optional.empty();
         }
 
         URI uri = URI.create(baseUrl + USER_PATH + "/login");
 
         try {
-            String jsonBody = objectMapper.writeValueAsString(requestDto);
+            String jsonBody = objectMapper.writeValueAsString(user);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
