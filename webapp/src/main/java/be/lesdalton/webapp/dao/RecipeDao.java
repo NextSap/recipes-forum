@@ -2,6 +2,7 @@ package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.search.RecipeSearchCriteria;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -94,7 +95,7 @@ public class RecipeDao implements IRecipeDao {
 //    }
 
     @Override
-    public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException {
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
         URI uri = buildSearchUri(criteria);
 
         HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()

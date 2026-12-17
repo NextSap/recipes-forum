@@ -91,7 +91,6 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         IF TRIM(p_full_text) IS NOT NULL THEN
             DBMS_SQL.BIND_VARIABLE(p_cur, ':b_full_text', '%' || TRIM(p_full_text) || '%');
-            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_full_text2', '%' || TRIM(p_full_text) || '%');
         END IF;
 
         IF p_published_from IS NOT NULL THEN
@@ -128,23 +127,29 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_recipes OUT SYS_REFCURSOR,
         p_total OUT NUMBER
     ) IS
-        l_from_where VARCHAR2(4000);
+        l_from_where VARCHAR2(6000);
         l_count_query VARCHAR2(6000);
         l_data_query VARCHAR2(6000);
+        l_tag_in VARCHAR2(1000);
+
         l_order_col VARCHAR2(80);
         l_order_dir VARCHAR2(20);
 
-        l_page PLS_INTEGER := NVL(p_page, 1);
+        l_page PLS_INTEGER;
         l_offset PLS_INTEGER;
         l_is_staff PLS_INTEGER := 0;
+        l_total NUMBER := 0;
 
         l_count_cur INTEGER;
         l_data_cur INTEGER;
         l_useless INTEGER;
     BEGIN
-        IF l_page < 1 THEN
+        -- Vérifier si page est pas négatif, null ou à virgule
+        IF p_page IS NOT NULL AND (p_page < 1 OR p_page != TRUNC(p_page)) THEN
             RAISE_APPLICATION_ERROR(-20001, 'Numéro de page invalide.');
         END IF;
+        l_page := NVL(p_page, 1);
+        -- De combien de record, la requête peut sauter (pagination)
         l_offset := (l_page - 1) * c_page_size;
 
         CASE UPPER(TRIM(NVL(p_sort_by, 'DATE')))
@@ -217,14 +222,22 @@ create or replace PACKAGE BODY pkg_recipes AS
         END IF;
 
         IF p_tag_ids IS NOT NULL AND p_tag_ids.COUNT > 0 THEN
+            l_tag_in := NULL;
             FOR i IN 1 .. p_tag_ids.COUNT LOOP
                     IF p_tag_ids(i) IS NOT NULL THEN
-                        l_from_where := l_from_where
-                            || ' AND EXISTS (SELECT 1 FROM RECIPE_TAG rt'
-                            || ' WHERE rt.id_recipe = r.id_recipe'
-                            || ' AND rt.id_tag = :b_tag_' || i || ')';
+                        IF l_tag_in IS NOT NULL THEN
+                            l_tag_in := l_tag_in || ', ';
+                        END IF;
+                        l_tag_in := l_tag_in || ':b_tag_' || i;
                     END IF;
                 END LOOP;
+
+            IF l_tag_in IS NOT NULL THEN
+                l_from_where := l_from_where
+                    || ' AND EXISTS (SELECT 1 FROM RECIPE_TAG rt'
+                    || ' WHERE rt.id_recipe = r.id_recipe'
+                    || ' AND rt.id_tag IN (' || l_tag_in || '))';
+            END IF;
         END IF;
 
         IF TRIM(p_author) IS NOT NULL THEN
@@ -238,7 +251,7 @@ create or replace PACKAGE BODY pkg_recipes AS
                 || ' AND (UPPER(r.description) LIKE UPPER(:b_full_text)'
                 || ' OR EXISTS (SELECT 1 FROM STEP st'
                 || ' WHERE st.id_recipe = r.id_recipe'
-                || ' AND UPPER(st.instruction) LIKE UPPER(:b_full_text2)))';
+                || ' AND UPPER(st.instruction) LIKE UPPER(:b_full_text)))';
         END IF;
 
         IF p_published_from IS NOT NULL THEN
@@ -265,16 +278,17 @@ create or replace PACKAGE BODY pkg_recipes AS
         );
 
         -- Associe le type de retour du SELECT (colonne 1) à la variable p_total
-        DBMS_SQL.DEFINE_COLUMN(l_count_cur, 1, p_total);
+        DBMS_SQL.DEFINE_COLUMN(l_count_cur, 1, l_total);
         -- Variable qu'on utilisera pas, c'est juste pour exécuter la fonction
         l_useless := DBMS_SQL.EXECUTE(l_count_cur);
         IF DBMS_SQL.FETCH_ROWS(l_count_cur) > 0 THEN
             -- Récupère la valeur du retour et le stocke dans p_total
-            DBMS_SQL.COLUMN_VALUE(l_count_cur, 1, p_total);
+            DBMS_SQL.COLUMN_VALUE(l_count_cur, 1, l_total);
         ELSE
-            p_total := 0;
+            l_total := 0;
         END IF;
         DBMS_SQL.CLOSE_CURSOR(l_count_cur);
+        l_count_cur := NULL;
 
         -- Requête pour récupérer toutes les recettes et afficher certaines de leurs infos dans des 'cards'
         l_data_query := 'SELECT r.id_recipe,'
@@ -311,18 +325,22 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         l_useless := DBMS_SQL.EXECUTE(l_data_cur);
         p_recipes := DBMS_SQL.TO_REFCURSOR(l_data_cur);
+        l_data_cur := NULL;
+
+        p_total := l_total;
 
     EXCEPTION
         -- Le système d'excption sera implémenté plus tard
         WHEN OTHERS THEN
-            IF DBMS_SQL.IS_OPEN(l_count_cur) THEN
+            IF l_count_cur IS NOT NULL AND DBMS_SQL.IS_OPEN(l_count_cur) THEN
                 DBMS_SQL.CLOSE_CURSOR(l_count_cur);
+                l_count_cur := NULL;
             END IF;
-            IF DBMS_SQL.IS_OPEN(l_data_cur) THEN
+            IF l_data_cur IS NOT NULL AND DBMS_SQL.IS_OPEN(l_data_cur) THEN
                 DBMS_SQL.CLOSE_CURSOR(l_data_cur);
+                l_data_cur := NULL;
             END IF;
             RAISE;
     END find_recipes;
 
 END pkg_recipes;
-/

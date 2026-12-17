@@ -10,7 +10,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class RecipePage {
 
-    public final int DEFAULT_PAGE_SIZE = 12;
+    public static final int DEFAULT_PAGE_SIZE = 12;
 
     private int currentPage;
     private int totalElements;
@@ -49,9 +49,9 @@ public class RecipePage {
 
     public RecipePage(int currentPage, int totalElements, List<Recipe> recipes) {
         setCurrentPage(currentPage);
-        this.totalElements = totalElements;
+        setTotalElements(totalElements);
         this.totalPages = (this.totalElements == 0) ? 0 : (int) Math.ceil((double) this.totalElements / DEFAULT_PAGE_SIZE);
-        this.recipes = recipes;
+        setRecipes(recipes);
     }
 
     public boolean isHasNext() {

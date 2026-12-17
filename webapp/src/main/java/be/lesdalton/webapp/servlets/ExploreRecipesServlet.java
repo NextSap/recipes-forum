@@ -62,30 +62,31 @@ public class ExploreRecipesServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
 
-        RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
-                .keyword(keyword)
-                .ingredients(ingredients)
-                .tagIds(tagIds)
-                .author(author)
-                .fullText(fullText)
-                .publishedFrom(publishedFrom)
-                .status(status)
-                .sortBy(sortBy != null ? sortBy : "DATE")
-                .sortDir(sortDir != null ? sortDir : "DESC")
-                .page(page)
-                .build();
+        try {
+            RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
+                    .keyword(keyword)
+                    .ingredients(ingredients)
+                    .tagIds(tagIds)
+                    .author(author)
+                    .fullText(fullText)
+                    .publishedFrom(publishedFrom)
+                    .status(status)
+                    .sortBy(sortBy != null ? sortBy : "DATE")
+                    .sortDir(sortDir != null ? sortDir : "DESC")
+                    .page(page)
+                    .build();
 
-        req.setAttribute("mode", "advanced".equals(mode) ? "advanced" : "simple");
-        req.setAttribute("criteria", criteria);
-        req.setAttribute("availableTags", getAvailableTags());
+            req.setAttribute("mode", "advanced".equals(mode) ? "advanced" : "simple");
+            req.setAttribute("criteria", criteria);
+            req.setAttribute("availableTags", getAvailableTags());
 
-        if (req.getAttribute("error") == null) {
-            try {
-                RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, apiKey);
-                req.setAttribute("recipePage", recipePage);
-            } catch (Exception e) {
-                req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Impossible de charger les recettes.");
+            if (req.getAttribute("error") == null) {
+
+                    RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, apiKey);
+                    req.setAttribute("recipePage", recipePage);
             }
+        } catch (Exception e) {
+            req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Impossible de charger les recettes.");
         }
 
         req.getRequestDispatcher("/WEB-INF/views/explore-recipes.jsp").forward(req, resp);
