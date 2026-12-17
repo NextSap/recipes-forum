@@ -23,28 +23,45 @@ public class RecipeDao implements Dao<Integer, Recipe> {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
         Array recipeIdListArray = null;
 
-        try (Connection conn = Database.getInstance().getConnection();
-             CallableStatement statement = conn.prepareCall(sql)) {
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
 
-            OracleConnection oracleConn = conn.unwrap(OracleConnection.class);
+            try {
+                OracleConnection oracleConn = connection.unwrap(OracleConnection.class);
 
-            // RecipeIdList
-            Integer[] idsArray = recipeIdList.toArray(new Integer[0]);
-            recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
+                Integer[] idsArray = recipeIdList.toArray(new Integer[0]);
+                recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
 
-            statement.setArray(1, recipeIdListArray);
-            statement.setInt(2, 3); // 3 = PUBLISHED
-            statement.setString(3, moderatorEmail);
+                statement.setArray(1, recipeIdListArray);
+                statement.setInt(2, 3); // 3 = PUBLISHED
+                statement.setString(3, moderatorEmail);
 
-            statement.execute();
-            return true;
-        } catch (SQLException sqlException) {
+                statement.execute();
+                connection.commit();
+                return true;
+
+            } catch (SQLException sqlException) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    sqlException.addSuppressed(rollbackException);
+                }
+
+                System.err.println(
+                        "RecipeDao.validateRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
+                                + ", state=" + sqlException.getSQLState()
+                                + "] " + sqlException.getMessage()
+                );
+                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
+            }
+
+        } catch (SQLException connectionException) {
             System.err.println(
-                    "RecipeDao.validateRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
-                            + ", state=" + sqlException.getSQLState()
-                            + "] " + sqlException.getMessage()
+                    "RecipeDao.validateRecipes - Erreur de connexion SQL [code=" + connectionException.getErrorCode()
+                            + ", state=" + connectionException.getSQLState()
+                            + "] " + connectionException.getMessage()
             );
-            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la connexion à la base de données");
         } finally {
             freeQuietly(recipeIdListArray, "recipeIdListArray");
         }
