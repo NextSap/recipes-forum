@@ -1,5 +1,8 @@
 package be.lesdalton.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Status {
     private int id_status;
     private String name;
@@ -14,6 +17,10 @@ public class Status {
 
     public void setId(int id_status) {
         this.id_status = id_status;
+    }
+
+    public int getId() {
+        return id_status;
     }
 
     public void setName(String name) {

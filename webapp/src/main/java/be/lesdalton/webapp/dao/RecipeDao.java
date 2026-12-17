@@ -3,6 +3,8 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.models.Recipe;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -30,6 +32,33 @@ public class RecipeDao {
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    }
+
+    public Recipe findById(int recipeId) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipeId))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                return objectMapper.readValue(response.body(), Recipe.class);
+            }
+
+            if (response.statusCode() == 404) {
+                return null;
+            }
+
+            System.err.println("Erreur API lors de findById(" + recipeId + ") - Code "
+                    + response.statusCode() + " : " + response.body());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public List<RecipeSummaryDto> findByStatus(int statusId) {
@@ -74,6 +103,25 @@ public class RecipeDao {
         return false;
     }
 
+    public boolean update(Recipe recipe) {
+        try {
+            String jsonBody = objectMapper.writeValueAsString(recipe);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            return response.statusCode() == 200;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
@@ -83,7 +131,7 @@ public class RecipeDao {
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-        if (response.statusCode() != 200){
+        if (response.statusCode() != 200) {
             throw new IOException("API a répondu " + response.statusCode());
         } else {
             return objectMapper.readValue(response.body(), RecipePageDto.class);

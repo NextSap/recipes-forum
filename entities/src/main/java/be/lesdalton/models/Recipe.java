@@ -1,10 +1,14 @@
 package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.exception.BackendException;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Recipe {
     private int id_recipe;
     private String name;
@@ -43,6 +47,12 @@ public class Recipe {
         return photo;
     }
 
+    public String photoBase64() {
+        if (this.photo != null)
+            return Base64.getEncoder().encodeToString(this.photo);
+        return null;
+    }
+
     public User getUser() {
         return user;
     }
@@ -60,17 +70,19 @@ public class Recipe {
     }
 
     public void setId(int id_recipe) {
+        if (id_recipe <= 0)
+            throw new IllegalArgumentException("Id must be greater than 0");
         this.id_recipe = id_recipe;
     }
 
     public void setName(String name) {
-        if(name == null || name.isEmpty() || name.length() > 200)
+        if (name == null || name.isEmpty() || name.length() > 200)
             throw new IllegalArgumentException("Name should be between 1 and 200 characters");
         this.name = name;
     }
 
     public void setDescription(String description) {
-        if(description == null || description.isEmpty() || description.length() > 4000)
+        if (description == null || description.isEmpty() || description.length() > 4000)
             throw new IllegalArgumentException("Description should be between 1 and 4000 characters");
         this.description = description;
     }
@@ -80,7 +92,7 @@ public class Recipe {
     }
 
     public void setUser(User user) {
-        if(user == null)
+        if (user == null)
             throw new IllegalArgumentException("User cannot be null");
         this.user = user;
     }
@@ -121,7 +133,11 @@ public class Recipe {
         return status;
     }
 
-    public boolean save(Dao<Integer, Recipe> dao) {
+    public static Recipe get(Dao<Integer, Recipe> dao, Integer id) throws BackendException {
+        return dao.findById(id).orElse(null);
+    }
+
+    public boolean save(Dao<Integer, Recipe> dao) throws BackendException {
         return dao.save(this);
     }
 }
