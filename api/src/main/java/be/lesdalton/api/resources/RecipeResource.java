@@ -3,6 +3,7 @@ package be.lesdalton.api.resources;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
@@ -93,5 +94,28 @@ public class RecipeResource {
                     .build();
 
         }
+    }
+
+    @PUT
+    @Path("/validate")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response validateRecipes(List<Integer> recipeIds) throws BackendException {
+        if (recipeIds == null || recipeIds.isEmpty())
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "recipeIds is null or empty"))
+                    .build();
+
+        String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
+
+        // TODO check if moderatorEmail is a moderator
+
+        boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
+        if (success)
+            return Response.status(Response.Status.OK).build();
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Unexpected error while validating recipes"))
+                .build();
     }
 }

@@ -27,5 +27,11 @@ CREATE OR REPLACE PACKAGE pkg_recipes AS
         p_steps_cursor   OUT SYS_REFCURSOR
     );
 
+    PROCEDURE update_recipes_status(
+        p_recipe_ids        IN  T_ID_TAB,
+        p_new_status_id     IN  NUMBER,
+        p_moderator_email   IN  VARCHAR2
+    );
+
 END pkg_recipes;
 /
