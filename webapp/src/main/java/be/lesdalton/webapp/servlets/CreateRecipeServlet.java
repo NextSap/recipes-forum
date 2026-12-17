@@ -6,6 +6,7 @@ import be.lesdalton.dto.StepDto;
 import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import be.lesdalton.models.Tag;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -100,11 +101,13 @@ public class CreateRecipeServlet extends HttpServlet {
             }
         }
 
+        User user = (User) session.getAttribute("currentUser");
+
         RecipeCreateRequestDto dto = new RecipeCreateRequestDto(
                 title,
                 description,
                 photoBase64,
-                "gemini@user.com", // TODO: get from session
+                user.getEmail(),
                 tagIds,
                 products,
                 steps
