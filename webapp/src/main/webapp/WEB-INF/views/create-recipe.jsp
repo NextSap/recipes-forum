@@ -85,7 +85,7 @@
                 <div class="tags-grid">
                     <%
                         for (Tag tag : tags) {
-                            boolean isChecked = draftTagIds.contains(tag.getId());;
+                            boolean isChecked = draftTagIds.contains(tag.getId());
                     %>
                     <label class="tag-pill">
                         <input type="checkbox" name="tags"
