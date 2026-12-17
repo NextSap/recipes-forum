@@ -14,6 +14,12 @@
     }
     String loginValue = loginValueObject != null ? loginValueObject.toString() : "";
 
+    Object firstnameObject = request.getAttribute("firstname");
+    String firstnameValue = firstnameObject != null ? firstnameObject.toString() : "";
+
+    Object lastnameObject = request.getAttribute("lastname");
+    String lastnameValue = lastnameObject != null ? lastnameObject.toString() : "";
+
     String contextPath = request.getContextPath();
 %>
 
@@ -22,7 +28,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion — À table.</title>
+    <title>Inscription — À table.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap"
@@ -68,7 +74,7 @@
         </p>
     </section>
 
-    <section class="form-card login-card" aria-label="Formulaire de connexion">
+    <section class="form-card login-card" aria-label="Formulaire d'inscription">
         <div class="auth-tabs" role="tablist">
             <a href="<%= contextPath %>/login" class="auth-tab" role="tab" aria-selected="false">Connexion</a>
             <a href="<%= contextPath %>/sign-in" class="auth-tab is-active" role="tab" aria-selected="true">Inscription</a>
@@ -76,7 +82,21 @@
 
         <h2 class="login-heading">Créez votre compte</h2>
 
-        <form id="loginForm" action="<%= contextPath %>/login" method="post" novalidate>
+        <form id="registerForm" action="<%= contextPath %>/sign-in" method="post" novalidate>
+            <div class="form-group">
+                <label for="firstname" class="form-label">Prénom *</label>
+                <input type="text" id="firstname" name="firstname"
+                       value="<%= firstnameValue %>"
+                       placeholder="Clara" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastname" class="form-label">Nom *</label>
+                <input type="text" id="lastname" name="lastname"
+                       value="<%= lastnameValue %>"
+                       placeholder="Martin" required>
+            </div>
+
             <div class="form-group">
                 <label for="email" class="form-label">Email *</label>
                 <input type="email" id="email" name="email"
