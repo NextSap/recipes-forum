@@ -49,10 +49,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_recipes AS
 
 
     PROCEDURE get_published_recipes(
-        p_page     IN  NUMBER,
-        p_size     IN  NUMBER,
-        p_recipes  OUT SYS_REFCURSOR,
-        p_total    OUT NUMBER
+        p_page IN NUMBER,
+        p_size IN NUMBER,
+        p_recipes OUT SYS_REFCURSOR,
+        p_total OUT NUMBER
     ) IS
     BEGIN
         IF p_page < 1 OR p_size < 1 THEN
@@ -68,7 +68,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_recipes AS
         OPEN p_recipes FOR
             SELECT r.id_recipe,
                    r.name,
-                   u.firstname || ' ' || u.lastname AS author,
+                   u.firstname || ' ' || u.lastname                    AS author,
                    r.views_count,
                    r.publication_date,
                    LISTAGG(t.name, ',') WITHIN GROUP (ORDER BY t.name) AS tags
@@ -150,5 +150,119 @@ CREATE OR REPLACE PACKAGE BODY pkg_recipes AS
             RAISE;
     END get_recipes_by_status;
 
+    PROCEDURE update_recipe(
+        p_id_recipe IN NUMBER,
+        p_name IN VARCHAR2,
+        p_description IN VARCHAR2,
+        p_photo IN BLOB,
+        p_status_id IN NUMBER,
+        p_user_email IN VARCHAR2,
+        p_steps IN T_STEP_TAB,
+        p_products IN T_RECIPE_PRODUCT_TAB,
+        p_tags IN T_ID_TAB,
+        p_updated_count OUT NUMBER
+    ) IS
+    BEGIN
+        -- Update recipe
+        UPDATE recipe
+        SET name        = p_name,
+            description = p_description,
+            photo       = COALESCE(p_photo, photo),
+            id_status   = LEAST(2, p_status_id), -- 1 (DRAFT) is OK but not more than 2 (TO_VALIDATE) when updating --> moderator should validate once again
+            version     = version + 1
+        WHERE id_recipe = p_id_recipe
+          AND LOWER(email) = LOWER(p_user_email);
+
+        p_updated_count := SQL%ROWCOUNT;
+
+        IF p_updated_count = 0 THEN
+            RETURN;
+        END IF;
+
+        -- Steps
+        DELETE FROM step WHERE id_recipe = p_id_recipe;
+        IF p_steps IS NOT NULL AND p_steps.COUNT > 0 THEN
+            FORALL i IN 1 .. p_steps.COUNT
+                INSERT INTO step (id_recipe, order_number, instruction)
+                VALUES (p_id_recipe, p_steps(i).order_number, p_steps(i).instruction);
+        END IF;
+
+        -- RecipeProducts
+        DELETE FROM recipe_product WHERE id_recipe = p_id_recipe;
+        IF p_products IS NOT NULL AND p_products.COUNT > 0 THEN
+            FORALL i IN 1 .. p_products.COUNT
+                INSERT INTO recipe_product (id_recipe, id_product, quantity, id_unit)
+                VALUES (p_id_recipe, p_products(i).id_product, p_products(i).quantity, p_products(i).id_unit);
+        END IF;
+
+        -- Tags
+        DELETE FROM recipe_tag WHERE id_recipe = p_id_recipe;
+        IF p_tags IS NOT NULL AND p_tags.COUNT > 0 THEN
+            FORALL i IN 1 .. p_tags.COUNT
+                INSERT INTO recipe_tag (id_recipe, id_tag)
+                VALUES (p_id_recipe, p_tags(i));
+        END IF;
+
+        INSERT INTO audit_log (email, operation_type, target_table, business_key, new_value)
+        VALUES (p_user_email,
+                'UPDATE',
+                'RECIPE',
+                TO_CHAR(p_id_recipe),
+                'Recipe updated: ' || p_name);
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- TODO call logging system
+            RAISE;
+    END update_recipe;
+
+    PROCEDURE get_recipe_by_id (
+        p_id_recipe      IN  NUMBER,
+        p_recipe_cursor  OUT SYS_REFCURSOR,
+        p_tags_cursor    OUT SYS_REFCURSOR,
+        p_prods_cursor   OUT SYS_REFCURSOR,
+        p_steps_cursor   OUT SYS_REFCURSOR
+    ) IS
+    BEGIN
+        -- Recipe
+        OPEN p_recipe_cursor FOR
+            SELECT
+                r.id_recipe, r.name, r.description, r.creation_date,
+                r.publication_date, r.views_count, r.photo, r.version,
+                s.id_status AS status_id, s.name AS status_name,
+                u.email AS user_email
+            FROM recipe r
+                     JOIN status s ON r.id_status = s.id_status
+                     JOIN users u ON r.email = u.email
+            WHERE r.id_recipe = p_id_recipe;
+
+        -- Tags
+        OPEN p_tags_cursor FOR
+            SELECT t.id_tag AS tag_id, t.name AS tag_name
+            FROM recipe_tag rt
+                     JOIN tag t ON rt.id_tag = t.id_tag
+            WHERE rt.id_recipe = p_id_recipe;
+
+        -- RecipeProducts
+        OPEN p_prods_cursor FOR
+            SELECT
+                rp.quantity,
+                p.id_product AS product_id, p.name AS product_name,
+                su.id_unit AS unit_id, su.unit_reference
+            FROM recipe_product rp
+                     JOIN product p ON rp.id_product = p.id_product
+                     JOIN stock_unit su ON rp.id_unit = su.id_unit
+            WHERE rp.id_recipe = p_id_recipe;
+
+        -- Steps
+        OPEN p_steps_cursor FOR
+            SELECT st.order_number, st.instruction
+            FROM step st
+            WHERE st.id_recipe = p_id_recipe
+            ORDER BY st.order_number ASC;
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- TODO call logging system
+            RAISE;
+    END get_recipe_by_id;
 END pkg_recipes;
 /
