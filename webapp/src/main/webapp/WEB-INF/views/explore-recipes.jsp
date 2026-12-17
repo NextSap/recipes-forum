@@ -173,6 +173,7 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
                                    value="<%= publishedFrom %>">
                         </div>
 
+                        <%-- TODO: Replace with if(isStaff) when the role will be reachable in the session --%>
                         <% if (isLoggedIn) { %>
                         <div class="filter-group">
                             <label for="status" class="filter-label">Statut</label>

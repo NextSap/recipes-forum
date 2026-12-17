@@ -58,6 +58,7 @@ public class ExploreRecipesServlet extends HttpServlet {
             }
         }
 
+        // TODO; Currently, it doesn't work because the API key system is not implemented
         HttpSession session = req.getSession(false);
         String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
 
@@ -82,7 +83,6 @@ public class ExploreRecipesServlet extends HttpServlet {
             try {
                 RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, apiKey);
                 req.setAttribute("recipePage", recipePage);
-                System.out.println(recipePage.getRecipes().get(1).getStatus().getName());
             } catch (Exception e) {
                 req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Impossible de charger les recettes.");
             }

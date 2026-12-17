@@ -110,7 +110,7 @@ public class RecipeResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("requesterEmail") String requesterEmail) {
         try {
-            // TODO: use the api key or the JWT to find the requester email when it will implemented
+            // TODO: use the api key to find the requester email when it will be implemented
 
             // TODO: Remove the business test from the resource
             LocalDate parsedPublishedFrom = (publishedFrom != null && !publishedFrom.isBlank())

@@ -9,5 +9,5 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 public interface IRecipeDao extends Dao<Integer, Recipe> {
-    RecipePage findRecipes(RecipeSearchCriteria criteria, String authContext) throws IOException, SQLException, BackendException;
+    RecipePage findRecipes(RecipeSearchCriteria criteria, String authContext) throws IOException, InterruptedException, SQLException, BackendException;
 }

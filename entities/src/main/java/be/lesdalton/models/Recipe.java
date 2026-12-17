@@ -6,6 +6,8 @@ import be.lesdalton.exception.BackendException;
 import be.lesdalton.search.RecipeSearchCriteria;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
@@ -155,7 +157,7 @@ public class Recipe {
 
 
     // DAO methods
-    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws BackendException {
+    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws InterruptedException, IOException, SQLException, BackendException {
         return recipeDao.findRecipes(criteria, authContext);
     }
 }
