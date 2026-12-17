@@ -1,5 +1,8 @@
 package be.lesdalton.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class RecipeProduct {
     private Product product;
     private StockUnit stockUnit;

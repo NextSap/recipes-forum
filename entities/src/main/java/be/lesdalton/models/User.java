@@ -4,9 +4,11 @@ package be.lesdalton.models;
 import be.lesdalton.dao.IUserDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.regex.Pattern;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class User {
     // properties
     private String email;
