@@ -99,6 +99,38 @@ public class UserDao implements Dao<String, User> {
         return Optional.empty();
     }
 
+    public Optional<User> createAccount(User user){
+        if(user == null)
+        {
+            return Optional.empty();
+        }
+        URI uri = URI.create(baseUrl + USER_PATH + "/sign-in");
+
+        try{
+            String jsonBody = objectMapper.writeValueAsString(user);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            HttpResponse<String> response =
+                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 201 && response.body() != null && !response.body().isBlank()) {
+                return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
+            } else {
+                System.err.println("UserDao.createAccount - HTTP " + response.statusCode() + " pour URI " + uri);
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        } catch (Exception exception) {
+            System.err.println("UserDao.createAccount - Erreur : " + exception.getMessage());
+        }
+        return Optional.empty();
+    }
+
     // closure
     @PreDestroy
     public void destroy() throws Exception {
