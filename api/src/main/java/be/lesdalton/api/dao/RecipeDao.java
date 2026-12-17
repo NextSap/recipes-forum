@@ -12,7 +12,6 @@ import be.lesdalton.api.config.Database;
 import be.lesdalton.search.RecipeSearchCriteria;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
-import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.sql.*;
@@ -20,13 +19,9 @@ import java.util.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import org.slf4j.Logger;
 
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
-
-    // Replace System.println.. Log in the console
-    private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
 
     @Override
     public boolean save(Recipe recipe) {
