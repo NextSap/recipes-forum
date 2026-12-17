@@ -333,7 +333,7 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
                         <%= recipePage.getCurrentPage() %> / <%= recipePage.getTotalPages() %>
                     </span>
 
-                <% if (recipePage.isHasNext()) { %>
+                <% if (recipePage.hasNext()) { %>
                 <button type="submit"
                         form="searchForm"
                         name="page"
