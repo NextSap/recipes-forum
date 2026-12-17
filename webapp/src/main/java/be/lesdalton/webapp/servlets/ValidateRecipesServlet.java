@@ -2,6 +2,7 @@ package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.webapp.dao.RecipeDao;
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,18 +16,14 @@ import java.util.List;
 @WebServlet("/modo/recipes/validate")
 public class ValidateRecipesServlet extends HttpServlet {
 
+    @Inject
     private RecipeDao recipeDao;
 
     @Override
-    public void init(ServletConfig config) {
-        recipeDao = new RecipeDao();
-    }
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
+        req.setAttribute("pendingRecipes", pendingRecipes);
 
-//    @Override
-//    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-//        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
-//        req.setAttribute("pendingRecipes", pendingRecipes);
-//
-//        req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
-//    }
+        req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
+    }
 }

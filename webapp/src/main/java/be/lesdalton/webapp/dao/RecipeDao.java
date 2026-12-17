@@ -2,6 +2,8 @@ package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
+import be.lesdalton.dto.RecipePageDto;
+import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.search.RecipeSearchCriteria;
@@ -19,6 +21,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @ApplicationScoped
@@ -30,34 +33,34 @@ public class RecipeDao implements IRecipeDao {
 
     @PostConstruct
     public void init() {
-        endpoint = "http://localhost:8080/api/recipe";
+        endpoint = System.getenv("API_BASE_URL") + "/recipe";
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
     }
 
-//    public List<RecipeSummaryDto> findByStatus(int statusId) {
-//        try {
-//            HttpRequest request = HttpRequest.newBuilder()
-//                    .uri(URI.create(endpoint + "?status=" + statusId))
-//                    .header("Accept", "application/json")
-//                    .GET()
-//                    .build();
-//
-//            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-//
-//            if (response.statusCode() == 200) {
-//                RecipeSummaryDto[] recipeSummaryDtoArray = objectMapper.readValue(response.body(), RecipeSummaryDto[].class);
-//                return Arrays.asList(recipeSummaryDtoArray);
-//            } else {
-//                System.err.println("API Error (" + response.statusCode() + ") : " + response.body());
-//                return List.of();
-//            }
-//        } catch (Exception exception) {
-//            exception.printStackTrace();
-//            return List.of();
-//        }
-//    }
+    public List<RecipeSummaryDto> findByStatus(int statusId) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "?status=" + statusId))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                RecipeSummaryDto[] recipeSummaryDtoArray = objectMapper.readValue(response.body(), RecipeSummaryDto[].class);
+                return Arrays.asList(recipeSummaryDtoArray);
+            } else {
+                System.err.println("API Error (" + response.statusCode() + ") : " + response.body());
+                return List.of();
+            }
+        } catch (Exception exception) {
+            exception.printStackTrace();
+            return List.of();
+        }
+    }
 
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
         try {
@@ -78,21 +81,21 @@ public class RecipeDao implements IRecipeDao {
         return false;
     }
 
-//    public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
-//        HttpRequest request = HttpRequest.newBuilder()
-//                .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
-//                .header("Accept", "application/json")
-//                .GET()
-//                .build();
-//
-//        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-//
-//        if (response.statusCode() != 200){
-//            throw new IOException("API a répondu " + response.statusCode());
-//        } else {
-//            return objectMapper.readValue(response.body(), RecipePageDto.class);
-//        }
-//    }
+    public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200){
+            throw new IOException("API a répondu " + response.statusCode());
+        } else {
+            return objectMapper.readValue(response.body(), RecipePageDto.class);
+        }
+    }
 
     @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
@@ -151,7 +154,7 @@ public class RecipeDao implements IRecipeDao {
             }
         }
 
-        return URI.create(endpoint + "?" + String.join("&", params));
+        return URI.create(endpoint + "/find" + "?" + String.join("&", params));
     }
 
     private void addParam(List<String> params, String key, String value) {
