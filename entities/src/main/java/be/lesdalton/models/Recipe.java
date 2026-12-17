@@ -30,19 +30,6 @@ public class Recipe {
     public Recipe() {
     }
 
-    public Recipe(int id_recipe, String name, Date creation_date, Date publication_date, int views_count, byte[] photo, Integer version, Status status, User user, List<Tag> tags) {
-        this.id_recipe = id_recipe;
-        this.name = name;
-        this.creation_date = creation_date;
-        this.publication_date = publication_date;
-        this.views_count = views_count;
-        this.photo = photo;
-        this.version = version;
-        this.status = status;
-        this.user = user;
-        this.tags = tags;
-    }
-
     public int getId() {
         return id_recipe;
     }
