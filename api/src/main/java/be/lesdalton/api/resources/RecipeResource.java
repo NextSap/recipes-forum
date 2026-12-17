@@ -6,14 +6,13 @@ import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
-import be.lesdalton.search.RecipeSearchCriteria;
+import be.lesdalton.models.RecipeSearchCriteria;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;
-import java.time.LocalDate;
 import java.util.Map;
 
 @Path("/recipe")

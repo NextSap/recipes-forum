@@ -1,4 +1,4 @@
-package be.lesdalton.search;
+package be.lesdalton.models;
 
 import be.lesdalton.enums.SortByEnum;
 import be.lesdalton.enums.SortDirectionEnum;
@@ -12,8 +12,6 @@ import java.util.Objects;
 
 public class RecipeSearchCriteria implements Serializable {
 
-    public static final String DEFAULT_SORT_BY = "DATE";
-    public static final String DEFAULT_SORT_DIR = "DESC";
     public static final int DEFAULT_PAGE = 1;
 
     private final String keyword;

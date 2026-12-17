@@ -11,7 +11,7 @@ import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
 import be.lesdalton.models.Tag;
 import be.lesdalton.api.config.Database;
-import be.lesdalton.search.RecipeSearchCriteria;
+import be.lesdalton.models.RecipeSearchCriteria;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 import oracle.jdbc.OracleTypes;

@@ -3,7 +3,7 @@ package be.lesdalton.webapp.servlets;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.models.Tag;
-import be.lesdalton.search.RecipeSearchCriteria;
+import be.lesdalton.models.RecipeSearchCriteria;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;

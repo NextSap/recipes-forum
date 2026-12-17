@@ -3,7 +3,6 @@ package be.lesdalton.models;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.exception.BackendException;
-import be.lesdalton.search.RecipeSearchCriteria;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.io.IOException;

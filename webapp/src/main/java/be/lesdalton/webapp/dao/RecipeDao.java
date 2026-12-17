@@ -6,7 +6,7 @@ import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.RecipePage;
-import be.lesdalton.search.RecipeSearchCriteria;
+import be.lesdalton.models.RecipeSearchCriteria;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;

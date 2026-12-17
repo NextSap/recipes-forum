@@ -3,7 +3,7 @@ package be.lesdalton.dao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipePage;
-import be.lesdalton.search.RecipeSearchCriteria;
+import be.lesdalton.models.RecipeSearchCriteria;
 
 import java.io.IOException;
 import java.sql.SQLException;

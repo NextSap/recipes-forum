@@ -3,7 +3,7 @@
 <%@ page import="be.lesdalton.models.RecipePage" %>
 <%@ page import="be.lesdalton.models.Tag" %>
 <%@ page import="be.lesdalton.models.Status" %>
-<%@ page import="be.lesdalton.search.RecipeSearchCriteria" %>
+<%@ page import="be.lesdalton.models.RecipeSearchCriteria" %>
 <%@ page import="java.util.Base64" %>
 <%@ page import="java.util.List" %>
 <%!
