@@ -37,14 +37,20 @@ public class LoginServlet extends HttpServlet {
         String email = req.getParameter("email");
         String password = req.getParameter("password");
 
-        if ((email == null || email.isBlank()) || (password == null || password.isBlank())) {
-            req.setAttribute("errorMessage", "Veuillez renseigner votre identifiant et votre mot de passe.");
+
+        User loginRequest;
+        try {
+            loginRequest = new User(email.trim(), password);
+        } catch (BackendException e) {
+            req.setAttribute("loginValue", email);
+            req.setAttribute("errorMessage", "Adresse e-mail ou mot de passe invalide.");
             req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
             return;
         }
 
-        UserLoginDto loginRequest = new UserLoginDto(email.trim(), password);
         Optional<User> authenticatedUser = userDao.authenticate(loginRequest);
+
+        // delete the dto and use the objet
 
         if (authenticatedUser.isPresent()) {
             HttpSession session = req.getSession(true);
