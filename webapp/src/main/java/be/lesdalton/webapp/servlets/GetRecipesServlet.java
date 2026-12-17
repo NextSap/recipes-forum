@@ -1,15 +1,9 @@
 package be.lesdalton.webapp.servlets;
 
-import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 @WebServlet(urlPatterns = {"/recipes"})
 public class GetRecipesServlet extends HttpServlet {

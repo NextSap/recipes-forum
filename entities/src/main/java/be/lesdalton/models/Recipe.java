@@ -15,7 +15,7 @@ public class Recipe {
     private Date publication_date;
     private int views_count;
     private byte[] photo;
-    private int version;
+    private Integer version;
     private Status status;
     private User user;
     private List<Tag> tags;
@@ -25,7 +25,7 @@ public class Recipe {
     public Recipe() {
     }
 
-    public Recipe(int id_recipe, String name, Date creation_date, Date publication_date, int views_count, byte[] photo, int version, Status status, User user, List<Tag> tags) {
+    public Recipe(int id_recipe, String name, Date creation_date, Date publication_date, int views_count, byte[] photo, Integer version, Status status, User user, List<Tag> tags) {
         this.id_recipe = id_recipe;
         this.name = name;
         this.creation_date = creation_date;
@@ -60,7 +60,7 @@ public class Recipe {
         return views_count;
     }
 
-    public int getVersion() {
+    public Integer getVersion() {
         return version;
     }
 
@@ -138,7 +138,7 @@ public class Recipe {
         this.views_count = views_count;
     }
 
-    public void setVersion(int version) {
+    public void setVersion(Integer version) {
         this.version = version;
     }
 

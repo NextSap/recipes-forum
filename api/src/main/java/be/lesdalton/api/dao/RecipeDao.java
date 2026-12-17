@@ -365,6 +365,7 @@ public class RecipeDao implements Dao<Integer, Recipe> {
 
         recipe.setStatus(new Status(rs.getString("status")));
         recipe.setViewsCount(rs.getInt("views_count"));
+        recipe.setVersion(rs.getInt("version")); // For the feature 'view recipes to validate'
         recipe.setPublicationDate(rs.getDate("publication_date"));
 
         String rawTags = rs.getString("tags");

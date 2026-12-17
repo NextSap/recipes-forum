@@ -279,6 +279,7 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- Requête pour récupérer toutes les recettes et afficher certaines de leurs infos dans des 'cards'
         l_data_query := 'SELECT r.id_recipe,'
             || ' r.name,'
+            || ' r.version,'
             || ' r.photo,'
             || ' u.firstname,'
             || ' u.lastname,'
