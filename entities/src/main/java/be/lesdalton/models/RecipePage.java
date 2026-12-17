@@ -58,7 +58,7 @@ public class RecipePage {
         return currentPage < totalPages;
     }
 
-    public boolean isHasPrevious() {
+    public boolean hasPrvious() {
         return currentPage > 1 && totalPages > 0;
     }
 
