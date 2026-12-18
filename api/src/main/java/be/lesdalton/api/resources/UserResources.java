@@ -37,4 +37,20 @@ public class UserResources {
         return Response.ok(new UserResponseDto(user.getEmail(), user.getFirstname(), user.getLastname())).build();
     }
 
+    @POST
+    @Path("/sign-in")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response signIn(User user) throws BackendException {
+        if (user == null) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
+        boolean isCreated = user.createAccount(userDao);
+        if (isCreated) {
+            return Response.status(Response.Status.CREATED).build();
+        }
+        return Response.status(Response.Status.CONFLICT).build();
+    }
+
 }

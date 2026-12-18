@@ -70,7 +70,6 @@ public class SignInServlet extends HttpServlet {
             resp.sendRedirect(resp.encodeRedirectURL(target));
             return;
         }
-
         req.setAttribute("loginValue", email);
         req.setAttribute("firstname", firstname);
         req.setAttribute("lastname", lastname);
