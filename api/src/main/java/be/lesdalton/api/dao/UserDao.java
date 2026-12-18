@@ -58,4 +58,35 @@ public class UserDao implements IUserDao<String, User> {
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
         }
     }
+
+    public boolean createAccount(User user) throws BackendException {
+        if (user == null) {
+            throw new BackendException(ErrorCode.INVALID_INPUT, "user cannot be null");
+        }
+
+        String sql = "{call PKG_USER.CREATE_ACCOUNT(?,?,?,?,?)}";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, user.getEmail());
+            statement.setString(2, user.getFirstname());
+            statement.setString(3, user.getLastname());
+            statement.setString(4, user.getPassword_hash());
+
+            statement.registerOutParameter(4, Types.VARCHAR);
+            statement.registerOutParameter(5, Types.INTEGER);
+
+            statement.execute();
+
+            int isCreated = statement.getInt(5);
+
+            if (isCreated == 1) {
+                return true;
+            }
+            throw new BackendException(ErrorCode.USER_ALREADY_EXISTS, "L'utilisateur existe déjà ou les données sont invalides.");
+        } catch (SQLException e) {
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la création du compte", e);
+        }
+    }
 }
