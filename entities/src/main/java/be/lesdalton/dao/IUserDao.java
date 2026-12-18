@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface IUserDao<S, T> extends Dao<S, T> {
     void authenticate(T entity, String password) throws BackendException;
+    boolean createAccount(T entity) throws BackendException;
 }

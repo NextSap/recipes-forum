@@ -85,6 +85,11 @@ public class User {
         userDao.authenticate(this, password);
     }
 
+    public boolean createAccount(IUserDao<String, User> userDao) throws BackendException
+    {
+        return userDao.createAccount(this);
+    }
+
 
 // function override
 }
