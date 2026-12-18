@@ -50,9 +50,10 @@ public class UserDao implements IUserDao<String, User> {
             }
             String firstname = statement.getString(4);
             String lastname = statement.getString(5);
+            String password_hash = statement.getString(2);
             String role = statement.getString(6);
 
-            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname);
+            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname, password_hash);
             return Optional.of(authenticated);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
