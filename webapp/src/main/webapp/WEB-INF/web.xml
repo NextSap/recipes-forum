@@ -18,5 +18,6 @@
     <filter-mapping>
         <filter-name>AlreadyLogFilter</filter-name>
         <url-pattern>/login</url-pattern>
+        <url-pattern>/sign-in</url-pattern>
     </filter-mapping>
 </web-app>

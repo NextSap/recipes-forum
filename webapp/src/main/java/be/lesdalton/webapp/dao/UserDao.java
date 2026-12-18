@@ -3,8 +3,6 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import be.lesdalton.dto.UserLoginDto;
-import be.lesdalton.exception.BackendException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -13,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -65,16 +64,20 @@ public class UserDao implements Dao<String, User> {
         return Optional.empty();
     }
 
-    public Optional<User> authenticate(UserLoginDto requestDto)
+    public Optional<User> authenticate(User user)
     {
-        if (requestDto == null) {
+        if (user == null) {
             return Optional.empty();
         }
 
         URI uri = URI.create(baseUrl + USER_PATH + "/login");
 
         try {
-            String jsonBody = objectMapper.writeValueAsString(requestDto);
+            Map<String, String> payload = Map.of(
+                    "email", user.getEmail(),
+                    "password", user.getPassword_hash()
+            );
+            String jsonBody = objectMapper.writeValueAsString(payload);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
@@ -95,6 +98,41 @@ public class UserDao implements Dao<String, User> {
             Thread.currentThread().interrupt();
         } catch (Exception exception) {
             System.err.println("UserDao.authenticate - Erreur : " + exception.getMessage());
+        }
+        return Optional.empty();
+    }
+
+    public Optional<User> createAccount(User user){
+        if(user == null)
+        {
+            return Optional.empty();
+        }
+        URI uri = URI.create(baseUrl + USER_PATH + "/sign-in");
+
+        try{
+            String jsonBody = objectMapper.writeValueAsString(user);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            HttpResponse<String> response =
+                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 201) {
+                if (response.body() != null && !response.body().isBlank()) {
+                    return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
+                }
+                return Optional.of(user);
+            }
+            System.err.println("UserDao.createAccount - HTTP " + response.statusCode()
+                    + " pour URI " + uri + " | body: " + response.body());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        } catch (Exception exception) {
+            System.err.println("UserDao.createAccount - Erreur : " + exception.getMessage());
         }
         return Optional.empty();
     }

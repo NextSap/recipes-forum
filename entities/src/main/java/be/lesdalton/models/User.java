@@ -19,6 +19,12 @@ public class User {
 
     }
 
+    public User(String email, String password_hash) throws BackendException
+    {
+        setEmail(email);
+        setPassword_hash(password_hash);
+    }
+
     public User(String email, String firstname, String lastname, String password_hash) throws BackendException {
         setEmail(email);
         setFirstname(firstname);
@@ -77,6 +83,11 @@ public class User {
         }
 
         userDao.authenticate(this, password);
+    }
+
+    public boolean createAccount(IUserDao<String, User> userDao) throws BackendException
+    {
+        return userDao.createAccount(this);
     }
 
 

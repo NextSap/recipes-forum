@@ -48,6 +48,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         RETURN v_hash;
     END compute_hash;
 
+    -- function that generate my salt
+    FUNCTION generate_salt RETURN RAW IS
+        v_hash RAW(32);
+    BEGIN
+        SELECT STANDARD_HASH(
+                       SYS_GUID() || TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF6'),
+                       'SHA256'
+               )
+        INTO v_hash
+        FROM DUAL;
+
+        RETURN UTL_RAW.SUBSTR(v_hash, 1, 16);
+    END generate_salt;
+
     /*return 0 if error, 1 if ok*/
     PROCEDURE auth_user(
         p_email     IN  users.email%TYPE,
@@ -102,5 +116,62 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         WHEN OTHERS THEN
             RAISE;
     END auth_user;
+
+    PROCEDURE create_account(
+        p_email       IN     users.email%TYPE,
+        p_firstname   IN     users.firstname%TYPE,
+        p_lastname    IN     users.lastname%TYPE,
+        p_password    IN OUT VARCHAR2,
+        p_is_created  OUT    NUMBER
+    ) IS
+        v_email      users.email%TYPE;
+        v_firstname  users.firstname%TYPE;
+        v_lastname   users.lastname%TYPE;
+        v_exists     users.email%TYPE;
+        v_salt       RAW(16);
+        v_hash       RAW(32);
+        v_stored     users.password_hash%TYPE;
+    BEGIN
+        p_is_created := 0;
+
+        v_email     := LOWER(TRIM(p_email));
+        v_firstname := TRIM(p_firstname);
+        v_lastname  := TRIM(p_lastname);
+
+        IF v_email IS NULL OR v_firstname IS NULL OR v_lastname IS NULL
+            OR p_password IS NULL OR TRIM(p_password) IS NULL THEN
+            RETURN;
+        END IF;
+
+        BEGIN
+            SELECT email
+            INTO v_exists
+            FROM users
+            WHERE LOWER(TRIM(email)) = v_email;
+
+            -- existing account
+            RETURN;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                NULL;
+        END;
+
+        v_salt   := generate_salt();
+        v_hash   := compute_hash(p_password, v_salt);
+        v_stored := RAWTOHEX(v_salt) || c_sep || RAWTOHEX(v_hash);
+
+        INSERT INTO users (email, firstname, lastname, password_hash)
+        VALUES (v_email, v_firstname, v_lastname, v_stored);
+
+        p_password   := v_stored;
+        p_is_created := 1;
+    EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+            p_is_created := 0;
+        WHEN OTHERS THEN
+            RAISE;
+    END create_account;
+
+
 END pkg_user;
 /
