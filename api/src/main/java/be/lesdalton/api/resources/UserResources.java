@@ -48,7 +48,7 @@ public class UserResources {
 
         boolean isCreated = user.createAccount(userDao);
         if (isCreated) {
-            return Response.status(Response.Status.CREATED).build();
+            return Response.status(Response.Status.CREATED).entity(user).build();
         }
         return Response.status(Response.Status.CONFLICT).build();
     }

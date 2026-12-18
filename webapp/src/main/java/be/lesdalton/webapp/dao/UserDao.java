@@ -121,11 +121,14 @@ public class UserDao implements Dao<String, User> {
 
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 201 && response.body() != null && !response.body().isBlank()) {
-                return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
-            } else {
-                System.err.println("UserDao.createAccount - HTTP " + response.statusCode() + " pour URI " + uri);
+            if (response.statusCode() == 201) {
+                if (response.body() != null && !response.body().isBlank()) {
+                    return Optional.ofNullable(objectMapper.readValue(response.body(), User.class));
+                }
+                return Optional.of(user);
             }
+            System.err.println("UserDao.createAccount - HTTP " + response.statusCode()
+                    + " pour URI " + uri + " | body: " + response.body());
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
         } catch (Exception exception) {

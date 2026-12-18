@@ -39,9 +39,6 @@ public class UserDao implements IUserDao<String, User> {
 
             statement.execute();
 
-
-
-
             int isValid = statement.getInt(3);
 
             if (isValid != 1) {
