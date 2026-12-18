@@ -3,8 +3,6 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import be.lesdalton.dto.UserLoginDto;
-import be.lesdalton.exception.BackendException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -13,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -74,7 +73,11 @@ public class UserDao implements Dao<String, User> {
         URI uri = URI.create(baseUrl + USER_PATH + "/login");
 
         try {
-            String jsonBody = objectMapper.writeValueAsString(user);
+            Map<String, String> payload = Map.of(
+                    "email", user.getEmail(),
+                    "password", user.getPassword_hash()
+            );
+            String jsonBody = objectMapper.writeValueAsString(payload);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
