@@ -52,11 +52,13 @@ public class SignInServlet extends HttpServlet {
             return;
         }
 
-        Optional<User> authenticatedUser = userDao.createAccount(signInRequest);
+        Optional<User> createdUser = userDao.createAccount(signInRequest);
 
-        if (authenticatedUser.isPresent()) {
+        if (createdUser.isPresent()) {
+            User sessionUser = createdUser.get();
+
             HttpSession session = req.getSession(true);
-            session.setAttribute("currentUser", authenticatedUser.get());
+            session.setAttribute("currentUser", sessionUser);
 
             String redirectUrl = (String) session.getAttribute("redirectUrl");
             if (redirectUrl != null) {
@@ -67,14 +69,14 @@ public class SignInServlet extends HttpServlet {
                     ? req.getContextPath() + redirectUrl
                     : req.getContextPath() + "/";
 
-            resp.sendRedirect(resp.encodeRedirectURL(target));
+            resp.sendRedirect(target);
             return;
         }
+
         req.setAttribute("loginValue", email);
         req.setAttribute("firstname", firstname);
         req.setAttribute("lastname", lastname);
-        req.setAttribute("errorMessage", "error.");
+        req.setAttribute("errorMessage", "Impossible de créer le compte (email déjà utilisé ou service indisponible).");
         req.getRequestDispatcher("/WEB-INF/views/sign-in.jsp").forward(req, resp);
-
     }
 }
