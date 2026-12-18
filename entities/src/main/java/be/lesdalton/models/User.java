@@ -4,9 +4,22 @@ package be.lesdalton.models;
 import be.lesdalton.dao.IUserDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+import java.util.Optional;
 import java.util.regex.Pattern;
-
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "type",
+        defaultImpl = User.class
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = User.class, name = "USER"),
+        @JsonSubTypes.Type(value = Modo.class, name = "MODO"),
+        @JsonSubTypes.Type(value = Admin.class, name = "ADMIN")
+})
 public class User {
     // properties
     private String email;
@@ -24,6 +37,20 @@ public class User {
         setFirstname(firstname);
         setLastname(lastname);
         setPassword_hash(password_hash);
+    }
+
+    public static User createForRole(String role, String email, String firstname, String lastname, String password_hash)
+            throws BackendException {
+        User user = switch (role == null ? "USER" : role.trim().toUpperCase()) {
+            case "ADMIN" -> new Admin();
+            case "MODO"  -> new Modo();
+            default      -> new User();
+        };
+        user.setEmail(email);
+        user.setFirstname(firstname);
+        user.setLastname(lastname);
+        user.setPassword_hash(password_hash);
+        return user;
     }
 
     // getter and setter
@@ -71,12 +98,11 @@ public class User {
     }
 
     // function
-    public void auth(IUserDao<String, User> userDao, String password) throws BackendException {
+    public User auth(IUserDao<String, User> userDao, String password) throws BackendException {
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
             throw new BackendException(ErrorCode.INVALID_INPUT, "email or password cannot be null");
         }
-
-        userDao.authenticate(this, password);
+         return userDao.authenticate(this, password).orElseThrow(()-> new BackendException(ErrorCode.INVALID_CREDENTIAL, "Invalid email or password"));
     }
 
 
