@@ -4,6 +4,7 @@ package be.lesdalton.models;
 import be.lesdalton.dao.IUserDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.regex.Pattern;
