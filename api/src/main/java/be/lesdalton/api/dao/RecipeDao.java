@@ -27,6 +27,109 @@ import java.util.Objects;
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
 
+    @Override
+    public Optional<Recipe> findById(Integer recipeId) throws BackendException {
+        String sql = "{ call PKG_RECIPES.GET_RECIPE_BY_ID(?, ?, ?, ?, ?) }";
+        Recipe recipe;
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement stmt = conn.prepareCall(sql)) {
+
+            stmt.setInt(1, recipeId);
+            stmt.registerOutParameter(2, Types.REF_CURSOR);
+            stmt.registerOutParameter(3, Types.REF_CURSOR);
+            stmt.registerOutParameter(4, Types.REF_CURSOR);
+            stmt.registerOutParameter(5, Types.REF_CURSOR);
+
+            stmt.execute();
+
+            // Recipe
+            try (ResultSet rs = stmt.getObject(2, ResultSet.class)) {
+                if (!rs.next())
+                    return Optional.empty();
+
+                recipe = new Recipe();
+                recipe.setId(rs.getInt("id_recipe"));
+                recipe.setName(rs.getString("name"));
+                recipe.setDescription(rs.getString("description"));
+                recipe.setCreationDate(rs.getDate("creation_date"));
+                recipe.setPublicationDate(rs.getDate("publication_date"));
+                recipe.setViewsCount(rs.getInt("views_count"));
+                recipe.setVersion(rs.getInt("version"));
+
+                // Photo
+                Blob photoBlob = rs.getBlob("photo");
+                if (photoBlob != null) {
+                    byte[] photoBytes = photoBlob.getBytes(1, (int) photoBlob.length());
+                    recipe.setPhoto(photoBytes);
+                    photoBlob.free();
+                }
+
+                Status status = new Status();
+                status.setId(rs.getInt("status_id"));
+                status.setName(rs.getString("status_name"));
+                recipe.setStatus(status);
+
+                User user = new User();
+                user.setEmail(rs.getString("user_email"));
+                recipe.setUser(user);
+
+                recipe.setTags(new ArrayList<>());
+                recipe.setRecipeProducts(new ArrayList<>());
+                recipe.setSteps(new ArrayList<>());
+            }
+
+            // Tags
+            try (ResultSet rsTags = stmt.getObject(3, ResultSet.class)) {
+                while (rsTags.next()) {
+                    Tag tag = new Tag();
+                    tag.setId(rsTags.getInt("tag_id"));
+                    tag.setName(rsTags.getString("tag_name"));
+                    recipe.getTags().add(tag);
+                }
+            }
+
+            // RecipeProducts
+            try (ResultSet rsProds = stmt.getObject(4, ResultSet.class)) {
+                while (rsProds.next()) {
+                    Product product = new Product();
+                    product.setId(rsProds.getInt("product_id"));
+                    product.setName(rsProds.getString("product_name"));
+
+                    StockUnit unit = new StockUnit();
+                    unit.setId(rsProds.getInt("unit_id"));
+                    unit.setUnitReference(rsProds.getString("unit_reference"));
+
+                    RecipeProduct recipeProduct = new RecipeProduct();
+                    recipeProduct.setProduct(product);
+                    recipeProduct.setStockUnit(unit);
+                    recipeProduct.setQuantity(rsProds.getDouble("quantity"));
+
+                    recipe.getRecipeProducts().add(recipeProduct);
+                }
+            }
+
+            // Steps
+            try (ResultSet rsSteps = stmt.getObject(5, ResultSet.class)) {
+                while (rsSteps.next()) {
+                    Step step = new Step();
+                    step.setOrderNumber(rsSteps.getInt("order_number"));
+                    step.setInstruction(rsSteps.getString("instruction"));
+                    recipe.getSteps().add(step);
+                }
+            }
+
+            return Optional.of(recipe);
+        } catch (SQLException exception) {
+            System.err.println(
+                    "RecipeDao.findById - Erreur SQL [code=" + exception.getErrorCode()
+                            + ", state=" + exception.getSQLState()
+                            + "]" + exception.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la recherche des recettes en base de données", exception);
+        }
+    }
+
     public List<Recipe> findByStatus(Integer statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
         Map<Integer, Recipe> recipeMap = new LinkedHashMap<>();
@@ -147,7 +250,60 @@ public class RecipeDao implements IRecipeDao {
     }
 
     @Override
-    public boolean save(Recipe recipe) {
+    public boolean save(Recipe recipe) throws BackendException {
+        return recipe.getId() == 0 ? create(recipe) : update(recipe);
+    }
+
+    public RecipePageDto findPublished(int page, int size) {
+        String sql = "{call PKG_RECIPES.GET_PUBLISHED_RECIPES(?,?,?,?)}";
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement cs = conn.prepareCall(sql)) {
+
+            cs.setInt(1, page);
+            cs.setInt(2, size);
+
+            cs.registerOutParameter(3, OracleTypes.CURSOR);
+            cs.registerOutParameter(4, Types.INTEGER);
+
+            cs.execute();
+
+            List<RecipeCardDto> recipes = new ArrayList<>();
+            try (ResultSet rs = (ResultSet) cs.getObject(3)) {
+                while (rs.next()) {
+                    java.sql.Date sqlDate = rs.getDate("PUBLICATION_DATE");
+                    LocalDate publicationDate = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+
+                    String rawTags = rs.getString("TAGS");
+                    List<String> tags = (rawTags == null)
+                            ? new ArrayList<>()
+                            : new ArrayList<>(List.of(rawTags.split(",")));
+
+                    recipes.add(new RecipeCardDto(
+                            rs.getInt("ID_RECIPE"),
+                            rs.getString("AUTHOR"),
+                            rs.getString("NAME"),
+                            rs.getInt("VIEWS_COUNT"),
+                            publicationDate,
+                            tags));
+                }
+            }
+
+            int total = cs.getInt(4);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / size));
+            return new RecipePageDto(recipes, page, size, total, totalPages);
+
+        } catch (SQLException e) {
+            System.err.println(
+                    "RecipeDao.findPublished - Erreur lors de la récupération des recettes "
+                            + " [code=" + e.getErrorCode() + "] : " + e.getMessage()
+            );
+            // TODO throw BackendException
+        }
+        return null;
+    }
+
+    private boolean create(Recipe recipe) throws BackendException {
         String sql = "{call PKG_RECIPES.ADD_RECIPE(?,?,?,?,?,?,?,?,?)}";
 
         Array stepsArray = null;
@@ -226,7 +382,7 @@ public class RecipeDao implements IRecipeDao {
                             + ", state=" + e.getSQLState()
                             + "] pour la recette '" + recipe.getName() + "' : " + e.getMessage()
             );
-            throw new IllegalStateException("Échec de l'enregistrement de la recette en base de données", e);
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de l'enregistrement de la recette en base de données", e);
         } finally {
             freeQuietly(stepsArray, "stepsArray");
             freeQuietly(recipeProductsArray, "recipeProductsArray");
@@ -234,53 +390,88 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public RecipePageDto findPublished(int page, int size) {
-        String sql = "{call PKG_RECIPES.GET_PUBLISHED_RECIPES(?,?,?,?)}";
+    private boolean update(Recipe recipe) throws BackendException {
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
-        try (Connection conn = Database.getInstance().getConnection();
-             CallableStatement cs = conn.prepareCall(sql)) {
+        Array stepsArray = null;
+        Array recipeProductsArray = null;
+        Array tagsArray = null;
 
-            cs.setInt(1, page);
-            cs.setInt(2, size);
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
 
-            cs.registerOutParameter(3, OracleTypes.CURSOR);
-            cs.registerOutParameter(4, Types.INTEGER);
+            OracleConnection oracleConnection = connection.unwrap(OracleConnection.class);
 
-            cs.execute();
+            // Steps
+            List<Step> steps = recipe.getSteps() != null ? recipe.getSteps() : List.of();
+            Struct[] stepsTab = new Struct[steps.size()];
+            for (int i = 0; i < steps.size(); i++) {
+                Step s = steps.get(i);
+                stepsTab[i] = oracleConnection.createStruct("T_STEP_OBJ", new Object[]{
+                        s.getOrderNumber(),
+                        s.getInstruction()
+                });
+            }
+            stepsArray = oracleConnection.createOracleArray("T_STEP_TAB", stepsTab);
 
-            List<RecipeCardDto> recipes = new ArrayList<>();
-            try (ResultSet rs = (ResultSet) cs.getObject(3)) {
-                while (rs.next()) {
-                    java.sql.Date sqlDate = rs.getDate("PUBLICATION_DATE");
-                    LocalDate publicationDate = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+            // RecipeProducts
+            List<RecipeProduct> products = recipe.getRecipeProducts() != null ? recipe.getRecipeProducts() : List.of();
+            Struct[] recipeProductsTab = new Struct[products.size()];
+            for (int i = 0; i < products.size(); i++) {
+                RecipeProduct rp = products.get(i);
+                Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
+                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
 
-                    String rawTags = rs.getString("TAGS");
-                    List<String> tags = (rawTags == null)
-                            ? new ArrayList<>()
-                            : new ArrayList<>(List.of(rawTags.split(",")));
+                recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
+                        productId,
+                        rp.getQuantity(),
+                        stockUnitId
+                });
+            }
+            recipeProductsArray = oracleConnection.createOracleArray("T_RECIPE_PRODUCT_TAB", recipeProductsTab);
 
-                    recipes.add(new RecipeCardDto(
-                            rs.getInt("ID_RECIPE"),
-                            rs.getString("AUTHOR"),
-                            rs.getString("NAME"),
-                            rs.getInt("VIEWS_COUNT"),
-                            publicationDate,
-                            tags));
-                }
+            // Tags
+            List<Tag> tags = recipe.getTags() != null ? recipe.getTags() : List.of();
+            Integer[] tagIds = tags.stream()
+                    .filter(Objects::nonNull)
+                    .map(Tag::getId)
+                    .toArray(Integer[]::new);
+            tagsArray = oracleConnection.createOracleArray("T_ID_TAB", tagIds);
+
+            statement.setInt(1, recipe.getId());
+            statement.setString(2, recipe.getName());
+            statement.setString(3, recipe.getDescription());
+
+            // Photo
+            if (recipe.getPhoto() != null) {
+                statement.setBinaryStream(4, new ByteArrayInputStream(recipe.getPhoto()), recipe.getPhoto().length);
+            } else {
+                statement.setNull(4, Types.BLOB);
             }
 
-            int total = cs.getInt(4);
-            int totalPages = Math.max(1, (int) Math.ceil((double) total / size));
-            return new RecipePageDto(recipes, page, size, total, totalPages);
+            statement.setInt(5, recipe.getStatus().getId());
+            statement.setString(6, recipe.getUser().getEmail());
+            statement.setArray(7, stepsArray);
+            statement.setArray(8, recipeProductsArray);
+            statement.setArray(9, tagsArray);
+            statement.registerOutParameter(10, Types.INTEGER);
 
+            statement.execute();
+
+            int recipesUpdatedNumber = statement.getInt(10);
+            return recipesUpdatedNumber > 0;
         } catch (SQLException e) {
             System.err.println(
-                    "RecipeDao.findPublished - Erreur lors de la récupération des recettes "
-                            + " [code=" + e.getErrorCode() + "] : " + e.getMessage()
+                    "RecipeDao.update - Erreur SQL [code=" + e.getErrorCode()
+                            + ", state=" + e.getSQLState()
+                            + "] pour la recette '" + recipe.getName() + "' : " + e.getMessage()
             );
-            // TODO throw BackendException
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de l'enregistrement de la recette en base de données", e);
+        } finally {
+            freeQuietly(stepsArray, "stepsArray");
+            freeQuietly(recipeProductsArray, "recipeProductsArray");
+            freeQuietly(tagsArray, "tagsArray");
         }
-        return null;
     }
 
     // TODO: Exception threw will be managed later

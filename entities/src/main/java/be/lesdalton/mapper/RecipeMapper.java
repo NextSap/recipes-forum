@@ -60,6 +60,69 @@ public class RecipeMapper {
         return recipe;
     }
 
+    public static Recipe toEntity(int recipeId, String title, String description, int statusId, User user, byte[] photo, String[] tagsParam, String[] productIds, String[] quantities, String[] unitIds, String[] instructions) throws BackendException {
+        Recipe recipe = new Recipe();
+        recipe.setId(recipeId);
+        recipe.setName(title);
+        recipe.setDescription(description);
+        recipe.setUser(user);
+
+        Status status = new Status();
+        status.setId(statusId);
+        recipe.setStatus(status);
+
+        recipe.setPhoto(photo);
+
+        // Tags
+        List<Tag> tags = new ArrayList<>();
+        if (tagsParam != null) {
+            for (String tagId : tagsParam) {
+                Tag t = new Tag();
+                t.setId(Integer.parseInt(tagId));
+                tags.add(t);
+            }
+        }
+        recipe.setTags(tags);
+
+        // RecipeProducts
+        List<RecipeProduct> recipeProducts = new ArrayList<>();
+        if (productIds != null) {
+            for (int i = 0; i < productIds.length; i++) {
+                if (!productIds[i].isBlank()) {
+                    Product p = new Product();
+                    p.setId(Integer.parseInt(productIds[i]));
+
+                    StockUnit u = new StockUnit();
+                    u.setId(Integer.parseInt(unitIds[i]));
+
+                    RecipeProduct rp = new RecipeProduct();
+                    rp.setProduct(p);
+                    rp.setQuantity(Double.parseDouble(quantities[i]));
+                    rp.setStockUnit(u);
+
+                    recipeProducts.add(rp);
+                }
+            }
+        }
+        recipe.setRecipeProducts(recipeProducts);
+
+        // Steps
+        List<Step> steps = new ArrayList<>();
+        if (instructions != null) {
+            for (int i = 0; i < instructions.length; i++) {
+                if (!instructions[i].isBlank()) {
+                    Step s = new Step();
+                    s.setOrderNumber(i + 1);
+                    s.setInstruction(instructions[i]);
+                    steps.add(s);
+                }
+            }
+        }
+        recipe.setSteps(steps);
+
+        return recipe;
+    }
+
     public static List<RecipeSummaryDto> toRecipeSummaryDtoList(List<Recipe> recipes) {
         List<RecipeSummaryDto> recipeSummaryDtoList = new ArrayList<>();
 

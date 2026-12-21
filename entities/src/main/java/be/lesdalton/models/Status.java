@@ -23,6 +23,10 @@ public class Status {
         this.id_status = id_status;
     }
 
+    public int getId() {
+        return id_status;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
