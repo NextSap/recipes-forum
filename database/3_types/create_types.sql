@@ -19,3 +19,6 @@ CREATE OR REPLACE TYPE t_recipe_product_tab AS TABLE OF t_recipe_product_obj;
 
 CREATE OR REPLACE TYPE t_id_tab AS TABLE OF NUMBER;
 /
+
+CREATE OR REPLACE TYPE t_varchar_tab AS TABLE OF VARCHAR2(150);
+/

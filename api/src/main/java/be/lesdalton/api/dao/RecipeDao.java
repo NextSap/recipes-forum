@@ -1,11 +1,17 @@
 package be.lesdalton.api.dao;
 
-import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCardDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.*;
+import be.lesdalton.models.Recipe;
+import be.lesdalton.models.RecipeProduct;
+import be.lesdalton.models.Step;
+import be.lesdalton.models.Tag;
 import be.lesdalton.api.config.Database;
+import be.lesdalton.models.RecipeSearchCriteria;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 import oracle.jdbc.OracleTypes;
@@ -14,9 +20,12 @@ import java.io.ByteArrayInputStream;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @ApplicationScoped
-public class RecipeDao implements Dao<Integer, Recipe> {
+public class RecipeDao implements IRecipeDao {
 
     public List<Recipe> findByStatus(Integer statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
@@ -272,6 +281,132 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             // TODO throw BackendException
         }
         return null;
+    }
+
+    // TODO: Exception threw will be managed later
+    @Override
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, String requesterEmail) throws BackendException {
+        criteria = (criteria != null) ? criteria : RecipeSearchCriteria.empty();
+
+        String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+
+        Array ingArray = null;
+        Array tagArray = null;
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement cs = conn.prepareCall(sql)) {
+
+            OracleConnection oracleConn = conn.unwrap(OracleConnection.class);
+
+            cs.setString(1, criteria.getKeyword());
+
+            if (criteria.hasIngredients()) {
+                ingArray = oracleConn.createOracleArray("T_VARCHAR_TAB", criteria.getIngredientsArray());
+                cs.setArray(2, ingArray);
+            } else {
+                cs.setNull(2, Types.ARRAY, "T_VARCHAR_TAB");
+            }
+
+            if (criteria.hasTagIds()) {
+                tagArray = oracleConn.createOracleArray("T_ID_TAB", criteria.getTagIdsArray());
+                cs.setArray(3, tagArray);
+            } else {
+                cs.setNull(3, Types.ARRAY, "T_ID_TAB");
+            }
+
+            cs.setString(4, criteria.getAuthor());
+            cs.setString(5, criteria.getFullText());
+
+            if (criteria.getPublishedFrom() != null) {
+                cs.setDate(6, java.sql.Date.valueOf(criteria.getPublishedFrom()));
+            } else {
+                cs.setNull(6, Types.DATE);
+            }
+
+            cs.setString(7, criteria.getStatus());
+
+            if (requesterEmail != null && !requesterEmail.trim().isBlank()) {
+                cs.setString(8, requesterEmail);
+            } else {
+                cs.setNull(8, Types.VARCHAR);
+            }
+
+            cs.setString(9, criteria.getSortBy().name());
+            cs.setString(10, criteria.getSortDir().name());
+            cs.setInt(11, criteria.getPage());
+
+            cs.registerOutParameter(12, Types.REF_CURSOR);
+            cs.registerOutParameter(13, Types.NUMERIC);
+
+            cs.execute();
+
+            int total = cs.getInt(13);
+            List<Recipe> recipes = new ArrayList<>();
+
+            try (ResultSet rs = cs.getObject(12, ResultSet.class)) {
+                if (rs != null) {
+                    while (rs.next()) {
+                        recipes.add(mapRowToSummaryRecipe(rs));
+                    }
+                }
+            }
+
+            return new RecipePage(criteria.getPage(), total, recipes);
+        } catch (SQLException e) {
+            throw toBackendException(e, "Erreur lors de la recherche des recettes.");
+        } finally {
+            freeQuietly(ingArray, "ingArray");
+            freeQuietly(tagArray, "tagArray");
+        }
+    }
+
+    private Recipe mapRowToSummaryRecipe(ResultSet rs) throws SQLException, BackendException {
+        Recipe recipe = new Recipe();
+        recipe.setId(rs.getInt("id_recipe"));
+        recipe.setName(rs.getString("name"));
+        Blob photoBlob = rs.getBlob("photo");
+        if (photoBlob != null) {
+            byte[] photoBytes = photoBlob.getBytes(1, (int) photoBlob.length());
+            recipe.setPhoto(photoBytes);
+            photoBlob.free();
+        }
+
+        User author = new User();
+        author.setFirstname(rs.getString("firstname"));
+        author.setLastname(rs.getString("lastname"));
+        recipe.setUser(author);
+
+        recipe.setStatus(new Status(rs.getString("status")));
+        recipe.setViewsCount(rs.getInt("views_count"));
+        recipe.setVersion(rs.getInt("version")); // For the feature 'view recipes to validate'
+        recipe.setPublicationDate(rs.getDate("publication_date"));
+
+        recipe.setTagsFromRaw(rs.getString("tags"));
+
+        return recipe;
+    }
+
+    private BackendException toBackendException(SQLException e, String fallbackMsg) {
+        String oracleMsg = extractOracleUserMessage(e);
+        return switch (e.getErrorCode()) {
+            // Here it's only the codes for the find recipes method but it can be extend for all the methods
+            case 20001, 20041, 20042, 20044, 20045 ->
+                    new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
+            case 20043 ->
+                    new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
+            default ->
+                    new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
+        };
+    }
+
+    // To not have sensitive or useless information from the whole sql exception stack
+    private String extractOracleUserMessage(SQLException e) {
+        String raw = e.getMessage();
+        if (raw == null || raw.isBlank()) {
+            return "Requête refusée.";
+        }
+        String firstLine = raw.split("\\R", 2)[0].trim();
+        return firstLine.replaceFirst("^ORA-\\d{5}:\\s*", "");
     }
 
     private void freeQuietly(Array array, String arrayName) {
