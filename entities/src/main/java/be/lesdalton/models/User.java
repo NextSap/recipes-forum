@@ -6,7 +6,6 @@ import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.regex.Pattern;
@@ -36,7 +35,7 @@ public class User {
 
     }
 
-    public User(String email, String firstname, String lastname, String password_hash) throws BackendException {
+    public User(String email, String firstname, String lastname, String password) throws BackendException {
         setEmail(email);
         setFirstname(firstname);
         setLastname(lastname);

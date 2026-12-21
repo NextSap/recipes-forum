@@ -68,7 +68,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_password  IN  VARCHAR2,
         p_is_valid  OUT NUMBER,
         p_firstname OUT users.firstname%TYPE,
-        p_lastname  OUT users.lastname%TYPE
+        p_lastname  OUT users.lastname%TYPE,
+        p_role      OUT VARCHAR2
     ) IS
         v_email         users.email%TYPE;
         v_firstname     users.firstname%TYPE;
@@ -122,7 +123,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             p_lastname  := v_lastname;
 
             p_role      := v_role;
-            p_password  := RAWTOHEX(v_computed_hash);
         ELSE
             p_is_valid  := 2;
         END IF;
