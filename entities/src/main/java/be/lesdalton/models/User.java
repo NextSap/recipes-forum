@@ -48,7 +48,7 @@ public class User {
         setPassword(password);
     }
 
-    public static User createForRole(String role, String email, String firstname, String lastname, String password_hash)
+    public static User createForRole(String role, String email, String firstname, String lastname)
             throws BackendException {
         User user = switch (role == null ? "USER" : role.trim().toUpperCase()) {
             case "ADMIN" -> new Admin();
@@ -58,7 +58,6 @@ public class User {
         user.setEmail(email);
         user.setFirstname(firstname);
         user.setLastname(lastname);
-        user.setPassword_hash(password_hash);
         return user;
     }
 
