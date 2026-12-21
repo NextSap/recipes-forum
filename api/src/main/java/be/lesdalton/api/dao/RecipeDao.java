@@ -448,8 +448,10 @@ public class RecipeDao implements Dao<Integer, Recipe> {
             statement.setArray(9, tagsArray);
             statement.registerOutParameter(10, Types.INTEGER);
 
+            int recipesUpdatedNumber = statement.getInt(10);
+
             statement.execute();
-            return true;
+            return recipesUpdatedNumber > 0;
 
         } catch (SQLException e) {
             System.err.println(

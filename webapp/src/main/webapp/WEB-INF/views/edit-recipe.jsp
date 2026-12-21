@@ -109,7 +109,7 @@
         <section class="form-card">
             <div class="section-header">
                 <h2 class="section-title">Ingrédients</h2>
-                <button type="button" id="addIngredientBtn" class="btn-outline btn-sm" onclick="addProductRow()">+ Ajouter un ingrédient</button>
+                <button type="button" id="addIngredientBtn" class="btn-outline btn-sm">+ Ajouter un ingrédient</button>
             </div>
 
             <div id="ingredientsContainer" class="dynamic-list">
