@@ -55,7 +55,6 @@
 
     <form id="editRecipeForm" action="<%= contextPath %>/recipes/edit" method="post" enctype="multipart/form-data" class="recipe-form">
         <input type="hidden" name="recipeId" value="<%= recipe.getId() %>">
-        <input type="hidden" name="statusId" value="<%= recipe.getStatus() != null ? recipe.getStatus().getId() : 1 %>">
 
         <!-- Recipe -->
         <section class="form-card">
@@ -171,7 +170,12 @@
 
         <div class="form-footer">
             <a href="<%= contextPath %>/my-recipes" class="btn-outline">Annuler</a>
-            <button type="submit" class="btn-terracotta">Enregistrer les modifications</button>
+            <button type="submit" name="statusId" value="1" class="btn-outline">
+                Sauvegarder comme brouillon
+            </button>
+            <button type="submit" name="statusId" value="2" class="btn-terracotta">
+                Demander l'approbation
+            </button>
         </div>
     </form>
 </div>
