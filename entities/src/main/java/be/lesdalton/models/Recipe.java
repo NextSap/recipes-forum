@@ -148,10 +148,6 @@ public class Recipe {
         this.status = status;
     }
 
-    public Status getStatus() {
-        return status;
-    }
-
     public static Recipe get(Dao<Integer, Recipe> dao, Integer id) throws BackendException {
         return dao.findById(id).orElse(null);
     }

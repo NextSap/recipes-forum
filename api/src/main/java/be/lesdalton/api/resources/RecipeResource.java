@@ -129,6 +129,10 @@ public class RecipeResource {
         } else {
             return Response.status(Response.Status.NOT_FOUND)
                     .entity(Map.of("error", "Recette introuvable ou vous n'êtes pas autorisé à la modifier."))
+                    .build();
+        }
+    }
+
     @GET
     @Path("/find")
     @Produces(MediaType.APPLICATION_JSON)
