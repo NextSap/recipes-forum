@@ -132,7 +132,8 @@ public class RecipeResource {
                 .entity(Map.of("error", "Unexpected error while validating recipes"))
                 .build();
     }
-  
+
+    @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
