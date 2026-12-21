@@ -74,7 +74,7 @@ public class User {
     }
 
     public void setPassword(String password) throws BackendException {
-        if (password == null || password.isBlank())
+        if (password == null || password.isBlank() || password.length() < 8)
             throw new BackendException(ErrorCode.INVALID_INPUT, "password cannot be null or empty");
         this.password = password;
     }

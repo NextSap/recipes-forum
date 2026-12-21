@@ -109,7 +109,7 @@
                 <label for="password" class="form-label">Mot de passe *</label>
                 <input type="password" id="password" name="password"
                        placeholder="••••••••" required>
-                <p class="field-hint">Les nouveaux comptes ont le rôle utilisateur.</p>
+                <p class="field-hint">8 caractères minimum. Les nouveaux comptes ont le rôle utilisateur.</p>
             </div>
 
             <div class="form-actions">
