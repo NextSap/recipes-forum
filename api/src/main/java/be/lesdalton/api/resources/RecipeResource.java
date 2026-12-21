@@ -23,6 +23,21 @@ public class RecipeResource {
     private RecipeDao recipeDao;
 
     @GET
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getRecipeById(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+
+        if (recipe == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(Map.of("error", "Recette introuvable."))
+                    .build();
+        }
+
+        return Response.ok(recipe).build();
+    }
+
+    @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getRecipes(@QueryParam("status") Integer statusId) {
         try {
@@ -118,6 +133,26 @@ public class RecipeResource {
                 .build();
     }
   
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe) throws BackendException {
+        recipe.setId(recipeId);
+
+        boolean updated = recipe.save(recipeDao);
+
+        if (updated) {
+            return Response.ok(Map.of(
+                    "message", "Recette mise à jour avec succès",
+                    "id", recipeId
+            )).build();
+        } else {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(Map.of("error", "Recette introuvable ou vous n'êtes pas autorisé à la modifier."))
+                    .build();
+        }
+    }
+
     @GET
     @Path("/find")
     @Produces(MediaType.APPLICATION_JSON)
