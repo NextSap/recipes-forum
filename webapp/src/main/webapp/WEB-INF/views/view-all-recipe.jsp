@@ -64,7 +64,7 @@
             <% } %>
         </div>
 
-        <nav class="pagination" aria-label="Pagination">
+        <nav class="recipePage" aria-label="Pagination">
             <% if (recipePage.getPage() > 1) { %>
                 <a class="btn" href="<%= contextPath %>/recipes?page=<%= recipePage.getPage() - 1 %>&size=<%= recipePage.getSize() %>">Précédent</a>
             <% } else { %>

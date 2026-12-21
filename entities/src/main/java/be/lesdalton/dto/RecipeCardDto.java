@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 public class RecipeCardDto implements Serializable  {
 
-//=================== ATTRIBUTS ===============================
+    //=================== ATTRIBUTS ===============================
     private int id;
     private String author;
     private String name;
@@ -15,7 +15,7 @@ public class RecipeCardDto implements Serializable  {
     private LocalDate publicationDate;
     private List<String> tags;
 
-//=================== GET/SET ===============================
+    //=================== GET/SET ===============================
     public int getId() { return id;    }
     public void setId(int id) { this.id = id;    }
 

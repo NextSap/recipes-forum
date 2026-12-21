@@ -7,6 +7,7 @@ import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
+import be.lesdalton.models.RecipeSearchCriteria;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -108,8 +109,6 @@ public class RecipeResource {
 
         String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
 
-        // TODO check if moderatorEmail is a moderator
-
         boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
         if (success)
             return Response.status(Response.Status.OK).build();
@@ -117,5 +116,48 @@ public class RecipeResource {
         return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                 .entity(Map.of("error", "Unexpected error while validating recipes"))
                 .build();
+    }
+  
+    @GET
+    @Path("/find")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response findRecipes(
+            @QueryParam("keyword") String keyword,
+            @QueryParam("ingredient") List<String> ingredients,
+            @QueryParam("tagId") List<Integer> tagIds,
+            @QueryParam("author") String author,
+            @QueryParam("fullText") String fullText,
+            @QueryParam("publishedFrom") String publishedFrom,
+            @QueryParam("status") String status,
+            @QueryParam("sortBy") @DefaultValue("DATE") String sortBy,
+            @QueryParam("sortDir") @DefaultValue("DESC") String sortDir,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("requesterEmail") String requesterEmail) {
+        try {
+            // TODO: use the api key to find the requester email when it will be implemented
+
+            RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
+                    .keyword(keyword)
+                    .ingredients(ingredients)
+                    .tagIds(tagIds)
+                    .author(author)
+                    .fullText(fullText)
+                    .publishedFrom(publishedFrom)
+                    .status(status)
+                    .sortBy(sortBy)
+                    .sortDir(sortDir)
+                    .page(page)
+                    .build();
+
+            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, requesterEmail);
+            return Response.ok(recipePage).build();
+
+        } catch (Exception e) {
+            // TODO: System of exception
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Internal server error"))
+                    .build();
+        }
     }
 }
