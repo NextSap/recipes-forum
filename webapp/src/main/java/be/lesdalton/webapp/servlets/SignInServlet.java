@@ -11,12 +11,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Optional;
 
 @WebServlet("/sign-in")
 public class SignInServlet extends HttpServlet {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SignInServlet.class);
     @Inject
     private UserDao userDao;
 
@@ -57,6 +61,7 @@ public class SignInServlet extends HttpServlet {
         if (createdUser.isPresent()) {
             User sessionUser = createdUser.get();
 
+            LOG.info(sessionUser.getPassword());
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", sessionUser);
 

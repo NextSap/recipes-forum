@@ -75,7 +75,7 @@ public class UserDao implements Dao<String, User> {
         try {
             Map<String, String> payload = Map.of(
                     "email", user.getEmail(),
-                    "password", user.getPassword_hash()
+                    "password", user.getPassword()
             );
             String jsonBody = objectMapper.writeValueAsString(payload);
 
@@ -110,7 +110,13 @@ public class UserDao implements Dao<String, User> {
         URI uri = URI.create(baseUrl + USER_PATH + "/sign-in");
 
         try{
-            String jsonBody = objectMapper.writeValueAsString(user);
+            Map<String, String> payload = Map.of(
+                    "email", user.getEmail(),
+                    "firstname", user.getFirstname(),
+                    "lastname", user.getLastname(),
+                    "password", user.getPassword()
+            );
+            String jsonBody = objectMapper.writeValueAsString(payload);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
