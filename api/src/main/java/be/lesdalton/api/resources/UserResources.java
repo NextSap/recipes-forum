@@ -38,4 +38,21 @@ public class UserResources {
         return Response.ok(authenticated).build();
     }
 
+    @POST
+    @Path("/sign-in")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response signIn(User user) throws BackendException {
+        if (user == null) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
+        boolean isCreated = user.createAccount(userDao);
+        if (isCreated) {
+            user.deletePassword();
+            return Response.status(Response.Status.CREATED).entity(user).build();
+        }
+        return Response.status(Response.Status.CONFLICT).build();
+    }
+
 }
