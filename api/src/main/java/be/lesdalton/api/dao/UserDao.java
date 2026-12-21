@@ -49,7 +49,6 @@ public class UserDao implements IUserDao<String, User> {
 
             user.setFirstname(firstname);
             user.setLastname(lastname);
-            user.setPassword_hash(statement.getString(2));
 
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
@@ -69,9 +68,8 @@ public class UserDao implements IUserDao<String, User> {
             statement.setString(1, user.getEmail());
             statement.setString(2, user.getFirstname());
             statement.setString(3, user.getLastname());
-            statement.setString(4, user.getPassword_hash());
+            statement.setString(4, user.getPassword());
 
-            statement.registerOutParameter(4, Types.VARCHAR);
             statement.registerOutParameter(5, Types.INTEGER);
 
             statement.execute();

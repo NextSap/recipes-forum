@@ -48,6 +48,7 @@ public class UserResources {
 
         boolean isCreated = user.createAccount(userDao);
         if (isCreated) {
+            user.deletePassword();
             return Response.status(Response.Status.CREATED).entity(user).build();
         }
         return Response.status(Response.Status.CONFLICT).build();

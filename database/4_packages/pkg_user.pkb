@@ -65,7 +65,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
     /*return 0 if error, 1 if ok*/
     PROCEDURE auth_user(
         p_email     IN  users.email%TYPE,
-        p_password  IN OUT  VARCHAR2,
+        p_password  IN  VARCHAR2,
         p_is_valid  OUT NUMBER,
         p_firstname OUT users.firstname%TYPE,
         p_lastname  OUT users.lastname%TYPE
@@ -106,7 +106,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             p_is_valid  := 1;
             p_firstname := v_firstname;
             p_lastname  := v_lastname;
-            p_password := v_computed_hash;
 
         ELSE
             p_is_valid  := 2;
@@ -121,7 +120,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_email       IN     users.email%TYPE,
         p_firstname   IN     users.firstname%TYPE,
         p_lastname    IN     users.lastname%TYPE,
-        p_password    IN OUT VARCHAR2,
+        p_password    IN     VARCHAR2,
         p_is_created  OUT    NUMBER
     ) IS
         v_email      users.email%TYPE;
@@ -163,7 +162,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         INSERT INTO users (email, firstname, lastname, password_hash)
         VALUES (v_email, v_firstname, v_lastname, v_stored);
 
-        p_password   := v_stored;
         p_is_created := 1;
     EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
