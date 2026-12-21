@@ -38,7 +38,7 @@ public class RoleFilter implements Filter {
             return;
         }
 
-        if (!isAuthorized(currentUser, requiredRole)) {
+        if (!currentUser.isAuthorized(requiredRole)) {
             httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN, "Accès refusé");
             return;
         }
@@ -46,12 +46,5 @@ public class RoleFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    private boolean isAuthorized(User user, String role) {
-        return switch (role) {
-            case "ADMIN" -> user instanceof Admin;
-            case "MODO"  -> user instanceof Modo || user instanceof Admin;
-            case "USER"  -> true;
-            default      -> false;
-        };
-    }
+
 }
