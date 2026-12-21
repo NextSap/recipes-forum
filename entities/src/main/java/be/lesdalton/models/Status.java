@@ -15,6 +15,10 @@ public class Status {
         this.name = name;
     }
 
+    public Status(String name) {
+        this.name = name;
+    }
+
     public void setId(int id_status) {
         this.id_status = id_status;
     }
