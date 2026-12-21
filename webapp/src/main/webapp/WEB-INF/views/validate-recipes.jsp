@@ -7,6 +7,8 @@
     Object pendingObject = request.getAttribute("pendingRecipes");
     List<RecipeSummaryDto> pendingRecipes = pendingObject != null ? (List<RecipeSummaryDto>) pendingObject : new ArrayList<>();
 
+    String flashMessage = (String) request.getAttribute("flashMessage");
+
     String contextPath = request.getContextPath();
 %>
 
@@ -35,68 +37,78 @@
         </div>
     </header>
 
-    <!-- Batch Action Bar -->
-    <div class="batch-actions">
-        <button type="button" id="btnPublishSelected" class="btn-terracotta" disabled>
-            Publier la sélection (<span id="selectedCount">0</span>)
-        </button>
-        <button type="button" id="btnRejectSelected" class="btn-outline" disabled>
-            Rejeter la sélection
-        </button>
+    <!-- Flash message -->
+    <% if (flashMessage != null) { %>
+    <div class="alert"><%= flashMessage %>
     </div>
+    <% } %>
 
-    <!-- Recipes List -->
-    <div class="recipes-list">
-        <%
-            if (pendingRecipes.isEmpty()) {
-        %>
-        <div class="empty-state">
-            Aucune recette en attente de validation pour le moment.
+    <form id="moderationForm" method="post">
+        <input type="hidden" name="action" id="actionInput" value="">
+
+        <!-- Batch Action Bar -->
+        <div class="batch-actions">
+            <button type="button" id="btnPublishSelected" class="btn-terracotta" disabled>
+                Publier la sélection (<span id="selectedCount">0</span>)
+            </button>
+            <button type="button" id="btnRejectSelected" class="btn-outline" disabled>
+                Rejeter la sélection
+            </button>
         </div>
-        <%
-        } else {
-        %>
-        <%
-            for (RecipeSummaryDto recipe : pendingRecipes) {
-                String photoUrl = (recipe.photoBase64() != null && !recipe.photoBase64().isBlank())
-                        ? "data:image/jpeg;base64," + recipe.photoBase64()
-                        : contextPath + "/images/default-recipe.jpg";
-        %>
-        <article class="recipe-card">
-            <!-- Checkbox -->
-            <div class="card-check">
-                <input type="checkbox"
-                       class="recipe-checkbox"
-                       name="selectedIds"
-                       value="<%= recipe.id() %>">
-            </div>
 
-            <!-- Photo -->
-            <img src="<%= photoUrl %>" alt="<%= recipe.name() %>" class="recipe-photo">
-
-            <!-- Info -->
-            <div class="recipe-info">
-                <span class="status-pill"><%= recipe.statusName().equals("TO_VALIDATE") ? "À valider" : "" %></span>
-                <h2 class="recipe-title"><%= recipe.name() %>
-                </h2>
-                <p class="recipe-author">Par <%= recipe.userFirstname() + " " + recipe.userLastname() %>
-                </p>
+        <!-- Recipes List -->
+        <div class="recipes-list">
+            <%
+                if (pendingRecipes.isEmpty()) {
+            %>
+            <div class="empty-state">
+                Aucune recette en attente de validation pour le moment.
             </div>
+            <%
+            } else {
+            %>
+            <%
+                for (RecipeSummaryDto recipe : pendingRecipes) {
+                    String photoUrl = (recipe.photoBase64() != null && !recipe.photoBase64().isBlank())
+                            ? "data:image/jpeg;base64," + recipe.photoBase64()
+                            : contextPath + "/images/default-recipe.jpg";
+            %>
+            <article class="recipe-card">
+                <!-- Checkbox -->
+                <div class="card-check">
+                    <input type="checkbox"
+                           class="recipe-checkbox"
+                           name="selectedIds"
+                           value="<%= recipe.id() %>">
+                </div>
 
-            <!-- Actions -->
-            <div class="card-actions">
-                <a class="btn-outline">
-                    Consulter
-                </a>
-            </div>
-        </article>
-        <%
-            }
-        %>
-        <%
-            }
-        %>
-    </div>
+                <!-- Photo -->
+                <img src="<%= photoUrl %>" alt="<%= recipe.name() %>" class="recipe-photo">
+
+                <!-- Info -->
+                <div class="recipe-info">
+                    <span class="status-pill"><%= recipe.statusName().equals("TO_VALIDATE") ? "À valider" : "" %></span>
+                    <h2 class="recipe-title"><%= recipe.name() %>
+                    </h2>
+                    <p class="recipe-author">Par <%= recipe.userFirstname() + " " + recipe.userLastname() %>
+                    </p>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-actions">
+                    <a class="btn-outline">
+                        Consulter
+                    </a>
+                </div>
+            </article>
+            <%
+                }
+            %>
+            <%
+                }
+            %>
+        </div>
+    </form>
 </div>
 
 </body>

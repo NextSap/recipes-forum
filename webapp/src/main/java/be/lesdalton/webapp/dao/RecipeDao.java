@@ -145,6 +145,25 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
+    public boolean validateRecipes(List<Integer> recipeIdList) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/validate"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return false;
+    }
+  
     @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
         URI uri = buildSearchUri(criteria);

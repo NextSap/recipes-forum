@@ -48,6 +48,12 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_steps_cursor   OUT SYS_REFCURSOR
     );
 
+    PROCEDURE update_recipes_status(
+        p_recipe_ids        IN  T_ID_TAB,
+        p_new_status_id     IN  NUMBER,
+        p_moderator_email   IN  VARCHAR2
+    );
+
     FUNCTION get_recipe_tags (
         p_id_recipe IN recipe.id_recipe%TYPE
     ) RETURN VARCHAR2;
