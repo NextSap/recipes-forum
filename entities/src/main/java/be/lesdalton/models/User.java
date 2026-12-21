@@ -6,6 +6,7 @@ import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Optional;
 import java.util.regex.Pattern;

@@ -1,10 +1,17 @@
 package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IRecipeDao;
+import be.lesdalton.exception.BackendException;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Recipe {
     private int id_recipe;
     private String name;
@@ -13,7 +20,7 @@ public class Recipe {
     private Date publication_date;
     private int views_count;
     private byte[] photo;
-    private int version;
+    private Integer version;
     private Status status;
     private User user;
     private List<Tag> tags;
@@ -39,6 +46,16 @@ public class Recipe {
         return publication_date;
     }
 
+    public Date getCreationDate() { return creation_date; }
+
+    public int getViewsCount() {
+        return views_count;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
     public byte[] getPhoto() {
         return photo;
     }
@@ -57,6 +74,10 @@ public class Recipe {
 
     public List<Tag> getTags() {
         return tags;
+    }
+
+    public Status getStatus() {
+        return status;
     }
 
     public void setId(int id_recipe) {
@@ -109,7 +130,7 @@ public class Recipe {
         this.views_count = views_count;
     }
 
-    public void setVersion(int version) {
+    public void setVersion(Integer version) {
         this.version = version;
     }
 
@@ -117,11 +138,30 @@ public class Recipe {
         this.status = status;
     }
 
-    public Status getStatus() {
-        return status;
-    }
-
     public boolean save(Dao<Integer, Recipe> dao) {
         return dao.save(this);
+    }
+
+
+    // DAO methods
+    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws InterruptedException, IOException, SQLException, BackendException {
+        return recipeDao.findRecipes(criteria, authContext);
+    }
+
+    // Utility methods
+    public void setTagsFromRaw(String rawTags) {
+        if (rawTags == null || rawTags.isBlank()) {
+            this.tags = List.of();
+            return;
+        }
+        this.tags = Arrays.stream(rawTags.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .map(name -> {
+                    Tag tag = new Tag();
+                    tag.setName(name);
+                    return tag;
+                })
+                .toList();
     }
 }

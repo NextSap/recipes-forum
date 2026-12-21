@@ -1,8 +1,12 @@
 package be.lesdalton.webapp.dao;
 
+import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.exception.BackendException;
+import be.lesdalton.models.RecipePage;
+import be.lesdalton.models.RecipeSearchCriteria;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -11,14 +15,17 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 @ApplicationScoped
-public class RecipeDao {
+public class RecipeDao implements IRecipeDao {
 
     private String endpoint;
     private HttpClient httpClient;
@@ -88,6 +95,76 @@ public class RecipeDao {
         } else {
             return objectMapper.readValue(response.body(), RecipePageDto.class);
         }
+    }
+
+    @Override
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
+        URI uri = buildSearchUri(criteria);
+
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                .uri(uri)
+                .header("Accept", "application/json")
+                .GET();
+
+        if (apiKey != null && !apiKey.isBlank()) {
+            requestBuilder.header("api-key", apiKey.trim());
+        }
+
+        HttpResponse<String> response = httpClient.send(
+                requestBuilder.build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
+        );
+
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("Erreur lors de la récupération des recettes (HTTP " + response.statusCode() + ").");
+        }
+
+        return objectMapper.readValue(response.body(), RecipePage.class);
+    }
+
+    private URI buildSearchUri(RecipeSearchCriteria criteria) {
+        if (criteria == null) {
+            return URI.create(endpoint);
+        }
+
+        List<String> params = new ArrayList<>();
+        addParam(params, "page", String.valueOf(criteria.getPage()));
+        addParam(params, "keyword", criteria.getKeyword());
+        addParam(params, "author", criteria.getAuthor());
+        addParam(params, "fullText", criteria.getFullText());
+        addParam(params, "status", criteria.getStatus());
+        addParam(params, "sortBy", criteria.getSortBy().name());
+        addParam(params, "sortDir", criteria.getSortDir().name());
+
+        if (criteria.getPublishedFrom() != null) {
+            addParam(params, "publishedFrom", criteria.getPublishedFrom().toString());
+        }
+
+        if (criteria.getIngredients() != null) {
+            for (String ingredient : criteria.getIngredients()) {
+                addParam(params, "ingredient", ingredient);
+            }
+        }
+
+        if (criteria.getTagIds() != null) {
+            for (Integer tagId : criteria.getTagIds()) {
+                if (tagId != null) {
+                    addParam(params, "tagId", String.valueOf(tagId));
+                }
+            }
+        }
+
+        return URI.create(endpoint + "/find" + "?" + String.join("&", params));
+    }
+
+    private void addParam(List<String> params, String key, String value) {
+        if (value != null && !value.isBlank()) {
+            params.add(encode(key) + "=" + encode(value.trim()));
+        }
+    }
+
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     @PreDestroy
