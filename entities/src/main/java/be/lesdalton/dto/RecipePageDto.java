@@ -5,7 +5,7 @@ import java.util.List;
 
 public class RecipePageDto implements Serializable {
 
-//=================== ATTRIBUTS ===============================
+    //=================== ATTRIBUTS ===============================
     private List<RecipeCardDto> recipes;
     private int page;
     private int size;
@@ -29,7 +29,7 @@ public class RecipePageDto implements Serializable {
     public int getPage() {  return page;    }
     public void setPage(int page) { this.page = page;    }
 
-//=================== CONSTRUCTEURS ===============================
+    //=================== CONSTRUCTEURS ===============================
     public RecipePageDto() { }
 
     public RecipePageDto (List<RecipeCardDto> recipes, int page, int size, int total, int totalPages){
