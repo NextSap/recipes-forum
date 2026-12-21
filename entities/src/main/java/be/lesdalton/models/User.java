@@ -6,10 +6,8 @@ import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.annotation.JsonInclude;
-
-import java.util.Optional;
 import java.util.regex.Pattern;
+
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
@@ -105,6 +103,17 @@ public class User {
         }
          return userDao.authenticate(this, password).orElseThrow(()-> new BackendException(ErrorCode.INVALID_CREDENTIAL, "Invalid email or password"));
     }
+
+    public boolean isAuthorized(String role) {
+        return switch (role) {
+            case "ADMIN" -> this instanceof Admin;
+            case "MODO"  -> this instanceof Modo || this instanceof Admin;
+            case "USER"  -> true;
+            default      -> false;
+        };
+    }
+
+
 
 
 // function override
