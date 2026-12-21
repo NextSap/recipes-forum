@@ -22,8 +22,9 @@ public class UserDao implements IUserDao<String, User> {
         return Optional.empty();
     }
     @Override
-    public void authenticate(User user, String password) throws BackendException {
-        String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?)}";
+    public Optional<User> authenticate(User user, String password) throws BackendException {
+        String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?,?)}";
+        if(user == null) return Optional.empty();
 
         try (Connection connection = Database.getInstance().getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
@@ -36,8 +37,12 @@ public class UserDao implements IUserDao<String, User> {
             statement.registerOutParameter(3, Types.NUMERIC);
             statement.registerOutParameter(4, Types.VARCHAR);
             statement.registerOutParameter(5, Types.VARCHAR);
+            statement.registerOutParameter(6, Types.VARCHAR);
 
             statement.execute();
+
+
+
 
             int isValid = statement.getInt(3);
 
@@ -46,10 +51,14 @@ public class UserDao implements IUserDao<String, User> {
             }
             String firstname = statement.getString(4);
             String lastname = statement.getString(5);
+            String role = statement.getString(6);
+
 
             user.setFirstname(firstname);
             user.setLastname(lastname);
 
+            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname);
+            return Optional.of(authenticated);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
         }

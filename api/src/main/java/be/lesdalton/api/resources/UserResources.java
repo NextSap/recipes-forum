@@ -12,6 +12,8 @@ import jakarta.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Optional;
+
 
 @Path("/user")
 public class UserResources {
@@ -27,14 +29,13 @@ public class UserResources {
     @Produces(MediaType.APPLICATION_JSON)
     public Response login(UserLoginDto loginRequest) throws BackendException
     {
-
         User user = new User();
         user.setEmail(loginRequest.getEmail());
-        user.auth(userDao, loginRequest.getPassword());
+        User authenticated = user.auth(userDao, loginRequest.getPassword());
 
         LOG.info("Connexion succes for {}", user.getEmail());
 
-        return Response.ok(new UserResponseDto(user.getEmail(), user.getFirstname(), user.getLastname())).build();
+        return Response.ok(authenticated).build();
     }
 
     @POST

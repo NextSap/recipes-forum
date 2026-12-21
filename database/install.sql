@@ -38,6 +38,15 @@ END;
 @4_packages/pkg_user.pks
 @4_packages/pkg_user.pkb
 
+-- 5. Triggers creation
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+    DBMS_OUTPUT.PUT_LINE('5. Triggers creation');
+    DBMS_OUTPUT.PUT_LINE('======================================================');
+END;
+/
+@5_triggers/create_triggers.sql
+
 -- 5. Tables population
 BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');

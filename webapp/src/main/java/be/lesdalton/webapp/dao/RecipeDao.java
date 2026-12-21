@@ -4,6 +4,8 @@ import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.models.Recipe;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.models.RecipeSearchCriteria;
@@ -37,6 +39,33 @@ public class RecipeDao implements IRecipeDao {
         httpClient = HttpClient.newHttpClient();
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    }
+
+    public Recipe findById(int recipeId) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipeId))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                return objectMapper.readValue(response.body(), Recipe.class);
+            }
+
+            if (response.statusCode() == 404) {
+                return null;
+            }
+
+            System.err.println("Erreur API lors de findById(" + recipeId + ") - Code "
+                    + response.statusCode() + " : " + response.body());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public List<RecipeSummaryDto> findByStatus(int statusId) {
@@ -81,6 +110,25 @@ public class RecipeDao implements IRecipeDao {
         return false;
     }
 
+    public boolean update(Recipe recipe) {
+        try {
+            String jsonBody = objectMapper.writeValueAsString(recipe);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            return response.statusCode() == 200;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public RecipePageDto findPublished(int page, int size) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint + "/published?page=" + page + "&size=" + size))
@@ -90,13 +138,32 @@ public class RecipeDao implements IRecipeDao {
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-        if (response.statusCode() != 200){
+        if (response.statusCode() != 200) {
             throw new IOException("API a répondu " + response.statusCode());
         } else {
             return objectMapper.readValue(response.body(), RecipePageDto.class);
         }
     }
 
+    public boolean validateRecipes(List<Integer> recipeIdList) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/validate"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return false;
+    }
+  
     @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
         URI uri = buildSearchUri(criteria);
