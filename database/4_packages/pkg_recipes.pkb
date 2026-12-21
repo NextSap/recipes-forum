@@ -291,7 +291,7 @@ create or replace PACKAGE BODY pkg_recipes AS
     EXCEPTION
         WHEN OTHERS THEN
             -- TODO call logging system
-            RAISE
+            RAISE;
     END get_recipe_by_id;
 
     PROCEDURE bind_search_params (
