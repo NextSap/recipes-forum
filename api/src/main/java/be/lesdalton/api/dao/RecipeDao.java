@@ -456,11 +456,10 @@ public class RecipeDao implements IRecipeDao {
             statement.setArray(9, tagsArray);
             statement.registerOutParameter(10, Types.INTEGER);
 
-            int recipesUpdatedNumber = statement.getInt(10);
-
             statement.execute();
-            return recipesUpdatedNumber > 0;
 
+            int recipesUpdatedNumber = statement.getInt(10);
+            return recipesUpdatedNumber > 0;
         } catch (SQLException e) {
             System.err.println(
                     "RecipeDao.update - Erreur SQL [code=" + e.getErrorCode()
