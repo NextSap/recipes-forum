@@ -50,54 +50,67 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
 
     /*return 0 if error, 1 if ok*/
     PROCEDURE auth_user(
-        p_email     IN  users.email%TYPE,
-        p_password  IN OUT  VARCHAR2,
-        p_is_valid  OUT NUMBER,
-        p_firstname OUT users.firstname%TYPE,
-        p_lastname  OUT users.lastname%TYPE
+        p_email     IN     users.email%TYPE,
+        p_password  IN OUT VARCHAR2,
+        p_is_valid  OUT    NUMBER,
+        p_firstname OUT    users.firstname%TYPE,
+        p_lastname  OUT    users.lastname%TYPE,
+        p_role      OUT    VARCHAR2
     ) IS
+        v_email         users.email%TYPE;
         v_firstname     users.firstname%TYPE;
         v_lastname      users.lastname%TYPE;
         v_stored        users.password_hash%TYPE;
         v_salt          RAW(16);
         v_stored_hash   RAW(32);
         v_computed_hash RAW(32);
+        v_role          VARCHAR2(20);
     BEGIN
-
         p_is_valid  := 0;
         p_firstname := NULL;
         p_lastname  := NULL;
+        p_role      := NULL;
+
         IF p_email IS NULL OR TRIM(p_email) IS NULL OR p_password IS NULL THEN
             RETURN;
         END IF;
+
+        v_email := LOWER(TRIM(p_email));
 
         BEGIN
             SELECT firstname, lastname, password_hash
             INTO v_firstname, v_lastname, v_stored
             FROM users
-            WHERE email = LOWER(TRIM(p_email));
+            WHERE email = v_email;
         EXCEPTION
             WHEN NO_DATA_FOUND THEN
-
                 RETURN;
         END;
 
         v_salt          := extract_salt(v_stored);
         v_stored_hash   := extract_hash(v_stored);
-        v_computed_hash := compute_hash(p_password, v_salt); /*hash of the given password*/
+        v_computed_hash := compute_hash(p_password, v_salt);
 
         IF v_computed_hash IS NOT NULL
             AND v_stored_hash IS NOT NULL
             AND v_computed_hash = v_stored_hash THEN
+
+            SELECT CASE
+                       WHEN EXISTS (SELECT 1 FROM ADMINISTRATOR a WHERE LOWER(TRIM(a.email)) = v_email) THEN 'ADMIN'
+                       WHEN EXISTS (SELECT 1 FROM MODERATOR m     WHERE LOWER(TRIM(m.email)) = v_email) THEN 'MODO'
+                       ELSE 'USER'
+                       END
+            INTO v_role
+            FROM DUAL;
+
             p_is_valid  := 1;
             p_firstname := v_firstname;
             p_lastname  := v_lastname;
-            p_password := v_computed_hash;
-
+            p_role      := v_role;
+            p_password  := RAWTOHEX(v_computed_hash);
         ELSE
             p_is_valid  := 2;
         END IF;
-
     EXCEPTION
         WHEN OTHERS THEN
             RAISE;
