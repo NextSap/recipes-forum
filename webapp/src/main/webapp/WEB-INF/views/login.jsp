@@ -29,7 +29,7 @@
         rel="stylesheet">
 
   <link rel="stylesheet" href="<%= contextPath %>/styles/create-recipe.css">
-  <link rel="stylesheet" href="<%= contextPath %>/styles/login.css">
+  <link rel="stylesheet" href="<%= contextPath %>/styles/connexion.css">
 </head>
 <body class="login-page">
 
@@ -71,7 +71,7 @@
   <section class="form-card login-card" aria-label="Formulaire de connexion">
     <div class="auth-tabs" role="tablist">
       <a href="<%= contextPath %>/login" class="auth-tab is-active" role="tab" aria-selected="true">Connexion</a>
-      <a href="<%= contextPath %>/register" class="auth-tab" role="tab" aria-selected="false">Inscription</a>
+      <a href="<%= contextPath %>/sign-in" class="auth-tab" role="tab" aria-selected="false">Inscription</a>
     </div>
 
     <h2 class="login-heading">Bon retour parmi nous</h2>
