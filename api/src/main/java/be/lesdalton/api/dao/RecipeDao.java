@@ -17,7 +17,6 @@ import oracle.jdbc.OracleConnection;
 import oracle.jdbc.OracleTypes;
 
 import java.io.ByteArrayInputStream;
-import java.lang.reflect.Type;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.*;
