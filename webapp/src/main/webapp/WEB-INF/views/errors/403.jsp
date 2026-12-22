@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Accès refusé (403)</title>
-    <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/error-403.css">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/src/main/webapp/styles/error.css">
 </head>
 <body>
 <main>
