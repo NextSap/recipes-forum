@@ -52,4 +52,13 @@
         <filter-name>ModoRoleFilter</filter-name>
         <url-pattern>/hello-servlet</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
+    <!-- to show the button if it's admin or modo-->
+    <filter>
+        <filter-name>NavContextFilter</filter-name>
+        <filter-class>be.lesdalton.webapp.filters.NavContextFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>NavContextFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
 </web-app>
