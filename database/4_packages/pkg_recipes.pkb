@@ -258,7 +258,7 @@ create or replace PACKAGE BODY pkg_recipes AS
                 r.id_recipe, r.name, r.description, r.creation_date,
                 r.publication_date, r.views_count, r.photo, r.version,
                 s.id_status AS status_id, s.name AS status_name,
-                u.email AS user_email
+                u.email AS user_email, u.firstname, u.lastname
             FROM recipe r
                      JOIN status s ON r.id_status = s.id_status
                      JOIN users u ON r.email = u.email
