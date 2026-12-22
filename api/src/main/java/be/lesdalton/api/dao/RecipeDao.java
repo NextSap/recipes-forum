@@ -120,6 +120,8 @@ public class RecipeDao implements IRecipeDao {
 
                 User user = new User();
                 user.setEmail(rs.getString("user_email"));
+                user.setFirstname(rs.getString("firstname"));
+                user.setLastname(rs.getString("lastname"));
                 recipe.setUser(user);
 
                 recipe.setTags(new ArrayList<>());
