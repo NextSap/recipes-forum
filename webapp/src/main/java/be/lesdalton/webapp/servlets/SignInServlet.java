@@ -72,7 +72,7 @@ public class SignInServlet extends HttpServlet {
 
             String target = (redirectUrl != null && redirectUrl.startsWith("/"))
                     ? req.getContextPath() + redirectUrl
-                    : req.getContextPath() + "/";
+                    : req.getContextPath() + "/recipes";
 
             resp.sendRedirect(target);
             return;

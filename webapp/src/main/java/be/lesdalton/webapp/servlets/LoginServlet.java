@@ -65,7 +65,7 @@ public class LoginServlet extends HttpServlet {
 
             String target = (redirectUrl != null && redirectUrl.startsWith("/"))
                     ? req.getContextPath() + redirectUrl
-                    : req.getContextPath() + "/";
+                    : req.getContextPath() + "/recipes";
 
             resp.sendRedirect(resp.encodeRedirectURL(target));
             return;

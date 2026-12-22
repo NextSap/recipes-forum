@@ -14,7 +14,7 @@
             <a class="site-nav__link" href="<%= ctx %>/recipes/create">Créer une recette</a>
 
             <% if (canModerate || isAdmin) { %>
-            <a class="site-nav__link" href="<%= ctx %>/hello-servlet">Modération</a>
+            <a class="site-nav__link" href="<%= ctx %>/modo/recipes">Modération</a>
             <% } %>
 
             <% if (isAuthenticated) { %>

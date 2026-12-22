@@ -11,7 +11,7 @@
     <h1>Accès refusé</h1>
     <p>Ton compte n'a pas les droits nécessaires pour consulter cette page.</p>
     <p>
-        <a href="<%= request.getContextPath() %>/">Retour à l'accueil</a>
+        <a href="<%= request.getContextPath() %>/recipes">Retour à l'accueil</a>
         <% if (request.getSession(false) == null || request.getSession(false).getAttribute("currentUser") == null) { %>
         | <a href="<%= request.getContextPath() %>/login">Se connecter</a>
         <% } %>

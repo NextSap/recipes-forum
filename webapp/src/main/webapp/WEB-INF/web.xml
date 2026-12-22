@@ -37,7 +37,8 @@
     </filter>
     <filter-mapping>
         <filter-name>AdminRoleFilter</filter-name>
-        <url-pattern>/admin</url-pattern> <!-- add page for admin only -->
+        <url-pattern>/admin/*</url-pattern> <!-- add page for admin only -->
+        <url-pattern>/modo/*</url-pattern>
     </filter-mapping>
     <!-- page for modo and admin -->
     <filter>
@@ -50,7 +51,7 @@
     </filter>
     <filter-mapping>
         <filter-name>ModoRoleFilter</filter-name>
-        <url-pattern>/hello-servlet</url-pattern> <!-- add page for modo and admin -->
+        <url-pattern>/modo/*</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
     <!-- to show the button if it's admin or modo-->
     <filter>
