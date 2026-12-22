@@ -35,8 +35,11 @@
     <a class="back-link" href="<%= contextPath %>/recipes">← Retour aux recettes</a>
 
     <section class="recipe-hero">
-        <%-- TODO 1 : si recipe.getPhoto() n'est pas null, src="data:image/jpeg;base64,<photoBase64()>" --%>
-        <img class="recipe-hero__photo" src="<%= contextPath %>/images/default-recipe.jpg" alt="">
+        <% if (recipe.getPhoto() != null) { %>
+            <img class="recipe-hero__photo" src="data:image/jpeg;base64,<%= recipe.photoBase64() %>" alt="">
+        <% } else { %>
+            <img class="recipe-hero__photo" src="<%= contextPath %>/images/default-recipe.jpg" alt="">
+        <% } %>
 
         <div class="recipe-hero__body">
             <% if (published) { %>
@@ -47,20 +50,27 @@
 
             <h1 class="recipe-hero__title"><%= HtmlUtils.escape(recipe.getName()) %></h1>
 
-            <%-- TODO 2 : la description, échappée --%>
-            <p class="recipe-hero__description"></p>
+            <p class="recipe-hero__description"><%= HtmlUtils.escape(recipe.getDescription()) %></p>
 
             <div class="recipe-hero__meta">
-                <%-- TODO 3 : prénom et nom de l'auteur, échappés --%>
-                <p class="recipe-hero__author">Par <strong></strong></p>
-                <%-- TODO 4 : la date (null si pas publiée !) avec dateFormat.format(...), et le nombre de vues --%>
-                <p></p>
+                <p class="recipe-hero__author">
+                    Par <strong><%= HtmlUtils.escape(recipe.getUser().getFirstname()) %> <%= HtmlUtils.escape(recipe.getUser().getLastname()) %></strong>
+                </p>
+                <p>
+                    <% if (recipe.getPublicationDate() != null) { %>
+                        <%= dateFormat.format(recipe.getPublicationDate()) %> ·
+                    <% } %>
+                    <%= recipe.getViewsCount() %> vue(s)
+                </p>
             </div>
 
-            <%-- TODO 5 : une <li> par tag, seulement s'il y a des tags --%>
-            <ul class="recipe-tags">
-                <li class="recipe-tags__item"></li>
-            </ul>
+            <% if (recipe.getTags() != null && !recipe.getTags().isEmpty()) { %>
+                <ul class="recipe-tags">
+                    <% for (Tag tag : recipe.getTags()) { %>
+                        <li class="recipe-tags__item"><%= HtmlUtils.escape(tag.getName()) %></li>
+                    <% } %>
+                </ul>
+            <% } %>
         </div>
     </section>
 
@@ -89,14 +99,18 @@
 
         <section class="steps">
             <h2 class="recipe-section__title">À vos fourneaux</h2>
-            <%-- TODO 6 : même principe que les ingrédients, avec recipe.getSteps().
-                 Numéro sur 2 chiffres : String.format("%02d", step.getOrderNumber()) --%>
-            <ol class="steps__list">
-                <li class="steps__item">
-                    <span class="steps__number"></span>
-                    <p class="steps__text"></p>
-                </li>
-            </ol>
+            <% if (recipe.getSteps() == null || recipe.getSteps().isEmpty()) { %>
+                <p class="recipe-section__empty">Aucune étape renseignée.</p>
+            <% } else { %>
+                <ol class="steps__list">
+                    <% for (Step step : recipe.getSteps()) { %>
+                        <li class="steps__item">
+                            <span class="steps__number"><%= String.format("%02d", step.getOrderNumber()) %></span>
+                            <p class="steps__text"><%= HtmlUtils.escape(step.getInstruction()) %></p>
+                        </li>
+                    <% } %>
+                </ol>
+            <% } %>
         </section>
     </div>
 </main>
