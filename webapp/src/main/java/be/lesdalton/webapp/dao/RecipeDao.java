@@ -91,6 +91,25 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
+    public void incrementViews(int recipeId) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipeId + "/views"))
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.noBody())
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200) {
+                System.err.println("Erreur API (" + recipeId + ") - Code "
+                        + response.statusCode() + " : " + response.body());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
