@@ -69,7 +69,7 @@ public class RecipeSearchCriteria implements Serializable {
         private String fullText;
         private LocalDate publishedFrom;
         private String status;
-        private SortByEnum sortBy = SortByEnum.DATE;
+        private SortByEnum sortBy = SortByEnum.PUBLICATION_DATE;
         private SortDirectionEnum sortDir = SortDirectionEnum.DESC;
         private int page = DEFAULT_PAGE;
 
@@ -139,7 +139,7 @@ public class RecipeSearchCriteria implements Serializable {
         }
 
         public Builder sortBy(SortByEnum sortBy) {
-            this.sortBy = (sortBy != null) ? sortBy : SortByEnum.DATE;
+            this.sortBy = (sortBy != null) ? sortBy : SortByEnum.PUBLICATION_DATE;
             return this;
         }
 

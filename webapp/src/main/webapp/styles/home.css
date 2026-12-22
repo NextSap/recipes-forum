@@ -1,0 +1,540 @@
+/* ---------- Utilitaires de mise en page ---------- */
+.home-section__inner {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.btn-lg {
+    height: 48px;
+    padding: 0 24px;
+    font-size: 0.96rem;
+    font-weight: 600;
+}
+
+/* ---------- Hero éditorial ---------- */
+.home-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+            radial-gradient(circle at 86% 20%, rgba(159, 61, 34, 0.10), transparent 44%),
+            radial-gradient(circle at 12% 85%, rgba(230, 237, 227, 0.9), transparent 48%),
+            var(--bg-page);
+    border-bottom: 1px solid var(--border-color);
+    padding: 56px 0 64px;
+}
+
+.home-hero__inner {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 56px;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--accent-rust);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-xs);
+    margin-bottom: 22px;
+}
+
+.hero-badge__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent-rust);
+}
+
+.home-hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.4rem, 4.4vw, 3.65rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+}
+
+.home-hero__title em {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--accent-rust);
+}
+
+.home-hero__subtitle {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 52ch;
+    margin-bottom: 30px;
+}
+
+.home-hero__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.home-hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding-top: 26px;
+    border-top: 1px solid var(--border-color);
+}
+
+.hero-stat dt {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.hero-stat dd {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* ---------- Carte vedette ---------- */
+.featured-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(31, 29, 27, 0.10);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.featured-card:not(.featured-card--empty):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 56px rgba(31, 29, 27, 0.14);
+}
+
+.featured-card__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.featured-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #EAEFE6 0%, #F3E4DE 100%);
+    overflow: hidden;
+}
+
+.featured-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+}
+
+.featured-card:hover .featured-card__img {
+    transform: scale(1.04);
+}
+
+.featured-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: #5C7355;
+    opacity: 0.5;
+}
+
+.featured-card__placeholder svg {
+    width: 56px;
+    height: 56px;
+}
+
+.featured-card__ribbon {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(31, 29, 27, 0.84);
+    backdrop-filter: blur(6px);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.featured-card__body {
+    padding: 24px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.featured-card__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--text-primary);
+}
+
+.featured-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.featured-card__meta strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.featured-card__views {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.featured-card__date {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.featured-card__cta {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bg-subtle);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent-rust);
+}
+
+/* ---------- Ruban de familles ---------- */
+.home-categories {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 18px 0;
+}
+
+.home-categories__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.home-categories__label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.home-categories__pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.category-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.category-pill:hover {
+    background: var(--tag-bg);
+    border-color: #9BB593;
+    color: var(--tag-text);
+}
+
+.category-pill--all {
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent-rust);
+    font-weight: 600;
+}
+
+.category-pill--all:hover {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent-rust-hover);
+}
+
+/* ---------- Section liste des recettes ---------- */
+.home-recipes {
+    padding: 64px 0 72px;
+}
+
+.home-section__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.home-section__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+.section-link {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent-rust);
+    text-decoration: none;
+    white-space: nowrap;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid transparent;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.section-link:hover {
+    color: var(--accent-rust-hover);
+    border-bottom-color: var(--accent-rust-hover);
+}
+
+/* ---------- Section Comment ça fonctionne ---------- */
+.home-steps {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 64px 0;
+}
+
+.home-steps__head {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.step-card {
+    position: relative;
+    padding: 28px 26px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.step-card__num {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: rgba(159, 61, 34, 0.22);
+    line-height: 1;
+}
+
+.step-card__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-rust);
+    display: grid;
+    place-items: center;
+}
+
+.step-card__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.step-card__text {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* ---------- Bandeau CTA final ---------- */
+.home-cta {
+    padding: 64px 0 80px;
+}
+
+.cta-banner {
+    background:
+            radial-gradient(circle at 90% 15%, rgba(255, 255, 255, 0.14), transparent 40%),
+            linear-gradient(135deg, #9F3D22 0%, #7C2D18 100%);
+    border-radius: 22px;
+    padding: 48px 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 28px;
+    color: #FFFFFF;
+    box-shadow: 0 18px 40px rgba(124, 45, 24, 0.22);
+}
+
+.cta-banner__text {
+    max-width: 54ch;
+}
+
+.cta-banner__eyebrow {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.cta-banner__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.05rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+.cta-banner__subtitle {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.cta-banner__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-cta-light,
+.btn-cta-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-input);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-cta-light {
+    background: #FFFFFF;
+    color: var(--accent-rust-hover);
+    border: 1px solid #FFFFFF;
+}
+
+.btn-cta-light:hover {
+    background: #FAF3EF;
+    transform: translateY(-1px);
+}
+
+.btn-cta-ghost {
+    background: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.btn-cta-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #FFFFFF;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+    .home-hero {
+        padding: 40px 0 48px;
+    }
+
+    .home-hero__inner {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .featured-card {
+        max-width: 520px;
+    }
+
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cta-banner {
+        padding: 36px 28px;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-section__inner,
+    .home-hero__inner {
+        padding: 0 16px;
+    }
+
+    .home-hero__actions .btn,
+    .home-hero__actions .btn-primary,
+    .cta-banner__actions .btn-cta-light,
+    .cta-banner__actions .btn-cta-ghost {
+        width: 100%;
+    }
+
+    .home-hero__stats {
+        gap: 18px;
+    }
+
+    .home-recipes,
+    .home-steps,
+    .home-cta {
+        padding: 44px 0;
+    }
+
+    .home-section__title,
+    .cta-banner__title {
+        font-size: 1.6rem;
+    }
+}

@@ -1,12 +1,12 @@
-/* Styles propres à la page "liste des recettes" */
 .recipes-head {
-    margin-bottom: 32px;
+    margin-bottom: 28px;
 }
 
 .eyebrow {
+    display: block;
     color: var(--accent-rust);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 8px;
@@ -14,9 +14,11 @@
 
 .page-title {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 2.25rem;
+    font-size: 2.35rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-primary);
     margin-bottom: 8px;
 }
 
@@ -28,7 +30,7 @@
 /* ---------- Grille de cartes ---------- */
 .recipe-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
 }
 
@@ -39,42 +41,72 @@
     border: 1px solid var(--border-color);
     border-radius: var(--radius-card);
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(31, 29, 27, 0.06);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: var(--shadow-xs);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .recipe-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(31, 29, 27, 0.1);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
 }
 
 .recipe-card__photo {
-    aspect-ratio: 3 / 2;
-    background: linear-gradient(135deg, #EAEFE6, #F3E4DE);
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(135deg, #EAEFE6 0%, #F3E4DE 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.recipe-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.recipe-card:hover .recipe-card__img {
+    transform: scale(1.03);
 }
 
 .recipe-card__body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px 20px 20px;
+    gap: 10px;
+    padding: 18px 20px 20px;
     flex: 1;
 }
 
 .recipe-card__title {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.35rem;
-    line-height: 1.25;
+    font-size: 1.28rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--text-primary);
 }
 
 .recipe-card__meta {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--bg-subtle);
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: 0.84rem;
+}
+
+.recipe-card__meta span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recipe-card__meta span:last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* ---------- Tags ---------- */
@@ -86,22 +118,32 @@
 }
 
 .tag {
-    padding: 2px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
     background: var(--tag-bg);
-    font-size: 0.75rem;
-    font-weight: 500;
+    color: var(--tag-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
-/* ---------- RecipePage ---------- */
+/* ---------- Pagination ---------- */
 .pagination {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    margin-top: 40px;
+    gap: 12px;
+    margin-top: 44px;
 }
 
 .pagination__info {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: var(--radius-input);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 0.9rem;
     font-weight: 600;
 }

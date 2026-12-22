@@ -1,7 +1,10 @@
 package be.lesdalton.models;
 
 import be.lesdalton.dao.Dao;
+import be.lesdalton.dao.IRecipeDao;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Base64;
@@ -10,6 +13,7 @@ import be.lesdalton.dao.IRecipeDao;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 
@@ -158,8 +162,8 @@ public class Recipe {
 
 
     // DAO methods
-    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws InterruptedException, IOException, SQLException, BackendException {
-        return recipeDao.findRecipes(criteria, authContext);
+    public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, ScopeEnum scope, String identity) throws InterruptedException, IOException, SQLException, BackendException {
+        return recipeDao.findRecipes(criteria, scope, identity);
     }
 
     // Utility methods
