@@ -6,6 +6,7 @@
 <%
     Recipe recipe = (Recipe) request.getAttribute("recipe");
     String error = (String) request.getAttribute("error");
+    String success = (String) request.getAttribute("success");
     String contextPath = request.getContextPath();
 
     List<RecipeProduct> ingredients = (recipe != null && recipe.getRecipeProducts() != null)
@@ -58,8 +59,12 @@
     <div class="alert"><%= error %></div>
     <% } %>
 
+    <% if (success != null) { %>
+    <div class="success"><%= success %></div>
+    <% } %>
+
     <% if (recipe != null) { %>
-    <!-- Aperçu recette (photo + description) -->
+    <!-- picture and description -->
     <section class="mod-section">
         <article class="recipe-card">
             <%if (photoUrl != null) {%>
@@ -79,7 +84,7 @@
     <form id="validateStepForm" method="post" action="<%= contextPath %>/modo/recipes/steps">
         <input type="hidden" name="recipeId" value="<%= recipe.getId() %>">
 
-        <!-- Ingrédients -->
+        <!-- product -->
         <section class="mod-section">
             <h2 class="section-title">Ingrédients</h2>
 
@@ -108,7 +113,7 @@
             <% } %>
         </section>
 
-        <!-- Étapes -->
+        <!-- steps -->
         <section class="mod-section">
             <h2 class="section-title">Étapes</h2>
 
@@ -136,13 +141,10 @@
             <% } %>
         </section>
 
-        <!-- Actions -->
+        <!-- btn -->
         <div class="batch-actions form-actions">
-            <button type="submit" name="action" value="approve" class="btn-terracotta">
-                Valider la recette
-            </button>
-            <button type="submit" name="action" value="reject" class="btn-outline">
-                Rejeter la recette
+            <button type="submit" name="action" value="refuse" class="btn-terracotta">
+                Rejeté les éléments
             </button>
         </div>
     </form>
