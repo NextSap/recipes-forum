@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
@@ -91,7 +92,8 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public void incrementViews(int recipeId) {
+    @Override
+    public Optional<Integer> incrementViews(int recipeId) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/" + recipeId + "/views"))
@@ -101,15 +103,17 @@ public class RecipeDao implements IRecipeDao {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (response.statusCode() != 200) {
-                System.err.println("Erreur API (" + recipeId + ") - Code "
-                        + response.statusCode() + " : " + response.body());
+            if (response.statusCode() == 200) {
+                return Optional.of(objectMapper.readTree(response.body()).get("views").asInt());
             }
+
+            System.err.println("Erreur API (" + recipeId + ") - Code "
+                    + response.statusCode() + " : " + response.body());
         } catch (Exception e) {
             e.printStackTrace();
         }
+        return Optional.empty();
     }
-
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
