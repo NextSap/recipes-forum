@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 public class AlreadyLogFilter implements Filter {
-//    @Override
+    //    @Override
 //    public void Init(FilterConfig filterConfig) throws ServletException
 //    {
 //    }
@@ -24,7 +24,7 @@ public class AlreadyLogFilter implements Filter {
 
         if (user != null) {
             httpResponse.sendRedirect(
-                    httpResponse.encodeRedirectURL(httpRequest.getContextPath() + "/") // add the welcom page
+                    httpResponse.encodeRedirectURL(httpRequest.getContextPath() ) // add the welcom page
             );
             return;
         }

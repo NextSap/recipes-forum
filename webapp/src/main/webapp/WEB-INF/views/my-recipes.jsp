@@ -5,7 +5,7 @@ request.setAttribute("activeNav", "mine");
 
 String selectedStatus = (String) request.getAttribute("selectedStatus");
 if (selectedStatus == null || selectedStatus.isBlank()) {
-selectedStatus = "PUBLISHED";
+  selectedStatus = "PUBLISHED";
 }
 %>
 <!DOCTYPE html>

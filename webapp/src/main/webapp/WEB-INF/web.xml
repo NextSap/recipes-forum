@@ -3,6 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
          version="6.1">
+
     <!-- for connected user -->
     <filter>
         <filter-name>AuthFilter</filter-name>
@@ -38,8 +39,7 @@
     </filter>
     <filter-mapping>
         <filter-name>AdminRoleFilter</filter-name>
-        <url-pattern>/admin</url-pattern>
-        <url-pattern>/admin/*</url-pattern>
+        <url-pattern>/admin</url-pattern> <!-- add page for admin only -->
     </filter-mapping>
 
     <!-- page for modo and admin -->
@@ -53,8 +53,7 @@
     </filter>
     <filter-mapping>
         <filter-name>ModoRoleFilter</filter-name>
-        <url-pattern>/recipes/moderation</url-pattern>
-        <url-pattern>/recipes/moderation/*</url-pattern>
+        <url-pattern>/hello-servlet</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
 
     <error-page>

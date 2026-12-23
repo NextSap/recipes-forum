@@ -5,13 +5,13 @@
 
 <%!
 private String escapeHtml(String value) {
-if (value == null) return "";
-return value
-.replace("&", "&amp;")
-.replace("<", "&lt;")
-.replace(">", "&gt;")
-.replace("\"", "&quot;")
-.replace("'", "&#x27;");
+    if (value == null) return "";
+    return value
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&#x27;");
 }
 %>
 
@@ -29,9 +29,7 @@ String publishedFrom = (criteria != null && criteria.getPublishedFrom() != null)
 String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "PUBLICATION_DATE";
 String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "DESC";
 List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
-String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty())
-    ? String.join(", ", criteria.getIngredients())
-    : "";
+String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) ? String.join(", ", criteria.getIngredients()) : "";
 
 int activeAdvancedCount = 0;
 if (!author.isBlank()) activeAdvancedCount++;
@@ -42,6 +40,7 @@ activeAdvancedCount += selectedTagIds.size();
 String modeParam = request.getParameter("mode");
 boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activeAdvancedCount > 0);
 %>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -146,12 +145,12 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                 <span class="filter-label">Familles</span>
                 <div class="tags-pills">
                     <% for (Tag tag : availableTags) {
-                    boolean checked = selectedTagIds.contains(tag.getId());
+                        boolean checked = selectedTagIds.contains(tag.getId());
                     %>
-                    <label class="tag-pill <%= checked ? "is-checked" : "" %>">
-                    <input type="checkbox" name="tagId" value="<%= tag.getId() %>" <%= checked ? "checked" : "" %>>
-                    <span><%= escapeHtml(tag.getName()) %></span>
-                    </label>
+                        <label class="tag-pill <%= checked ? "is-checked" : "" %>">
+                            <input type="checkbox" name="tagId" value="<%= tag.getId() %>" <%= checked ? "checked" : "" %>>
+                            <span><%= escapeHtml(tag.getName()) %></span>
+                        </label>
                     <% } %>
                 </div>
             </div>

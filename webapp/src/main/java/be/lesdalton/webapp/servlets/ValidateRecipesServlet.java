@@ -30,8 +30,8 @@ public class ValidateRecipesServlet extends HttpServlet {
             session.removeAttribute("flashMessage");
         }
 
-        //List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
-        //req.setAttribute("pendingRecipes", pendingRecipes);
+        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
+        req.setAttribute("pendingRecipes", pendingRecipes);
 
         req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
     }

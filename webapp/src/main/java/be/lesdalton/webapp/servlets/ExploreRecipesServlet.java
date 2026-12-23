@@ -15,10 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @WebServlet("/recipes/explore")
@@ -41,6 +38,7 @@ public class ExploreRecipesServlet extends HttpServlet {
                     .tagIds(toIntegers(req.getParameterValues("tagId")))
                     .fullText(req.getParameter("fullText"))
                     .publishedFrom(req.getParameter("publishedFrom"))
+                    // TODO: Get the status IF the role of the connected user is Modo/Admin
                     .author(req.getParameter("author"))
                     .sortBy(valueOr(req.getParameter("sortBy"), "PUBLICATION_DATE"))
                     .sortDir(valueOr(req.getParameter("sortDir"), "DESC"))
@@ -53,6 +51,7 @@ public class ExploreRecipesServlet extends HttpServlet {
 
             RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, ScopeEnum.PUBLIC, apiKey);
             req.setAttribute("recipePage", recipePage);
+
         } catch (IllegalArgumentException e) {
             req.setAttribute("error", e.getMessage());
         } catch (Exception e) {
