@@ -53,7 +53,7 @@
                             </ul>
                         <% } %>
                         <h2 class="recipe-card__title">
-                            <a href="<%= contextPath %>/recipe?id=<%= recipe.getId() %>"><%= recipe.getName() %></a>
+                            <a href="<%= contextPath %>/recipe/<%= recipe.getId() %>"><%= recipe.getName() %></a>
                         </h2>
                         <div class="recipe-card__meta">
                             <span>Par <%= recipe.getAuthor() %></span>
