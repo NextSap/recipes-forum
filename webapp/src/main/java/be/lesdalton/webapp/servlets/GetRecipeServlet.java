@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-@WebServlet("/recipe")
+@WebServlet("/recipe/*")
 public class GetRecipeServlet extends HttpServlet {
 
     @Inject
@@ -23,24 +23,26 @@ public class GetRecipeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
+        String pathInfo = req.getPathInfo();
+
         int id;
         try {
-            id = Integer.parseInt(req.getParameter("id"));
+            id = Integer.parseInt(pathInfo == null ? "" : pathInfo.substring(1));
         } catch (NumberFormatException e) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "L'identifiant de la recette est invalide.");
             return;
         }
 
         Recipe recipe = recipeDao.findById(id);
         if (recipe == null) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Cette recette est introuvable.");
             return;
         }
 
         boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
 
         if (!published && !canSeeUnpublished(req, recipe)) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Cette recette est introuvable.");
             return;
         }
 
