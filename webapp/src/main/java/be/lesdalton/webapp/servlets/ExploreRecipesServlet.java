@@ -1,10 +1,7 @@
 package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.enums.ScopeEnum;
-import be.lesdalton.models.Recipe;
-import be.lesdalton.models.RecipePage;
-import be.lesdalton.models.Tag;
-import be.lesdalton.models.RecipeSearchCriteria;
+import be.lesdalton.models.*;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -17,9 +14,13 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @WebServlet("/recipes/explore")
 public class ExploreRecipesServlet extends HttpServlet {
+
+    private static final List<String> STAFF_ALLOWED_STATUSES =
+            List.of("PUBLISHED", "TO_VALIDATE", "REJECTED", "ARCHIVED");
 
     @Inject
     private RecipeDao recipeDao;
@@ -27,18 +28,42 @@ public class ExploreRecipesServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("basePath", req.getContextPath() + "/recipes/explore");
-        req.setAttribute("showStatusBadge", false);
         req.setAttribute("availableTags", getAvailableTags());
         req.setAttribute("emptyMessage", "Essayez de retirer un ingrédient, d'élargir vos critères ou de réinitialiser les filtres.");
 
+        HttpSession session = req.getSession(false);
+        Object rawUser = (session != null) ? session.getAttribute("currentUser") : null;
+        boolean isStaff = (rawUser instanceof User currentUser) && currentUser.isAuthorized("MODO");
+        String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
+
+        req.setAttribute("canFilterByStatus", isStaff);
+        req.setAttribute("showStatusBadge", isStaff);
+
         try {
+            String rawStatus = req.getParameter("status");
+            String status = null;
+
+            if (rawStatus != null && !rawStatus.isBlank()) {
+                rawStatus = rawStatus.trim().toUpperCase(Locale.ROOT);
+                if (!isStaff) {
+                    if (!"PUBLISHED".equals(rawStatus)) {
+                        throw new IllegalArgumentException("Statut non autorisé.");
+                    }
+                } else {
+                    if (!STAFF_ALLOWED_STATUSES.contains(rawStatus)) {
+                        throw new IllegalArgumentException("Statut invalide (les brouillons ne sont pas accessibles ici).");
+                    }
+                    status = rawStatus;
+                }
+            }
+
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .keyword(req.getParameter("keyword"))
                     .ingredients(splitIngredients(req.getParameter("ingredient")))
                     .tagIds(toIntegers(req.getParameterValues("tagId")))
                     .fullText(req.getParameter("fullText"))
                     .publishedFrom(req.getParameter("publishedFrom"))
-                    // TODO: Get the status IF the role of the connected user is Modo/Admin
+                    .status(status)
                     .author(req.getParameter("author"))
                     .sortBy(valueOr(req.getParameter("sortBy"), "PUBLICATION_DATE"))
                     .sortDir(valueOr(req.getParameter("sortDir"), "DESC"))
@@ -46,10 +71,8 @@ public class ExploreRecipesServlet extends HttpServlet {
                     .build();
             req.setAttribute("criteria", criteria);
 
-            HttpSession session = req.getSession(false);
-            String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
-
-            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, ScopeEnum.PUBLIC, apiKey);
+            ScopeEnum scope = isStaff ? ScopeEnum.STAFF : ScopeEnum.PUBLIC;
+            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, scope, apiKey);
             req.setAttribute("recipePage", recipePage);
 
         } catch (IllegalArgumentException e) {

@@ -177,7 +177,7 @@ public class RecipeResource {
             String requesterEmail = null;
             if (scopeEnum != ScopeEnum.PUBLIC) {
                 // TODO: Replace by real email from the api key when it will be implemented
-                requesterEmail = "jean@test.be";
+                requesterEmail = "jean@admin.be";
                 // requesterEmail = recipeDao.findEmailByApiKey(apiKey);
                 if (requesterEmail == null) {
                     return error(Response.Status.UNAUTHORIZED, "Clé d'API absente ou invalide.");

@@ -1,7 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%
 String ctx = request.getContextPath();
-request.setAttribute("activeNav", "mine");
 
 String selectedStatus = (String) request.getAttribute("selectedStatus");
 if (selectedStatus == null || selectedStatus.isBlank()) {
@@ -43,9 +42,6 @@ if (selectedStatus == null || selectedStatus.isBlank()) {
         <option value="REJECTED" <%= "REJECTED".equals(selectedStatus) ? "selected" : "" %>>Refusées</option>
         <option value="ARCHIVED" <%= "ARCHIVED".equals(selectedStatus) ? "selected" : "" %>>Archivées</option>
       </select>
-      <noscript>
-        <button type="submit" class="btn-primary">Afficher</button>
-      </noscript>
     </form>
 
     <a href="<%= ctx %>/recipes/create" class="btn-primary">+ Créer une recette</a>

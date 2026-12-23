@@ -17,7 +17,6 @@ private String escapeHtml(String value) {
 
 <%
 String ctx = request.getContextPath();
-request.setAttribute("activeNav", "explore");
 
 RecipeSearchCriteria criteria = (RecipeSearchCriteria) request.getAttribute("criteria");
 List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
@@ -30,11 +29,14 @@ String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.ge
 String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "DESC";
 List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
 String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) ? String.join(", ", criteria.getIngredients()) : "";
+boolean canFilterByStatus = Boolean.TRUE.equals(request.getAttribute("canFilterByStatus"));
+String status = (criteria != null && criteria.getStatus() != null) ? criteria.getStatus() : "";
 
 int activeAdvancedCount = 0;
 if (!author.isBlank()) activeAdvancedCount++;
 if (!fullText.isBlank()) activeAdvancedCount++;
 if (!publishedFrom.isBlank()) activeAdvancedCount++;
+if (canFilterByStatus && !status.isBlank()) activeAdvancedCount++;
 activeAdvancedCount += selectedTagIds.size();
 
 String modeParam = request.getParameter("mode");
@@ -138,6 +140,19 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                         </select>
                     </div>
                 </div>
+
+                <% if (canFilterByStatus) { %>
+                <div class="form-group">
+                    <label for="status" class="form-label">Statut</label>
+                    <select id="status" name="status" class="form-input">
+                        <option value="" <%= status.isEmpty() ? "selected" : "" %>>Tous</option>
+                        <option value="PUBLISHED" <%= "PUBLISHED".equals(status) ? "selected" : "" %>>Publiées</option>
+                        <option value="TO_VALIDATE" <%= "TO_VALIDATE".equals(status) ? "selected" : "" %>>À valider</option>
+                        <option value="REJECTED" <%= "REJECTED".equals(status) ? "selected" : "" %>>Refusées</option>
+                        <option value="ARCHIVED" <%= "ARCHIVED".equals(status) ? "selected" : "" %>>Archivées</option>
+                    </select>
+                </div>
+                <% } %>
             </div>
 
             <% if (availableTags != null && !availableTags.isEmpty()) { %>
