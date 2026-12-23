@@ -142,8 +142,8 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                 </div>
 
                 <% if (canFilterByStatus) { %>
-                <div class="form-group">
-                    <label for="status" class="form-label">Statut</label>
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Statut</label>
                     <select id="status" name="status" class="form-input">
                         <option value="" <%= status.isEmpty() ? "selected" : "" %>>Tous</option>
                         <option value="PUBLISHED" <%= "PUBLISHED".equals(status) ? "selected" : "" %>>Publiées</option>
