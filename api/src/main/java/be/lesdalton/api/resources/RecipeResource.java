@@ -15,7 +15,6 @@ import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Path("/recipe")
 public class RecipeResource {
@@ -202,16 +201,15 @@ public class RecipeResource {
     @Path("/{id}/views")
     @Produces(MediaType.APPLICATION_JSON)
     public Response incrementViews(@PathParam("id") int recipeId) throws BackendException {
-        Optional<Integer> views = recipeDao.incrementViews(recipeId);
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
 
-        if(views.isEmpty()){
+        if (recipe == null || !recipe.incrementViews(recipeDao)) {
             return Response.status(Response.Status.NOT_FOUND)
                     .entity(Map.of("error", "Recette introuvable ou non publiée."))
                     .build();
         }
 
-        return Response.ok(Map.of(
-                "views", views.get()
-        )).build();
+        return Response.ok(Map.of("views", recipe.getViewsCount()))
+                .build();
     }
 }
