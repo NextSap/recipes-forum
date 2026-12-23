@@ -205,31 +205,19 @@ public class RecipeDao implements IRecipeDao {
         } catch (IOException e) {
             e.printStackTrace();
             throw new BackendException(
-                    ErrorCode.TECHNICAL_ERROR,
-                    "Impossible de contacter l'API de recettes ("
-                            + e.getClass().getSimpleName() + " : " + e.getMessage() + ").",
-                    e
+                    ErrorCode.TECHNICAL_ERROR, "Impossible de contacter l'API de recettes"
             );
         }
     }
 
     private URI buildSearchUri(String targetUrl, RecipeSearchCriteria criteria, ScopeEnum scope) {
-        if (criteria == null) {
-            return URI.create(targetUrl);
-        }
-
         List<String> params = new ArrayList<>();
         addParam(params, "scope", scope.name());
         addParam(params, "page", String.valueOf(criteria.getPage()));
         addParam(params, "keyword", criteria.getKeyword());
         addParam(params, "fullText", criteria.getFullText());
-
-        if (scope != ScopeEnum.MINE) {
-            addParam(params, "author", criteria.getAuthor());
-        }
-        if (scope != ScopeEnum.PUBLIC) {
-            addParam(params, "status", criteria.getStatus());
-        }
+        addParam(params, "author", criteria.getAuthor());
+        addParam(params, "status", criteria.getStatus());
 
         if (criteria.getSortBy() != null) {
             addParam(params, "sortBy", criteria.getSortBy().name());
@@ -257,9 +245,6 @@ public class RecipeDao implements IRecipeDao {
             }
         }
 
-        if (params.isEmpty()) {
-            return URI.create(targetUrl);
-        }
         return URI.create(targetUrl + "/explore" + "?" + String.join("&", params));
     }
 

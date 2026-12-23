@@ -168,8 +168,8 @@ public class RecipeResource {
             @QueryParam("fullText") String fullText,
             @QueryParam("publishedFrom") String publishedFrom,
             @QueryParam("status") String status,
-            @QueryParam("sortBy") @DefaultValue("PUBLICATION_DATE") String sortBy,
-            @QueryParam("sortDir") @DefaultValue("DESC") String sortDir,
+            @QueryParam("sortBy") String sortBy,
+            @QueryParam("sortDir") String sortDir,
             @QueryParam("page") @DefaultValue("1") int page) {
         try {
             ScopeEnum scopeEnum = ScopeEnum.fromString(scope);

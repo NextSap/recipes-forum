@@ -14,15 +14,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 
 @WebServlet("/recipes/mine")
 public class MyRecipesServlet extends HttpServlet {
-
-    private static final List<String> ALLOWED_STATUSES = List.of(
-            "PUBLISHED", "DRAFT", "TO_VALIDATE", "REJECTED", "ARCHIVED"
-    );
 
     @Inject
     private RecipeDao recipeDao;
@@ -30,30 +25,23 @@ public class MyRecipesServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        req.setAttribute("basePath", req.getContextPath() + "/recipes/mine");
+        String status = req.getParameter("status");
+        status = (status == null || status.isBlank()) ? "PUBLISHED" : status.trim().toUpperCase(Locale.ROOT);
+
+        req.setAttribute("selectedStatus", status);
         req.setAttribute("showStatusBadge", true);
-        req.setAttribute("selectedStatus", "PUBLISHED");
+        req.setAttribute("emptyMessage", switch (status) {
+            case "DRAFT" -> "Vous n'avez aucun brouillon.";
+            case "TO_VALIDATE" -> "Vous n'avez aucune recette en attente de validation.";
+            case "REJECTED" -> "Vous n'avez aucune recette refusée.";
+            case "ARCHIVED" -> "Vous n'avez aucune recette archivée.";
+            default -> "Vous n'avez encore aucune recette publiée.";
+        });
 
         try {
-            String rawStatus = req.getParameter("status");
-            String status = (rawStatus == null || rawStatus.isBlank()) ? "PUBLISHED" : rawStatus.trim().toUpperCase(Locale.ROOT);
-
-            if (!ALLOWED_STATUSES.contains(status)) {
-                throw new IllegalArgumentException("Statut invalide.");
-            }
-
-            req.setAttribute("selectedStatus", status);
-            req.setAttribute("emptyMessage", switch (status) {
-                case "DRAFT" -> "Vous n'avez aucun brouillon.";
-                case "TO_VALIDATE" -> "Vous n'avez aucune recette en attente de validation.";
-                case "REJECTED" -> "Vous n'avez aucune recette refusée.";
-                case "ARCHIVED" -> "Vous n'avez aucune recette archivée.";
-                default -> "Vous n'avez encore aucune recette publiée.";
-            });
-
             String sortBy = "PUBLISHED".equals(status) ? "PUBLICATION_DATE" : "CREATION_DATE";
 
-            int page= 1;
+            int page = 1;
             if (req.getParameter("page") != null && !req.getParameter("page").isBlank())
             {
                 try {

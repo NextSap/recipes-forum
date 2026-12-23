@@ -573,8 +573,18 @@ public class RecipeDao implements IRecipeDao {
                 cs.setNull(9, Types.VARCHAR);
             }
 
-            cs.setString(10, criteria.getSortBy().name());
-            cs.setString(11, criteria.getSortDir().name());
+            if (criteria.getSortBy() != null) {
+                cs.setString(10, criteria.getSortBy().name());
+            } else {
+                cs.setNull(10, Types.VARCHAR);
+            }
+
+            if (criteria.getSortDir() != null) {
+                cs.setString(11, criteria.getSortDir().name());
+            } else {
+                cs.setNull(11, Types.VARCHAR);
+            }
+
             cs.setInt(12, criteria.getPage());
 
             cs.registerOutParameter(13, Types.REF_CURSOR);

@@ -72,16 +72,11 @@ RecipePage recipePage = (RecipePage) request.getAttribute("recipePage");
 String error = (String) request.getAttribute("error");
 boolean showStatusBadge = Boolean.TRUE.equals(request.getAttribute("showStatusBadge"));
 
-String basePath = (String) request.getAttribute("basePath");
-if (basePath == null || basePath.isBlank()) {
-  Object forwardedUri = request.getAttribute("jakarta.servlet.forward.request_uri");
-  basePath = (forwardedUri != null) ? forwardedUri.toString() : request.getRequestURI();
-}
+Object forwardedUri = request.getAttribute("jakarta.servlet.forward.request_uri");
+String basePath = (forwardedUri != null) ? forwardedUri.toString() : request.getRequestURI();
 
-String emptyTitle = (String) request.getAttribute("emptyTitle");
-if (emptyTitle == null || emptyTitle.isBlank()) {
-  emptyTitle = "Aucune recette trouvée";
-}
+String emptyTitle = "Aucune recette trouvée";
+
 String emptyMessage = (String) request.getAttribute("emptyMessage");
 if (emptyMessage == null || emptyMessage.isBlank()) {
   emptyMessage = "Aucune recette à afficher pour le moment.";

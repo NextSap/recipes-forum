@@ -25,8 +25,8 @@ String keyword = (criteria != null && criteria.getKeyword() != null) ? criteria.
 String author = (criteria != null && criteria.getAuthor() != null) ? criteria.getAuthor() : "";
 String fullText = (criteria != null && criteria.getFullText() != null) ? criteria.getFullText() : "";
 String publishedFrom = (criteria != null && criteria.getPublishedFrom() != null) ? criteria.getPublishedFrom().toString() : "";
-String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "PUBLICATION_DATE";
-String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "DESC";
+String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "";
+String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "";
 List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
 String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) ? String.join(", ", criteria.getIngredients()) : "";
 boolean canFilterByStatus = Boolean.TRUE.equals(request.getAttribute("canFilterByStatus"));

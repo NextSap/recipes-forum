@@ -4,16 +4,13 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Base64;
-import be.lesdalton.dao.IRecipeDao;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 
