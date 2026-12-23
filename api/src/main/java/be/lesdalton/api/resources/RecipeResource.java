@@ -113,10 +113,10 @@ public class RecipeResource {
     }
 
     @PUT
-    @Path("/validate")
+    @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response validateRecipes(List<Integer> recipeIds) throws BackendException {
+    public Response updateStatus(List<Integer> recipeIds, int statusId) throws BackendException {
         if (recipeIds == null || recipeIds.isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
@@ -124,7 +124,7 @@ public class RecipeResource {
 
         String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
 
-        boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
+        boolean success = recipeDao.updateStatus(recipeIds, moderatorEmail, statusId);
         if (success)
             return Response.status(Response.Status.OK).build();
 

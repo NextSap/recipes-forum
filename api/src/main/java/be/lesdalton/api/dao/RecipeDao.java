@@ -27,7 +27,7 @@ import java.util.Objects;
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
 
-    public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException {
+    public boolean updateStatus(List<Integer> recipeIdList, String moderatorEmail, int statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
         Array recipeIdListArray = null;
 
@@ -41,7 +41,7 @@ public class RecipeDao implements IRecipeDao {
                 recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
 
                 statement.setArray(1, recipeIdListArray);
-                statement.setInt(2, 3); // 3 = PUBLISHED
+                statement.setInt(2, statusId);
                 statement.setString(3, moderatorEmail);
 
                 statement.execute();

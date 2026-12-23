@@ -49,7 +49,7 @@ public class ValidateRecipesServlet extends HttpServlet {
                     .map(Integer::parseInt)
                     .toList();
 
-            boolean success = recipeDao.validateRecipes(recipeIds);
+            boolean success = recipeDao.updateStatus(recipeIds, 3); // 3 = PUBLISHED
 
             if (success) {
                 session.setAttribute("flashMessage", "Les recettes ont été publiées avec succès.");
