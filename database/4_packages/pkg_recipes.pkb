@@ -390,12 +390,11 @@ create or replace PACKAGE BODY pkg_recipes AS
         l_order_col VARCHAR2(80);
         l_order_dir VARCHAR2(20);
 
-        l_scope VARCHAR2(20) := UPPER(TRIM(NVL(p_scope, 'PUBLIC')));
+        l_scope VARCHAR2(20) := NVL(UPPER(TRIM(p_scope)), 'PUBLIC');
         l_status VARCHAR2(30) := UPPER(TRIM(p_status));
 
         l_page PLS_INTEGER;
         l_offset PLS_INTEGER;
-        l_is_staff PLS_INTEGER := 0;
         l_total NUMBER := 0;
 
         l_count_cur INTEGER;
@@ -414,7 +413,7 @@ create or replace PACKAGE BODY pkg_recipes AS
             RAISE_APPLICATION_ERROR(-20045, 'Portée de recherche non autorisée.');
         END IF;
 
-        CASE UPPER(TRIM(NVL(p_sort_by, 'PUBLICATION_DATE')))
+        CASE NVL(UPPER(TRIM(p_sort_by)), 'PUBLICATION_DATE')
             WHEN 'PUBLICATION_DATE' THEN l_order_col := 'r.publication_date';
             WHEN 'CREATION_DATE' THEN l_order_col := 'r.creation_date';
             WHEN 'TITLE' THEN l_order_col := 'r.name';
@@ -426,7 +425,7 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         l_order_col := DBMS_ASSERT.QUALIFIED_SQL_NAME(l_order_col);
 
-        CASE UPPER(TRIM(NVL(p_sort_dir, 'DESC')))
+        CASE NVL(UPPER(TRIM(p_sort_dir)), 'DESC')
             WHEN 'ASC'  THEN l_order_dir := ' ASC NULLS LAST';
             WHEN 'DESC' THEN l_order_dir := ' DESC NULLS LAST';
             ELSE
@@ -547,7 +546,7 @@ create or replace PACKAGE BODY pkg_recipes AS
                 p_author => p_author,
                 p_full_text => p_full_text,
                 p_published_from => p_published_from,
-                p_status => p_status,
+                p_status => l_status,
                 p_scope => l_scope,
                 p_requester_email => p_requester_email
         );
@@ -593,7 +592,7 @@ create or replace PACKAGE BODY pkg_recipes AS
                 p_author => p_author,
                 p_full_text => p_full_text,
                 p_published_from => p_published_from,
-                p_status => p_status,
+                p_status => l_status,
                 p_scope => l_scope,
                 p_requester_email => p_requester_email
         );
