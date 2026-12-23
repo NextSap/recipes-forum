@@ -96,7 +96,7 @@
 
                 <!-- Actions -->
                 <div class="card-actions">
-                    <a class="btn-outline">
+                    <a href="<%= contextPath %>/modo/recipes/steps?id=<%= recipe.id() %>" class="btn-outline">
                         Consulter
                     </a>
                 </div>

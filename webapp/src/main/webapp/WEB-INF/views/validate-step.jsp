@@ -1,0 +1,152 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.util.Collections" %>
+<%@ page import="be.lesdalton.models.*" %>
+
+<%
+    Recipe recipe = (Recipe) request.getAttribute("recipe");
+    String error = (String) request.getAttribute("error");
+    String contextPath = request.getContextPath();
+
+    List<RecipeProduct> ingredients = (recipe != null && recipe.getRecipeProducts() != null)
+            ? recipe.getRecipeProducts()
+            : Collections.emptyList();
+
+    List<Step> steps = (recipe != null && recipe.getSteps() != null)
+            ? recipe.getSteps()
+            : Collections.emptyList();
+
+    String recipeName = (recipe != null && recipe.getName() != null) ? recipe.getName() : "Recette";
+    String recipeDescription = (recipe != null && recipe.getDescription() != null && !recipe.getDescription().isBlank())
+            ? recipe.getDescription()
+            : null;
+
+    String photoBase64 = (recipe != null) ? recipe.photoBase64() : null;
+    String photoUrl = (photoBase64 != null && !photoBase64.isBlank())
+            ? "data:image/jpeg;base64," + photoBase64
+            : null;
+%>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation — <%= recipeName %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="<%= contextPath %>/styles/validate-recipes.css">
+</head>
+<body>
+
+<div class="page-wrapper">
+    <!-- Top Header -->
+    <header class="mod-header">
+        <div>
+            <span class="eyebrow">MODÉRATION</span>
+            <h1 class="page-title"><%= recipeName %></h1>
+        </div>
+        <div>
+            <a href="<%= contextPath %>/modo/recipes" class="btn-outline">Retour à la liste</a>
+        </div>
+    </header>
+
+    <!-- Error message -->
+    <% if (error != null) { %>
+    <div class="alert"><%= error %></div>
+    <% } %>
+
+    <% if (recipe != null) { %>
+    <!-- Aperçu recette (photo + description) -->
+    <section class="mod-section">
+        <article class="recipe-card">
+            <%if (photoUrl != null) {%>
+                <img src="<%= photoUrl %>" alt="<%= recipeName %>" class="recipe-photo">
+            <%}%>
+            <div class="recipe-info">
+                <h2 class="recipe-title"><%= recipeName %></h2>
+                <% if (recipeDescription != null) { %>
+                <p class="recipe-description"><%= recipeDescription %></p>
+                <% } else { %>
+                <p class="recipe-description">Aucune description fournie.</p>
+                <% } %>
+            </div>
+        </article>
+    </section>
+
+    <form id="validateStepForm" method="post" action="<%= contextPath %>/modo/recipes/steps">
+        <input type="hidden" name="recipeId" value="<%= recipe.getId() %>">
+
+        <!-- Ingrédients -->
+        <section class="mod-section">
+            <h2 class="section-title">Ingrédients</h2>
+
+            <% if (ingredients.isEmpty()) { %>
+            <div class="empty-state">Aucun ingrédient à vérifier.</div>
+            <% } else { %>
+            <div class="recipes-list">
+                <% for (int i = 0; i < ingredients.size(); i++) {
+                    RecipeProduct ing = ingredients.get(i);
+                %>
+                <article class="recipe-card">
+                    <div class="card-check">
+                        <input type="checkbox"
+                               class="recipe-checkbox"
+                               name="validatedIngredients"
+                               value="<%= i %>">
+                    </div>
+                    <div class="recipe-info">
+                        <span class="recipe-title"><%= ing.getProduct().getName()%>,
+                                                    <%= ing.getQuantity()%>
+                                                    <%= ing.getStockUnit().getUnitReference()%></span>
+                    </div>
+                </article>
+                <% } %>
+            </div>
+            <% } %>
+        </section>
+
+        <!-- Étapes -->
+        <section class="mod-section">
+            <h2 class="section-title">Étapes</h2>
+
+            <% if (steps.isEmpty()) { %>
+            <div class="empty-state">Aucune étape à vérifier.</div>
+            <% } else { %>
+            <div class="recipes-list">
+                <% for (int i = 0; i < steps.size(); i++) {
+                    Step step = steps.get(i);
+                %>
+                <article class="recipe-card">
+                    <div class="card-check">
+                        <input type="checkbox"
+                               class="recipe-checkbox"
+                               name="validatedSteps"
+                               value="<%= i %>">
+                    </div>
+                    <div class="recipe-info">
+                        <span class="status-pill">Étape <%= i + 1 %></span>
+                        <p class="recipe-title"><%= step.getInstruction() %></p>
+                    </div>
+                </article>
+                <% } %>
+            </div>
+            <% } %>
+        </section>
+
+        <!-- Actions -->
+        <div class="batch-actions form-actions">
+            <button type="submit" name="action" value="approve" class="btn-terracotta">
+                Valider la recette
+            </button>
+            <button type="submit" name="action" value="reject" class="btn-outline">
+                Rejeter la recette
+            </button>
+        </div>
+    </form>
+    <% } %>
+</div>
+</body>
+</html>
