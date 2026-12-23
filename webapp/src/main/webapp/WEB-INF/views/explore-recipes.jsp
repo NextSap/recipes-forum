@@ -258,7 +258,7 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
                 boolean showStatusBadge = !statusRaw.isEmpty();
                 %>
                 <article class="recipe-card">
-                    <a href="<%= ctx %>/recipes?id=<%= recipe.getId() %>" class="recipe-card__link">
+                    <a href="<%= ctx %>/recipes/<%= recipe.getId() %>" class="recipe-card__link">
                         <div class="recipe-card__photo">
                             <% if (recipe.getPhoto() != null && recipe.getPhoto().length > 0) {
                             String base64 = Base64.getEncoder().encodeToString(recipe.getPhoto());

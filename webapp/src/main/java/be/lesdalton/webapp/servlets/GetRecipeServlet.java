@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-@WebServlet("/recipe/*")
+@WebServlet("/recipes/*")
 public class GetRecipeServlet extends HttpServlet {
 
     @Inject
