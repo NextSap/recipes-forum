@@ -163,7 +163,7 @@ create or replace PACKAGE BODY pkg_recipes AS
         IF p_recipe_ids IS NULL OR p_recipe_ids.COUNT = 0 THEN
             RAISE_APPLICATION_ERROR(-20002, 'Aucune recette à mettre à jour');
         END IF;
-        
+
         -- TODO check whether p_moderator_email is a modo/admin or not using a User package procedure
 
         FORALL i IN 1 .. p_recipe_ids.COUNT
@@ -172,13 +172,13 @@ create or replace PACKAGE BODY pkg_recipes AS
                 publication_date = CASE WHEN p_new_status_id = 3 THEN SYSDATE ELSE publication_date END
             WHERE id_recipe = p_recipe_ids(i)
               AND LOWER(email) <> LOWER(p_moderator_email); -- TODO raise exception if email == p_admin_email ?
-              
+
     EXCEPTION
         WHEN OTHERS THEN
             -- TODO call logging system
             RAISE;
     END update_recipes_status;
-    
+
     PROCEDURE update_recipe(
         p_id_recipe IN NUMBER,
         p_name IN VARCHAR2,
@@ -622,3 +622,4 @@ create or replace PACKAGE BODY pkg_recipes AS
     END find_recipes;
 
 END pkg_recipes;
+/
