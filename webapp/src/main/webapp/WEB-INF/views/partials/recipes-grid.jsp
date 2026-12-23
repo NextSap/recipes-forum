@@ -128,7 +128,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         }
         %>
         <article class="recipe-card">
-          <a href="<%= gridCtx %>/recipes?id=<%= recipe.getId() %>" class="recipe-card__link">
+          <a href="<%= gridCtx %>/recipes/<%= recipe.getId() %>" class="recipe-card__link">
             <div class="recipe-card__photo">
               <% if (photoBase64 != null) { %>
                 <img src="data:image/jpeg;base64,<%= photoBase64 %>" alt="<%= escapeHtml(recipe.getName()) %>" class="recipe-card__img">
