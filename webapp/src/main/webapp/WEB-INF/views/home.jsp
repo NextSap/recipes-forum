@@ -19,20 +19,20 @@ return value
 }
 
 private String formatAuthor(Recipe recipe) {
-if (recipe == null || recipe.getUser() == null) {
-return "Auteur inconnu";
-}
-String fn = recipe.getUser().getFirstname() != null ? recipe.getUser().getFirstname() : "";
-String ln = recipe.getUser().getLastname() != null ? recipe.getUser().getLastname() : "";
-String full = (fn + " " + ln).trim();
-return full.isEmpty() ? "Auteur inconnu" : full;
+  if (recipe == null || recipe.getUser() == null) {
+    return "Auteur inconnu";
+  }
+  String fn = recipe.getUser().getFirstname() != null ? recipe.getUser().getFirstname() : "";
+  String ln = recipe.getUser().getLastname() != null ? recipe.getUser().getLastname() : "";
+  String full = (fn + " " + ln).trim();
+  return full.isEmpty() ? "Auteur inconnu" : full;
 }
 
 private String encodePhoto(Recipe recipe) {
-if (recipe == null || recipe.getPhoto() == null || recipe.getPhoto().length == 0) {
-return null;
-}
-return Base64.getEncoder().encodeToString(recipe.getPhoto());
+  if (recipe == null || recipe.getPhoto() == null || recipe.getPhoto().length == 0) {
+    return null;
+  }
+  return Base64.getEncoder().encodeToString(recipe.getPhoto());
 }
 %>
 
@@ -41,7 +41,7 @@ String ctx = request.getContextPath();
 request.setAttribute("activeNav", "home");
 
 RecipePage recipePage = (RecipePage) request.getAttribute("recipePage");
-boolean isLoggedIn = (session != null && session.getAttribute("apiKey") != null);
+boolean isLoggedIn = (session != null && session.getAttribute("currentUser") != null);
 boolean isFirstPage = (recipePage == null || recipePage.getCurrentPage() <= 1);
 int totalRecipes = (recipePage != null) ? recipePage.getTotalElements() : 0;
 

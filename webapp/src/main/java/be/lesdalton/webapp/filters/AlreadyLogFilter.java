@@ -24,7 +24,7 @@ public class AlreadyLogFilter implements Filter {
 
         if (user != null) {
             httpResponse.sendRedirect(
-                    httpResponse.encodeRedirectURL(httpRequest.getContextPath() ) // add the welcom page
+                    httpResponse.encodeRedirectURL(httpRequest.getContextPath() + "/") // add the welcom page
             );
             return;
         }

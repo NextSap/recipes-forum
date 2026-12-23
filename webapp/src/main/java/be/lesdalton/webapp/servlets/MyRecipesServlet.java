@@ -31,6 +31,19 @@ public class MyRecipesServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session2 = req.getSession(false);
+        if (session2 != null) {
+            java.util.Enumeration<String> nomsAttributs = session2.getAttributeNames();
+
+            while (nomsAttributs.hasMoreElements()) {
+                String cle = nomsAttributs.nextElement();
+                Object valeur = session2.getAttribute(cle);
+
+                // Affiche dans la console serveur ou dans la réponse HTTP
+                System.out.println("=================== SESSION =================== " + cle + " = " + valeur);
+            }
+        }
+
         req.setAttribute("basePath", req.getContextPath() + "/recipes/mine");
         req.setAttribute("showStatusBadge", true);
         req.setAttribute("selectedStatus", "PUBLISHED");

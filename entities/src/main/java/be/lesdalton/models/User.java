@@ -137,4 +137,14 @@ public class User {
 
 
 // function override
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "email=" + getEmail() +
+                "firstname=" + getFirstname() +
+                "lastname=" + getLastname() +
+                "password=" + getPassword() +
+                '}';
+    }
 }

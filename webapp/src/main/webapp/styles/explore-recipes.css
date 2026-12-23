@@ -155,12 +155,7 @@ select.form-input {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px 18px;
-    margin-bottom: 24px;
-    box-shadow: var(--shadow-xs);
+    margin-bottom: 20px;
 }
 
 .status-filter-bar__control {
@@ -170,9 +165,9 @@ select.form-input {
 }
 
 .status-filter-bar .form-input {
-    min-width: 220px;
     width: auto;
-    height: 40px;
+    min-width: 220px;
+    max-width: 280px;
 }
 
 /* ---------- Panneau avancé ---------- */

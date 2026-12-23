@@ -33,8 +33,8 @@ selectedStatus = "PUBLISHED";
     <p class="explore-subtitle">Retrouvez vos recettes publiées, vos brouillons, ainsi que vos recettes en attente, refusées ou archivées.</p>
   </section>
 
-  <form method="get" action="<%= ctx %>/recipes/mine" class="status-filter-bar">
-    <div class="status-filter-bar__control">
+  <div class="status-filter-bar">
+    <form method="get" action="<%= ctx %>/recipes/mine" class="status-filter-bar__control">
       <label for="status" class="filter-label">Statut</label>
       <select id="status" name="status" class="form-input" onchange="this.form.submit()">
         <option value="PUBLISHED" <%= "PUBLISHED".equals(selectedStatus) ? "selected" : "" %>>Publiées</option>
@@ -43,11 +43,13 @@ selectedStatus = "PUBLISHED";
         <option value="REJECTED" <%= "REJECTED".equals(selectedStatus) ? "selected" : "" %>>Refusées</option>
         <option value="ARCHIVED" <%= "ARCHIVED".equals(selectedStatus) ? "selected" : "" %>>Archivées</option>
       </select>
-    </div>
-    <noscript>
-      <button type="submit" class="btn-primary">Afficher</button>
-    </noscript>
-  </form>
+      <noscript>
+        <button type="submit" class="btn-primary">Afficher</button>
+      </noscript>
+    </form>
+
+    <a href="<%= ctx %>/recipes/create" class="btn-primary">+ Créer une recette</a>
+  </div>
 
   <jsp:include page="/WEB-INF/views/partials/recipes-grid.jsp"/>
 </main>

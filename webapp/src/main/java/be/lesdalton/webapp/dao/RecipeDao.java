@@ -129,7 +129,6 @@ public class RecipeDao implements IRecipeDao {
     public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String apiKey) throws IOException, InterruptedException, BackendException {
         try {
             URI uri = buildSearchUri(endpoint, criteria, scope);
-            System.out.println("[RecipeDao] GET " + uri);
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
                     .uri(uri)
                     .timeout(Duration.ofSeconds(10))
