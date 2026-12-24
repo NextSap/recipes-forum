@@ -34,7 +34,7 @@ public class ProductDao implements Dao<Integer, Product> {
             }
             return products;
         } catch (SQLException e) {
-            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la récupération des produits.", e);
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la récupération des ingrédients.", e);
         }
     }
 }
