@@ -3,6 +3,7 @@
 <%@ page import="be.lesdalton.models.RecipeProduct" %>
 <%@ page import="be.lesdalton.models.Step" %>
 <%@ page import="be.lesdalton.models.Tag" %>
+<%@ page import="be.lesdalton.models.User" %>
 <%@ page import="java.text.DecimalFormat" %>
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="be.lesdalton.webapp.utils.HtmlUtils" %>
@@ -11,6 +12,7 @@
     Recipe recipe = (Recipe) request.getAttribute("recipe");
     String contextPath = request.getContextPath();
     boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
+    boolean isModo = session.getAttribute("currentUser") instanceof User user && user.isAuthorized("MODO");
     SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
     DecimalFormat quantityFormat = new DecimalFormat("0.##");
 %>
@@ -70,6 +72,14 @@
                         <li class="recipe-tags__item"><%= HtmlUtils.escape(tag.getName()) %></li>
                     <% } %>
                 </ul>
+            <% } %>
+
+            <% if (isModo && !"ARCHIVED".equals(recipe.getStatus().getName())) { %>
+                <form action="<%= contextPath %>/modo/archive" method="post"
+                      onsubmit="return confirm('Archiver cette recette ? Cette action est définitive.');">
+                    <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                    <button type="submit" class="btn btn--archive">Archiver la recette</button>
+                </form>
             <% } %>
         </div>
     </section>

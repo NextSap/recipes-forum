@@ -15,7 +15,6 @@
     color: var(--accent-rust);
 }
 
-/* ---------- Carte principale ---------- */
 .recipe-hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -72,7 +71,7 @@
     max-width: 100%;
     color: var(--text-secondary);
     line-height: 1.75;
-    white-space: pre-line; /* garde les retours à la ligne sans insérer de <br> */
+    white-space: pre-line;
     overflow-wrap: break-word;
 }
 
@@ -177,7 +176,7 @@
     overflow-wrap: break-word;
 }
 
-/* ---------- Responsive spécifique à la page ---------- */
+/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
     .recipe-hero,
     .recipe-content {
@@ -201,4 +200,14 @@
     .recipe-hero__body {
         padding: 24px 20px;
     }
+}
+
+.btn--archive {
+    border-color: var(--accent-rust);
+    color: var(--accent-rust);
+}
+
+.btn--archive:hover {
+    background: var(--accent-rust);
+    color: #FFFFFF;
 }
