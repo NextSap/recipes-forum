@@ -41,6 +41,7 @@ public class Tag {
 
     // DAO methods
     public static List<Tag> findAll(Dao<Integer, Tag> dao) throws BackendException {
-        return dao.findAll();
+
+        return dao.findAll() != null ? dao.findAll() : List.of();
     }
 }

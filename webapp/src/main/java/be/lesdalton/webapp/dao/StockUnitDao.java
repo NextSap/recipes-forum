@@ -3,11 +3,11 @@ package be.lesdalton.webapp.dao;
 import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
-import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.io.IOException;
 import java.net.URI;
@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
+@ApplicationScoped
 public class StockUnitDao implements Dao<Integer, StockUnit> {
 
     private static final String DEFAULT_API_BASE_URL = "http://localhost:8080/api";

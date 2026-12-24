@@ -5,11 +5,13 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.StockUnit;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@ApplicationScoped
 public class StockUnitDao implements Dao<Integer, StockUnit> {
     @Override
     public List<StockUnit> findAll() throws BackendException {

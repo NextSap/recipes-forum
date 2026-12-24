@@ -5,11 +5,13 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.Tag;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@ApplicationScoped
 public class TagDao implements Dao<Integer, Tag> {
     @Override
     public List<Tag> findAll() throws BackendException {

@@ -7,6 +7,7 @@ import be.lesdalton.models.Product;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.io.IOException;
 import java.net.URI;
@@ -18,6 +19,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
+@ApplicationScoped
 public class ProductDao implements Dao<Integer, Product> {
 
     private static final String DEFAULT_API_BASE_URL = "http://localhost:8080/api";

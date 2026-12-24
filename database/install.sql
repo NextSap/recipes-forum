@@ -33,10 +33,12 @@ BEGIN
 END;
 /
 
-@4_packages/pkg_recipes.pks
-@4_packages/pkg_recipes.pkb
 @4_packages/pkg_user.pks
 @4_packages/pkg_user.pkb
+@4_packages/pkg_recipes.pks
+@4_packages/pkg_recipes.pkb
+@4_packages/pkg_catalog.pks
+@4_packages/pkg_catalog.pkb
 
 -- 5. Triggers creation
 BEGIN
