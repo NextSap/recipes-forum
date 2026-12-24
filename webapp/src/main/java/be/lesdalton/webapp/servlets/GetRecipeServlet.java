@@ -24,10 +24,14 @@ public class GetRecipeServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String pathInfo = req.getPathInfo();
+        if (pathInfo == null || !pathInfo.matches("/\\d+")) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Cette page est introuvable.");
+            return;
+        }
 
         int id;
         try {
-            id = Integer.parseInt(pathInfo == null ? "" : pathInfo.substring(1));
+            id = Integer.parseInt(pathInfo.substring(1));
         } catch (NumberFormatException e) {
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "L'identifiant de la recette est invalide.");
             return;
