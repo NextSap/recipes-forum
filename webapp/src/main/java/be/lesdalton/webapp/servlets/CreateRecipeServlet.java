@@ -117,7 +117,7 @@ public class CreateRecipeServlet extends HttpServlet {
         boolean success = recipeDao.save(dto);
         if (success) {
             session.removeAttribute("draftRecipe");
-            resp.sendRedirect("/WEB-INF/views/my-recipes.jsp");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
         } else {
             session.setAttribute("error", "Erreur lors de la création de la recette.");
             resp.sendRedirect(req.getContextPath() + req.getServletPath());

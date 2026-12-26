@@ -1,9 +1,7 @@
 package be.lesdalton.webapp.servlets;
 
-import be.lesdalton.models.Recipe;
-import be.lesdalton.models.RecipePage;
-import be.lesdalton.models.Tag;
-import be.lesdalton.models.RecipeSearchCriteria;
+import be.lesdalton.enums.ScopeEnum;
+import be.lesdalton.models.*;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -13,12 +11,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import static be.lesdalton.webapp.utils.ServletUtils.parsePage;
+import static be.lesdalton.webapp.utils.ServletUtils.splitIngredients;
+import static be.lesdalton.webapp.utils.ServletUtils.toIntegers;
+
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 @WebServlet("/recipes/explore")
 public class ExploreRecipesServlet extends HttpServlet {
@@ -28,65 +27,48 @@ public class ExploreRecipesServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String pageStr = trimToNull(req.getParameter("page"));
-        int page = 1;
-        if (pageStr != null) {
-            try {
-                page = Math.max(1, Integer.parseInt(pageStr.trim()));
-            } catch (NumberFormatException e) {
-            }
-        }
+        req.setAttribute("emptyMessage", "Essayez de retirer un ingrédient, d'élargir vos critères ou de réinitialiser les filtres.");
 
-        String mode = trimToNull(req.getParameter("mode"));
-        String keyword = trimToNull(req.getParameter("keyword"));
-        String author = trimToNull(req.getParameter("author"));
-        String fullText = trimToNull(req.getParameter("fullText"));
-        String status = trimToNull(req.getParameter("status"));
-        String sortBy = trimToNull(req.getParameter("sortBy"));
-        String sortDir = trimToNull(req.getParameter("sortDir"));
-
-        List<String> ingredients = parseIngredients(req.getParameterValues("ingredient"));
-        List<Integer> tagIds = parseTagIds(req.getParameterValues("tagId"));
-
-        LocalDate publishedFrom = null;
-        String publishedFromParam = trimToNull(req.getParameter("publishedFrom"));
-        if (publishedFromParam != null) {
-            try {
-                publishedFrom = LocalDate.parse(publishedFromParam);
-            } catch (DateTimeParseException e) {
-                req.setAttribute("error", "Format de date invalide.");
-            }
-        }
-
-        // TODO; Currently, it doesn't work because the API key system is not implemented
         HttpSession session = req.getSession(false);
+        Object rawUser = (session != null) ? session.getAttribute("currentUser") : null;
+        boolean isStaff = (rawUser instanceof User currentUser) && currentUser.isAuthorized("MODO");
+
+        String rawStatus = req.getParameter("status");
+        String status;
+        if (isStaff) {
+            status = (rawStatus == null || rawStatus.isBlank()) ? null : rawStatus.trim().toUpperCase(Locale.ROOT);
+        } else {
+            status = "PUBLISHED";
+        }
+
         String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
+
+        req.setAttribute("canFilterByStatus", isStaff);
+        req.setAttribute("showStatusBadge", isStaff);
+        req.setAttribute("availableTags", getAvailableTags());
 
         try {
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
-                    .keyword(keyword)
-                    .ingredients(ingredients)
-                    .tagIds(tagIds)
-                    .author(author)
-                    .fullText(fullText)
-                    .publishedFrom(publishedFrom)
+                    .keyword(req.getParameter("keyword"))
+                    .ingredients(splitIngredients(req.getParameter("ingredient")))
+                    .tagIds(toIntegers(req.getParameterValues("tagId")))
+                    .fullText(req.getParameter("fullText"))
+                    .publishedFrom(req.getParameter("publishedFrom"))
                     .status(status)
-                    .sortBy(sortBy != null ? sortBy : "DATE")
-                    .sortDir(sortDir != null ? sortDir : "DESC")
-                    .page(page)
+                    .author(req.getParameter("author"))
+                    .sortBy(req.getParameter("sortBy"))
+                    .sortDir(req.getParameter("sortDir"))
+                    .page(parsePage(req.getParameter("page")))
                     .build();
-
-            req.setAttribute("mode", "advanced".equals(mode) ? "advanced" : "simple");
             req.setAttribute("criteria", criteria);
-            req.setAttribute("availableTags", getAvailableTags());
 
-            if (req.getAttribute("error") == null) {
+            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, isStaff ? ScopeEnum.STAFF : ScopeEnum.PUBLIC, apiKey);
+            req.setAttribute("recipePage", recipePage);
 
-                    RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, apiKey);
-                    req.setAttribute("recipePage", recipePage);
-            }
+        } catch (IllegalArgumentException e) {
+            req.setAttribute("error", e.getMessage());
         } catch (Exception e) {
-            req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Impossible de charger les recettes.");
+            req.setAttribute("error", "Impossible de charger les recettes : " + e.getMessage());
         }
 
         req.getRequestDispatcher("/WEB-INF/views/explore-recipes.jsp").forward(req, resp);
@@ -99,41 +81,5 @@ public class ExploreRecipesServlet extends HttpServlet {
                 new Tag(2, "Plat"),
                 new Tag(3, "Dessert")
         );
-    }
-
-    private String trimToNull(String value) {
-        return (value == null || value.isBlank()) ? null : value.trim();
-    }
-
-    private List<String> parseIngredients(String[] rawValues) {
-        List<String> result = new ArrayList<>();
-        if (rawValues == null) {
-            return result;
-        }
-        for (String raw : rawValues) {
-            if (raw != null && !raw.isBlank()) {
-                Arrays.stream(raw.split(","))
-                        .map(String::trim)
-                        .filter(s -> !s.isEmpty())
-                        .forEach(result::add);
-            }
-        }
-        return result;
-    }
-
-    private List<Integer> parseTagIds(String[] rawValues) {
-        List<Integer> result = new ArrayList<>();
-        if (rawValues == null) {
-            return result;
-        }
-        for (String raw : rawValues) {
-            if (raw != null && !raw.isBlank()) {
-                try {
-                    result.add(Integer.parseInt(raw.trim()));
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        return result;
     }
 }

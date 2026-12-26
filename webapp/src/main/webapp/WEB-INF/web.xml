@@ -3,10 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
          version="6.1">
-    <error-page>
-        <error-code>403</error-code>
-        <location>/WEB-INF/views/errors/403.jsp</location>
-    </error-page>
+
     <!-- for connected user -->
     <filter>
         <filter-name>AuthFilter</filter-name>
@@ -16,7 +13,9 @@
         <filter-name>AuthFilter</filter-name>
         <url-pattern>/recipes/create</url-pattern>
         <url-pattern>/recipes/edit</url-pattern>
+        <url-pattern>/recipes/mine</url-pattern>
     </filter-mapping>
+
     <!-- so the user don't comme back to sign in log in  -->
     <filter>
         <filter-name>AlreadyLogFilter</filter-name>
@@ -27,6 +26,7 @@
         <url-pattern>/login</url-pattern>
         <url-pattern>/sign-in</url-pattern>
     </filter-mapping>
+
     <!-- page only for admin -->
     <filter>
         <filter-name>AdminRoleFilter</filter-name>
@@ -40,6 +40,7 @@
         <filter-name>AdminRoleFilter</filter-name>
         <url-pattern>/admin</url-pattern> <!-- add page for admin only -->
     </filter-mapping>
+
     <!-- page for modo and admin -->
     <filter>
         <filter-name>ModoRoleFilter</filter-name>
@@ -53,4 +54,10 @@
         <filter-name>ModoRoleFilter</filter-name>
         <url-pattern>/hello-servlet</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
+
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/errors/403.jsp</location>
+    </error-page>
+
 </web-app>

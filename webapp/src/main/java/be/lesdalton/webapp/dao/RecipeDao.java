@@ -6,7 +6,9 @@ import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.models.Recipe;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.models.RecipeSearchCriteria;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,6 +24,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -186,45 +189,64 @@ public class RecipeDao implements IRecipeDao {
         }
         return false;
     }
-  
+
     @Override
-    public RecipePage findRecipes(RecipeSearchCriteria criteria, String apiKey) throws IOException, InterruptedException, BackendException {
-        URI uri = buildSearchUri(criteria);
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String apiKey) throws BackendException {
+        try {
+            URI uri = buildSearchUri(endpoint, criteria, scope);
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Accept", "application/json")
+                    .GET();
 
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-                .uri(uri)
-                .header("Accept", "application/json")
-                .GET();
+            if (apiKey != null && !apiKey.isBlank()) {
+                requestBuilder.header("api-key", apiKey.trim());
+            }
 
-        if (apiKey != null && !apiKey.isBlank()) {
-            requestBuilder.header("api-key", apiKey.trim());
+            HttpResponse<String> response = httpClient.send(
+                    requestBuilder.build(),
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
+            );
+
+
+            // TODO: Be more accurate for the return of error messages
+            switch (response.statusCode()) {
+                case 200 -> { }
+                case 400 -> throw new BackendException(ErrorCode.INVALID_INPUT, extractError(response.body(), "Critères de recherche invalides."));
+                case 401, 403 -> throw new BackendException(ErrorCode.FORBIDDEN_OPERATION, extractError(response.body(), "Accès refusé."));
+                default -> throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la récupération des recettes (HTTP " + response.statusCode() + ").");
+            }
+
+            return objectMapper.readValue(response.body(), RecipePage.class);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "La requête vers l'API a été interrompue.", e);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new BackendException(
+                    ErrorCode.TECHNICAL_ERROR, "Impossible de contacter l'API de recettes"
+            );
         }
-
-        HttpResponse<String> response = httpClient.send(
-                requestBuilder.build(),
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
-        );
-
-        if (response.statusCode() != 200) {
-            throw new IllegalStateException("Erreur lors de la récupération des recettes (HTTP " + response.statusCode() + ").");
-        }
-
-        return objectMapper.readValue(response.body(), RecipePage.class);
     }
 
-    private URI buildSearchUri(RecipeSearchCriteria criteria) {
-        if (criteria == null) {
-            return URI.create(endpoint);
-        }
-
+    private URI buildSearchUri(String targetUrl, RecipeSearchCriteria criteria, ScopeEnum scope) {
         List<String> params = new ArrayList<>();
+        addParam(params, "scope", scope.name());
         addParam(params, "page", String.valueOf(criteria.getPage()));
         addParam(params, "keyword", criteria.getKeyword());
-        addParam(params, "author", criteria.getAuthor());
         addParam(params, "fullText", criteria.getFullText());
+        addParam(params, "author", criteria.getAuthor());
         addParam(params, "status", criteria.getStatus());
-        addParam(params, "sortBy", criteria.getSortBy().name());
-        addParam(params, "sortDir", criteria.getSortDir().name());
+
+        if (criteria.getSortBy() != null) {
+            addParam(params, "sortBy", criteria.getSortBy().name());
+        }
+
+        if (criteria.getSortDir() != null) {
+            addParam(params, "sortDir", criteria.getSortDir().name());
+        }
 
         if (criteria.getPublishedFrom() != null) {
             addParam(params, "publishedFrom", criteria.getPublishedFrom().toString());
@@ -244,7 +266,7 @@ public class RecipeDao implements IRecipeDao {
             }
         }
 
-        return URI.create(endpoint + "/find" + "?" + String.join("&", params));
+        return URI.create(targetUrl + "/explore" + "?" + String.join("&", params));
     }
 
     private void addParam(List<String> params, String key, String value) {
@@ -255,6 +277,15 @@ public class RecipeDao implements IRecipeDao {
 
     private String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private String extractError(String body, String fallback) {
+        try {
+            var node = objectMapper.readTree(body).get("error");
+            return node != null ? node.asText() : fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
     }
 
     @PreDestroy

@@ -17,5 +17,17 @@ CREATE OR REPLACE PACKAGE pkg_user AS
         p_is_created  OUT NUMBER
     );
 
+    FUNCTION is_staff (
+        p_email IN USERS.email%TYPE
+    ) RETURN BOOLEAN;
+
+    PROCEDURE assert_user_exists (
+        p_email IN USERS.email%TYPE
+    );
+
+    PROCEDURE assert_staff (
+        p_email IN USERS.email%TYPE
+    );
+
 END pkg_user;
 /

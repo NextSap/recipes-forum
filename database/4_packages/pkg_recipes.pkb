@@ -163,7 +163,7 @@ create or replace PACKAGE BODY pkg_recipes AS
         IF p_recipe_ids IS NULL OR p_recipe_ids.COUNT = 0 THEN
             RAISE_APPLICATION_ERROR(-20002, 'Aucune recette à mettre à jour');
         END IF;
-        
+
         -- TODO check whether p_moderator_email is a modo/admin or not using a User package procedure
 
         FORALL i IN 1 .. p_recipe_ids.COUNT
@@ -172,13 +172,13 @@ create or replace PACKAGE BODY pkg_recipes AS
                 publication_date = CASE WHEN p_new_status_id = 3 THEN SYSDATE ELSE publication_date END
             WHERE id_recipe = p_recipe_ids(i)
               AND LOWER(email) <> LOWER(p_moderator_email); -- TODO raise exception if email == p_admin_email ?
-              
+
     EXCEPTION
         WHEN OTHERS THEN
             -- TODO call logging system
             RAISE;
     END update_recipes_status;
-    
+
     PROCEDURE update_recipe(
         p_id_recipe IN NUMBER,
         p_name IN VARCHAR2,
@@ -304,11 +304,20 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_full_text IN VARCHAR2,
         p_published_from IN DATE,
         p_status IN VARCHAR2,
-        p_is_staff IN PLS_INTEGER
+        p_scope IN VARCHAR2,
+        p_requester_email IN VARCHAR2
     ) IS
     BEGIN
-        IF p_is_staff > 0 AND TRIM(p_status) IS NOT NULL THEN
-            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_status', UPPER(TRIM(p_status)));
+        IF p_scope = 'MINE' THEN
+            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_owner_email', UPPER(TRIM(p_requester_email)));
+        END IF;
+
+        IF p_scope IN ('MINE', 'STAFF') AND p_status IS NOT NULL THEN
+            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_status', p_status);
+        END IF;
+
+        IF p_scope = 'STAFF' AND p_status = 'TO_VALIDATE' THEN
+            DBMS_SQL.BIND_VARIABLE(p_cur, ':b_staff_email', UPPER(TRIM(p_requester_email)));
         END IF;
 
         IF TRIM(p_keyword) IS NOT NULL THEN
@@ -331,7 +340,7 @@ create or replace PACKAGE BODY pkg_recipes AS
                 END LOOP;
         END IF;
 
-        IF TRIM(p_author) IS NOT NULL THEN
+        IF p_scope <> 'MINE' AND TRIM(p_author) IS NOT NULL THEN
             DBMS_SQL.BIND_VARIABLE(p_cur, ':b_author', '%' || TRIM(p_author) || '%');
         END IF;
 
@@ -366,8 +375,9 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_full_text IN VARCHAR2 DEFAULT NULL,
         p_published_from IN DATE DEFAULT NULL,
         p_status IN VARCHAR2 DEFAULT NULL,
+        p_scope IN VARCHAR2 DEFAULT 'PUBLIC',
         p_requester_email IN VARCHAR2 DEFAULT NULL,
-        p_sort_by IN VARCHAR2 DEFAULT 'DATE',
+        p_sort_by IN VARCHAR2 DEFAULT 'PUBLICATION_DATE',
         p_sort_dir IN VARCHAR2 DEFAULT 'DESC',
         p_page IN NUMBER DEFAULT 1,
         p_recipes OUT SYS_REFCURSOR,
@@ -381,9 +391,11 @@ create or replace PACKAGE BODY pkg_recipes AS
         l_order_col VARCHAR2(80);
         l_order_dir VARCHAR2(20);
 
+        l_scope VARCHAR2(20) := NVL(UPPER(TRIM(p_scope)), 'PUBLIC');
+        l_status VARCHAR2(30) := UPPER(TRIM(p_status));
+
         l_page PLS_INTEGER;
         l_offset PLS_INTEGER;
-        l_is_staff PLS_INTEGER := 0;
         l_total NUMBER := 0;
 
         l_count_cur INTEGER;
@@ -398,8 +410,13 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- De combien de record, la requête peut sauter (pagination)
         l_offset := (l_page - 1) * c_page_size;
 
-        CASE UPPER(TRIM(NVL(p_sort_by, 'DATE')))
-            WHEN 'DATE' THEN l_order_col := 'r.publication_date';
+        IF l_scope NOT IN ('PUBLIC', 'MINE', 'STAFF') THEN
+            RAISE_APPLICATION_ERROR(-20045, 'Portée de recherche non autorisée.');
+        END IF;
+
+        CASE NVL(UPPER(TRIM(p_sort_by)), 'PUBLICATION_DATE')
+            WHEN 'PUBLICATION_DATE' THEN l_order_col := 'r.publication_date';
+            WHEN 'CREATION_DATE' THEN l_order_col := 'r.creation_date';
             WHEN 'TITLE' THEN l_order_col := 'r.name';
             WHEN 'AUTHOR' THEN l_order_col := 'u.lastname';
             WHEN 'VIEWS' THEN l_order_col := 'r.views_count';
@@ -409,46 +426,56 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         l_order_col := DBMS_ASSERT.QUALIFIED_SQL_NAME(l_order_col);
 
-        CASE UPPER(TRIM(NVL(p_sort_dir, 'DESC')))
+        CASE NVL(UPPER(TRIM(p_sort_dir)), 'DESC')
             WHEN 'ASC'  THEN l_order_dir := ' ASC NULLS LAST';
             WHEN 'DESC' THEN l_order_dir := ' DESC NULLS LAST';
             ELSE
                 RAISE_APPLICATION_ERROR(-20042, 'Sens de tri non autorisé.');
             END CASE;
 
-        IF TRIM(p_requester_email) IS NOT NULL THEN
-            SELECT COUNT(*)
-            INTO l_is_staff
-            FROM (
-                     SELECT email FROM MODERATOR     WHERE UPPER(email) = UPPER(TRIM(p_requester_email))
-                     UNION ALL
-                     SELECT email FROM ADMINISTRATOR WHERE UPPER(email) = UPPER(TRIM(p_requester_email))
-                 );
-        END IF;
-
         l_from_where := ' FROM RECIPE r'
             || ' JOIN STATUS s ON s.id_status = r.id_status'
             || ' JOIN USERS u  ON u.email = r.email';
 
-        -- Quand c'est Admin ou Modo
-        IF l_is_staff > 0 THEN
-            IF TRIM(p_status) IS NOT NULL THEN
-                IF UPPER(TRIM(p_status)) NOT IN ('TO_VALIDATE', 'PUBLISHED', 'REJECTED', 'ARCHIVED') THEN
-                    RAISE_APPLICATION_ERROR(-20043, 'Statut de filtre non autorisé.');
+        CASE l_scope
+            WHEN 'PUBLIC' THEN
+                IF l_status IS NOT NULL AND l_status <> 'PUBLISHED' THEN
+                    RAISE_APPLICATION_ERROR(-20043, 'Accès refusé aux recettes non publiées.');
                 END IF;
-                l_from_where := l_from_where || ' WHERE s.name = :b_status';
-            ELSE
-                -- Tous les statuts sauf brouillon
-                l_from_where := l_from_where || ' WHERE s.name <> ''DRAFT''';
-            END IF;
-        ELSE
-            -- Quand c'est un utilisateur normal ou non connecté
-            IF TRIM(p_status) IS NOT NULL AND UPPER(TRIM(p_status)) <> 'PUBLISHED' THEN
-                RAISE_APPLICATION_ERROR(-20043, 'Accès non autorisé à ce statut.');
-            END IF;
+                -- Si c'est un utilisateur connecté ou un visiteur, il ne voit que les publiées
+                l_from_where := l_from_where || ' WHERE s.name = ''PUBLISHED''';
 
-            l_from_where := l_from_where || ' WHERE s.name = ''PUBLISHED''';
-        END IF;
+            WHEN 'MINE' THEN
+                pkg_user.assert_user_exists(p_requester_email);
+                -- Si c'est un utilisateur connecté, il peut ne voit que ses propres recettes avec un statut précisé
+                l_from_where := l_from_where || ' WHERE UPPER(r.email) = UPPER(:b_owner_email)';
+
+                IF l_status IS NOT NULL THEN
+                    IF l_status NOT IN ('DRAFT', 'TO_VALIDATE', 'PUBLISHED', 'REJECTED', 'ARCHIVED') THEN
+                        RAISE_APPLICATION_ERROR(-20044, 'Statut de filtre non autorisé.');
+                    END IF;
+                    l_from_where := l_from_where || ' AND s.name = :b_status';
+                END IF;
+
+            WHEN 'STAFF' THEN
+                pkg_user.assert_staff(p_requester_email);
+
+                IF l_status IS NOT NULL THEN
+                    IF l_status NOT IN ('TO_VALIDATE', 'PUBLISHED', 'REJECTED', 'ARCHIVED') THEN
+                        RAISE_APPLICATION_ERROR(-20044, 'Statut de filtre non autorisé pour le staff.');
+                    END IF;
+                    -- Si c'est un modo ou un admin, il peut voir tous les statut sauf les brouillons
+                    l_from_where := l_from_where || ' WHERE s.name = :b_status';
+
+                    -- Si c'est un modo ou un admin, et qu'il veut voir les recettes à valider, il ne voit pas les siennes
+                    IF l_status = 'TO_VALIDATE' THEN
+                        l_from_where := l_from_where || ' AND UPPER(r.email) <> UPPER(:b_staff_email)';
+                    END IF;
+                ELSE
+                    -- Si c'est un modo ou un admin mais qu'aucun statut particulier n'est précisé, il peut voir tout sauf les brouillons
+                    l_from_where := l_from_where || ' WHERE s.name <> ''DRAFT''';
+                END IF;
+            END CASE;
 
         -- Pour le nom de la recette
         IF TRIM(p_keyword) IS NOT NULL THEN
@@ -486,7 +513,8 @@ create or replace PACKAGE BODY pkg_recipes AS
             END IF;
         END IF;
 
-        IF TRIM(p_author) IS NOT NULL THEN
+        -- Si l'utilisateur connecté est sur un autre onglet que 'Mes recettes', on peut rechercher l'auteur (email ou nom)
+        IF l_scope <> 'MINE' AND TRIM(p_author) IS NOT NULL THEN
             l_from_where := l_from_where
                 || ' AND (UPPER(u.firstname || '' '' || u.lastname) LIKE UPPER(:b_author)'
                 || ' OR UPPER(u.email) LIKE UPPER(:b_author))';
@@ -519,8 +547,9 @@ create or replace PACKAGE BODY pkg_recipes AS
                 p_author => p_author,
                 p_full_text => p_full_text,
                 p_published_from => p_published_from,
-                p_status => p_status,
-                p_is_staff => l_is_staff
+                p_status => l_status,
+                p_scope => l_scope,
+                p_requester_email => p_requester_email
         );
 
         -- Associe le type de retour du SELECT (colonne 1) à la variable p_total
@@ -541,12 +570,14 @@ create or replace PACKAGE BODY pkg_recipes AS
             || ' r.name,'
             || ' r.version,'
             || ' r.photo,'
+            || ' u.email as author_email,'
             || ' u.firstname,'
             || ' u.lastname,'
             || ' s.name AS status,'
             || ' r.views_count,'
+            || ' r.creation_date,'
             || ' r.publication_date,'
-            || 'pkg_recipes.get_recipe_tags(r.id_recipe) AS tags'
+            || ' pkg_recipes.get_recipe_tags(r.id_recipe) AS tags'
             || l_from_where
             || ' ORDER BY ' || l_order_col || l_order_dir || ', r.id_recipe DESC'
             || ' OFFSET :b_offset ROWS FETCH NEXT :b_limit ROWS ONLY';
@@ -562,8 +593,9 @@ create or replace PACKAGE BODY pkg_recipes AS
                 p_author => p_author,
                 p_full_text => p_full_text,
                 p_published_from => p_published_from,
-                p_status => p_status,
-                p_is_staff => l_is_staff
+                p_status => l_status,
+                p_scope => l_scope,
+                p_requester_email => p_requester_email
         );
 
         DBMS_SQL.BIND_VARIABLE(l_data_cur, ':b_offset', l_offset);
@@ -608,7 +640,7 @@ create or replace PACKAGE BODY pkg_recipes AS
             -- TODO call logging system
             RAISE;
     END increment_views;
-        
+
 
 END pkg_recipes;
 /
