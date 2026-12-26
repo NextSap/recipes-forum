@@ -14,7 +14,8 @@
     </filter>
     <filter-mapping>
         <filter-name>AuthFilter</filter-name>
-        <url-pattern>/recipes/*</url-pattern> <!-- add the url only for connected user this one is just for test -->
+        <url-pattern>/recipes/create</url-pattern>
+        <url-pattern>/recipes/edit</url-pattern>
     </filter-mapping>
     <!-- so the user don't comme back to sign in log in  -->
     <filter>

@@ -257,6 +257,7 @@ create or replace PACKAGE BODY pkg_recipes AS
             SELECT
                 r.id_recipe, r.name, r.description, r.creation_date,
                 r.publication_date, r.views_count, r.photo, r.version,
+                u.FIRSTNAME AS user_firstname, u.LASTNAME AS user_lastname,
                 s.id_status AS status_id, s.name AS status_name,
                 u.email AS user_email
             FROM recipe r
@@ -588,4 +589,26 @@ create or replace PACKAGE BODY pkg_recipes AS
             RAISE;
     END find_recipes;
 
+    PROCEDURE increment_views(
+        p_id_recipe IN  recipe.id_recipe%TYPE,
+        p_views     OUT recipe.views_count%TYPE
+    ) IS
+    BEGIN
+        UPDATE recipe r
+        SET r.views_count = r.views_count + 1
+        WHERE r.id_recipe = p_id_recipe
+          AND r.id_status = (SELECT s.id_status FROM status s WHERE s.name = 'PUBLISHED')
+        RETURNING r.views_count INTO p_views;
+
+        IF SQL%ROWCOUNT = 0 THEN
+            p_views := NULL;
+        END IF;
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- TODO call logging system
+            RAISE;
+    END increment_views;
+        
+
 END pkg_recipes;
+/

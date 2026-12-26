@@ -7,7 +7,9 @@ import be.lesdalton.models.RecipeSearchCriteria;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Optional;
 
 public interface IRecipeDao extends Dao<Integer, Recipe> {
     RecipePage findRecipes(RecipeSearchCriteria criteria, String authContext) throws IOException, InterruptedException, SQLException, BackendException;
+    Optional<Integer> incrementViews(int recipeId) throws BackendException;
 }
