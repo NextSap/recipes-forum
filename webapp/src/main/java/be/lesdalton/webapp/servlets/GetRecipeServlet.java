@@ -22,6 +22,7 @@ public class GetRecipeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
 
         String pathInfo = req.getPathInfo();
         if (pathInfo == null || !pathInfo.matches("/\\d+")) {
@@ -44,8 +45,9 @@ public class GetRecipeServlet extends HttpServlet {
         }
 
         boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
+        User user = (User) session.getAttribute("currentUser");
 
-        if (!published && !canSeeUnpublished(req, recipe)) {
+        if (!published && (user == null || !user.canSee(recipe))) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Cette recette est introuvable.");
             return;
         }
@@ -56,15 +58,5 @@ public class GetRecipeServlet extends HttpServlet {
 
         req.setAttribute("recipe", recipe);
         req.getRequestDispatcher("/WEB-INF/views/view-recipe.jsp").forward(req, resp);
-    }
-
-    // Only the author or a moderator/admin can see an unpublished recipe
-    private boolean canSeeUnpublished(HttpServletRequest req, Recipe recipe) {
-        HttpSession session = req.getSession(false);
-        if (session == null || !(session.getAttribute("currentUser") instanceof User user)) {
-            return false;
-        }
-        return user.isAuthorized("MODO")
-                || user.getEmail().equalsIgnoreCase(recipe.getUser().getEmail());
     }
 }
