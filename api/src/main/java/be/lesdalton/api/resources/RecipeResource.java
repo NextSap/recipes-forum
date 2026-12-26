@@ -214,4 +214,20 @@ public class RecipeResource {
     private Response error(Response.Status status, String message) {
         return Response.status(status).entity(Map.of("error", message)).build();
     }
+
+    @POST
+    @Path("/{id}/views")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response incrementViews(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+
+        if (recipe == null || !recipe.incrementViews(recipeDao)) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(Map.of("error", "Recette introuvable ou non publiée."))
+                    .build();
+        }
+
+        return Response.ok(Map.of("views", recipe.getViewsCount()))
+                .build();
+    }
 }

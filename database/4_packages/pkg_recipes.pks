@@ -75,5 +75,10 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_total OUT NUMBER
     );
 
+    PROCEDURE increment_views(
+        p_id_recipe IN  recipe.id_recipe%TYPE,
+        p_views OUT recipe.views_count%TYPE
+    );
+
 END pkg_recipes;
 /
