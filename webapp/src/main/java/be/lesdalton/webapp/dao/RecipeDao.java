@@ -168,7 +168,7 @@ public class RecipeDao implements IRecipeDao {
     }
 
     @Override
-    public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String apiKey) throws IOException, InterruptedException, BackendException {
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String apiKey) throws BackendException {
         try {
             URI uri = buildSearchUri(endpoint, criteria, scope);
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
@@ -197,8 +197,6 @@ public class RecipeDao implements IRecipeDao {
 
             return objectMapper.readValue(response.body(), RecipePage.class);
 
-        } catch (BackendException e) {
-            throw e;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "La requête vers l'API a été interrompue.", e);
