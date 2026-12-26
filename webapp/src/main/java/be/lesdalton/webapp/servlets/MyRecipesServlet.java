@@ -16,6 +16,8 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Locale;
 
+import static be.lesdalton.webapp.utils.Utils.parsePage;
+
 @WebServlet("/recipes/mine")
 public class MyRecipesServlet extends HttpServlet {
 
@@ -28,6 +30,8 @@ public class MyRecipesServlet extends HttpServlet {
         String status = req.getParameter("status");
         status = (status == null || status.isBlank()) ? "PUBLISHED" : status.trim().toUpperCase(Locale.ROOT);
 
+        String sortBy = "PUBLISHED".equals(status) ? "PUBLICATION_DATE" : "CREATION_DATE";
+
         req.setAttribute("selectedStatus", status);
         req.setAttribute("showStatusBadge", true);
         req.setAttribute("emptyMessage", switch (status) {
@@ -39,23 +43,11 @@ public class MyRecipesServlet extends HttpServlet {
         });
 
         try {
-            String sortBy = "PUBLISHED".equals(status) ? "PUBLICATION_DATE" : "CREATION_DATE";
-
-            int page = 1;
-            if (req.getParameter("page") != null && !req.getParameter("page").isBlank())
-            {
-                try {
-                    page = Integer.parseInt(req.getParameter("page").trim());
-                } catch (NumberFormatException e) {
-                    throw new IllegalArgumentException("Numéro de page invalide");
-                }
-            }
-
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .status(status)
                     .sortBy(sortBy)
                     .sortDir("DESC")
-                    .page(page)
+                    .page(parsePage(req.getParameter("page")))
                     .build();
 
             HttpSession session = req.getSession(false);
