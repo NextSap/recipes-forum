@@ -2,7 +2,7 @@
 <%@ page import="be.lesdalton.models.RecipeSearchCriteria" %>
 <%@ page import="be.lesdalton.models.Tag" %>
 <%@ page import="java.util.List" %>
-<%@ page import="be.lesdalton.webapp.utils.Utils" %>
+<%@ page import="be.lesdalton.webapp.utils.HtmlUtils" %>
 
 <%
 String ctx = request.getContextPath();
@@ -81,12 +81,12 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                 <label for="keyword" class="sr-only">Nom de la recette</label>
                 <input type="text" id="keyword" name="keyword" class="form-input"
                        placeholder="Nom de la recette (ex : Tarte aux pommes)..."
-                       value="<%= Utils.escapeHtml(keyword) %>">
+                       value="<%= HtmlUtils.escape(keyword) %>">
 
                 <label for="ingredient" class="sr-only">Ingrédients</label>
                 <input type="text" id="ingredient" name="ingredient" class="form-input"
                        placeholder="Ingrédients (ex : farine, pomme, sucre)"
-                       value="<%= Utils.escapeHtml(ingredientsInput) %>">
+                       value="<%= HtmlUtils.escape(ingredientsInput) %>">
 
                 <button type="submit" class="btn-primary">Rechercher</button>
             </div>
@@ -97,20 +97,20 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                     <label for="author" class="filter-label">Auteur</label>
                     <input type="text" id="author" name="author" class="form-input"
                            placeholder="Nom, prénom ou email..."
-                           value="<%= Utils.escapeHtml(author) %>">
+                           value="<%= HtmlUtils.escape(author) %>">
                 </div>
 
                 <div class="filter-group">
                     <label for="fullText" class="filter-label">Dans la description ou les étapes</label>
                     <input type="text" id="fullText" name="fullText" class="form-input"
                            placeholder="Mot-clé dans la préparation..."
-                           value="<%= Utils.escapeHtml(fullText) %>">
+                           value="<%= HtmlUtils.escape(fullText) %>">
                 </div>
 
                 <div class="filter-group">
                     <label for="publishedFrom" class="filter-label">Publiée à partir du</label>
                     <input type="date" id="publishedFrom" name="publishedFrom" class="form-input"
-                           value="<%= Utils.escapeHtml(publishedFrom) %>">
+                           value="<%= HtmlUtils.escape(publishedFrom) %>">
                 </div>
 
                 <div class="filter-group">
@@ -153,7 +153,7 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
                     %>
                         <label class="tag-pill <%= checked ? "is-checked" : "" %>">
                             <input type="checkbox" name="tagId" value="<%= tag.getId() %>" <%= checked ? "checked" : "" %>>
-                            <span><%= Utils.escapeHtml(tag.getName()) %></span>
+                            <span><%= HtmlUtils.escape(tag.getName()) %></span>
                         </label>
                     <% } %>
                 </div>

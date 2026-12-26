@@ -16,7 +16,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Locale;
 
-import static be.lesdalton.webapp.utils.Utils.parsePage;
+import static be.lesdalton.webapp.utils.ServletUtils.parsePage;
 
 @WebServlet("/recipes/mine")
 public class MyRecipesServlet extends HttpServlet {

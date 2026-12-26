@@ -3,7 +3,8 @@ package be.lesdalton.webapp.utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Utils {
+public class ServletUtils {
+
     public static int parsePage(String value) {
         if (value == null || value.isBlank()) return 1;
         try {
@@ -35,15 +36,5 @@ public class Utils {
             }
         }
         return result;
-    }
-
-    public static String escapeHtml(String value) {
-        if (value == null) return "";
-        return value
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#x27;");
     }
 }

@@ -11,12 +11,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import static be.lesdalton.webapp.utils.ServletUtils.parsePage;
+import static be.lesdalton.webapp.utils.ServletUtils.splitIngredients;
+import static be.lesdalton.webapp.utils.ServletUtils.toIntegers;
+
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
-import static be.lesdalton.webapp.utils.Utils.*;
 
 @WebServlet("/recipes/explore")
 public class ExploreRecipesServlet extends HttpServlet {
