@@ -4,14 +4,12 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import java.util.Base64;
+import java.util.*;
+
 import be.lesdalton.dao.IRecipeDao;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Recipe {
@@ -160,6 +158,12 @@ public class Recipe {
     // DAO methods
     public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, String authContext) throws InterruptedException, IOException, SQLException, BackendException {
         return recipeDao.findRecipes(criteria, authContext);
+    }
+
+    public boolean incrementViews(IRecipeDao dao) throws BackendException {
+        Optional<Integer> views = dao.incrementViews(id_recipe);
+        views.ifPresent(this::setViewsCount);
+        return views.isPresent();
     }
 
     // Utility methods

@@ -120,6 +120,8 @@ public class RecipeDao implements IRecipeDao {
 
                 User user = new User();
                 user.setEmail(rs.getString("user_email"));
+                user.setFirstname(rs.getString("user_firstname"));
+                user.setLastname(rs.getString("user_lastname"));
                 recipe.setUser(user);
 
                 recipe.setTags(new ArrayList<>());
@@ -294,6 +296,33 @@ public class RecipeDao implements IRecipeDao {
                             + "] pour le status '" + statusId + "' : " + e.getMessage()
             );
             throw new IllegalStateException("Échec de la recherche des recettes en base de données", e);
+        }
+    }
+
+    public Optional<Integer> incrementViews(int recipeId) throws BackendException {
+        String sql = "{ call PKG_RECIPES.INCREMENT_VIEWS(?, ?) }";
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement stmt = conn.prepareCall(sql)) {
+
+            stmt.setInt(1, recipeId);
+            stmt.registerOutParameter(2, Types.INTEGER);
+
+            stmt.execute();
+
+            int views = stmt.getInt(2);
+
+            if(stmt.wasNull()){
+                return Optional.empty();
+            }
+
+            return Optional.of(views);
+
+        } catch (SQLException e) {
+            System.err.println("RecipeDao.incrementViews - Erreur SQL [code="
+                    + e.getErrorCode() + "] " + e.getMessage());
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR,
+                    "Échec de la mise à jour du nombre de vues", e);
         }
     }
 
