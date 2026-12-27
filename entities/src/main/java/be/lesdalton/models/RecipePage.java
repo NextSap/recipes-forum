@@ -53,14 +53,6 @@ public class RecipePage {
         return (totalElements == 0) ? 0 : (int) Math.ceil((double) totalElements / DEFAULT_PAGE_SIZE);
     }
 
-    public boolean hasNext() {
-        return currentPage < getTotalPages();
-    }
-
-    public boolean hasPrevious() {
-        return currentPage > 1 && getTotalPages() > 0;
-    }
-
     public boolean isEmpty() {
         return recipes == null || recipes.isEmpty();
     }

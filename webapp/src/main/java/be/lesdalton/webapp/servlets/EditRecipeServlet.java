@@ -31,7 +31,7 @@ public class EditRecipeServlet extends HttpServlet {
         String idParam = req.getParameter("id");
 
         if (idParam == null || idParam.isBlank()) {
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
@@ -39,7 +39,7 @@ public class EditRecipeServlet extends HttpServlet {
         try {
             recipeId = Integer.parseInt(idParam);
         } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
@@ -52,7 +52,7 @@ public class EditRecipeServlet extends HttpServlet {
         User user = (User) session.getAttribute("currentUser");
         if (recipe == null || !recipe.getUser().getEmail().equals(user.getEmail())) {
             session.setAttribute("flashError", "Recette introuvable.");
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
@@ -95,7 +95,7 @@ public class EditRecipeServlet extends HttpServlet {
             boolean updated = recipeDao.update(recipe);
             if (updated) {
                 session.setAttribute("flashSuccess", "Recette mise à jour avec succès.");
-                resp.sendRedirect(req.getContextPath() + "/my-recipes");
+                resp.sendRedirect(req.getContextPath() + "/recipes/mine");
                 return;
             }
         } catch (BackendException e) {

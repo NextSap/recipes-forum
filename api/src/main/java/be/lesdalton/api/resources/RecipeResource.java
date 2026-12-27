@@ -3,6 +3,7 @@ package be.lesdalton.api.resources;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
@@ -155,9 +156,11 @@ public class RecipeResource {
     }
 
     @GET
-    @Path("/find")
+    @Path("/explore")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response findRecipes(
+    public Response findRecipes (
+            @HeaderParam("api-key") String apiKey,
+            @QueryParam("scope") @DefaultValue("PUBLIC") String scope,
             @QueryParam("keyword") String keyword,
             @QueryParam("ingredient") List<String> ingredients,
             @QueryParam("tagId") List<Integer> tagIds,
@@ -165,12 +168,21 @@ public class RecipeResource {
             @QueryParam("fullText") String fullText,
             @QueryParam("publishedFrom") String publishedFrom,
             @QueryParam("status") String status,
-            @QueryParam("sortBy") @DefaultValue("DATE") String sortBy,
-            @QueryParam("sortDir") @DefaultValue("DESC") String sortDir,
-            @QueryParam("page") @DefaultValue("1") int page,
-            @QueryParam("requesterEmail") String requesterEmail) {
+            @QueryParam("sortBy") String sortBy,
+            @QueryParam("sortDir") String sortDir,
+            @QueryParam("page") @DefaultValue("1") int page) {
         try {
-            // TODO: use the api key to find the requester email when it will be implemented
+            ScopeEnum scopeEnum = ScopeEnum.fromString(scope);
+
+            String requesterEmail = null;
+            if (scopeEnum != ScopeEnum.PUBLIC) {
+                // TODO: Replace by real email from the api key when it will be implemented
+                requesterEmail = "jean@test.be";
+                // requesterEmail = recipeDao.findEmailByApiKey(apiKey);
+                if (requesterEmail == null) {
+                    return error(Response.Status.UNAUTHORIZED, "Clé d'API absente ou invalide.");
+                }
+            }
 
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .keyword(keyword)
@@ -185,16 +197,22 @@ public class RecipeResource {
                     .page(page)
                     .build();
 
-            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, requesterEmail);
-            return Response.ok(recipePage).build();
+            RecipePage result = Recipe.findRecipes(recipeDao, criteria, scopeEnum, requesterEmail);
+            return Response.ok(result).build();
 
+        } catch (IllegalArgumentException e) {
+            return error(Response.Status.BAD_REQUEST, e.getMessage() != null ? e.getMessage() : "Paramètre invalide.");
         } catch (Exception e) {
-            // TODO: System of exception
-            e.printStackTrace();
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(Map.of("error", "Internal server error"))
-                    .build();
+            System.err.println("RecipeResource.findRecipes - " + e.getMessage());
+            return error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");
         }
+
+    }
+
+
+
+    private Response error(Response.Status status, String message) {
+        return Response.status(status).entity(Map.of("error", message)).build();
     }
 
     @POST
