@@ -158,7 +158,7 @@ public class RecipeResource {
     @GET
     @Path("/explore")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response findRecipes(
+    public Response findRecipes (
             @HeaderParam("api-key") String apiKey,
             @QueryParam("scope") @DefaultValue("PUBLIC") String scope,
             @QueryParam("keyword") String keyword,
@@ -202,12 +202,6 @@ public class RecipeResource {
 
         } catch (IllegalArgumentException e) {
             return error(Response.Status.BAD_REQUEST, e.getMessage() != null ? e.getMessage() : "Paramètre invalide.");
-        } catch (BackendException e) {
-            return switch (e.getErrorCode()) {
-                case INVALID_INPUT -> error(Response.Status.BAD_REQUEST, e.getMessage());
-                case FORBIDDEN_OPERATION -> error(Response.Status.FORBIDDEN, e.getMessage());
-                default -> error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");
-            };
         } catch (Exception e) {
             System.err.println("RecipeResource.findRecipes - " + e.getMessage());
             return error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");

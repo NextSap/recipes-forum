@@ -7,64 +7,7 @@
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="java.util.Base64" %>
 <%@ page import="java.util.Map" %>
-
-<%!
-private String escapeHtml(String value) {
-  if (value == null) return "";
-  return value
-    .replace("&", "&amp;")
-    .replace("<", "&lt;")
-    .replace(">", "&gt;")
-    .replace("\"", "&quot;")
-    .replace("'", "&#x27;");
-}
-
-private String formatStatusLabel(String status) {
-  if (status == null) return "";
-
-  return switch (status.toUpperCase()) {
-    case "DRAFT" -> "Brouillon";
-    case "TO_VALIDATE" -> "À valider";
-    case "PUBLISHED" -> "Publiée";
-    case "REJECTED" -> "Refusée";
-    case "ARCHIVED" -> "Archivée";
-    default -> status;
-  };
-}
-
-private String formatStatusCss(String status) {
-  if (status == null) return "";
-
-  return switch (status.toUpperCase()) {
-    case "DRAFT" -> "status-badge--draft";
-    case "TO_VALIDATE" -> "status-badge--pending";
-    case "PUBLISHED" -> "status-badge--published";
-    case "REJECTED" -> "status-badge--rejected";
-    case "ARCHIVED" -> "status-badge--archived";
-    default -> "";
-  };
-}
-
-private String buildPageUrl(String baseUrl, Map<String, String[]> params, int targetPage) {
-  StringBuilder sb = new StringBuilder(baseUrl).append('?');
-  if (params != null) {
-    for (Map.Entry<String, String[]> entry : params.entrySet()) {
-      String key = entry.getKey();
-      if ("page".equals(key) || entry.getValue() == null) continue;
-      for (String value : entry.getValue()) {
-        if (value != null && !value.isBlank()) {
-          sb.append(URLEncoder.encode(key, StandardCharsets.UTF_8))
-            .append('=')
-            .append(URLEncoder.encode(value.trim(), StandardCharsets.UTF_8))
-            .append('&');
-        }
-      }
-    }
-  }
-
-  return sb.append("page=").append(targetPage).toString();
-}
-%>
+<%@ page import="be.lesdalton.webapp.utils.HtmlUtils" %>
 
 <%
 String gridCtx = request.getContextPath();
@@ -86,7 +29,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
 %>
 
 <% if (error != null && !error.isBlank()) { %>
-  <p class="message message--error" role="alert"><%= escapeHtml(error) %></p>
+  <p class="message message--error" role="alert"><%= HtmlUtils.escape(error) %></p>
 <% } %>
 
 <% if (recipePage != null) { %>
@@ -103,8 +46,8 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
 
   <% if (recipePage.isEmpty()) { %>
     <div class="empty-state">
-      <h2 class="empty-state__title"><%= escapeHtml(emptyTitle) %></h2>
-      <p class="empty-state__text"><%= escapeHtml(emptyMessage) %></p>
+      <h2 class="empty-state__title"><%= HtmlUtils.escape(emptyTitle) %></h2>
+      <p class="empty-state__text"><%= HtmlUtils.escape(emptyMessage) %></p>
     </div>
   <% } else { %>
     <div class="recipe-grid">
@@ -126,7 +69,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
           <a href="<%= gridCtx %>/recipes/<%= recipe.getId() %>" class="recipe-card__link">
             <div class="recipe-card__photo">
               <% if (photoBase64 != null) { %>
-                <img src="data:image/jpeg;base64,<%= photoBase64 %>" alt="<%= escapeHtml(recipe.getName()) %>" class="recipe-card__img">
+                <img src="data:image/jpeg;base64,<%= photoBase64 %>" alt="<%= HtmlUtils.escape(recipe.getName()) %>" class="recipe-card__img">
               <% } else { %>
                 <div class="recipe-card__placeholder" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -139,8 +82,8 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
               <% } %>
 
               <% if (showStatusBadge && !statusRaw.isEmpty()) { %>
-                <span class="status-badge <%= formatStatusCss(statusRaw) %>">
-                  <%= escapeHtml(formatStatusLabel(statusRaw)) %>
+                <span class="status-badge <%= HtmlUtils.formatStatusCss(statusRaw) %>">
+                  <%= HtmlUtils.escape(HtmlUtils.formatStatusLabel(statusRaw)) %>
                 </span>
               <% } %>
             </div>
@@ -149,12 +92,12 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
               <% if (recipe.getTags() != null && !recipe.getTags().isEmpty()) { %>
                 <ul class="tag-list">
                   <% for (Tag tag : recipe.getTags()) { %>
-                    <li class="tag"><%= escapeHtml(tag.getName()) %></li>
+                    <li class="tag"><%= HtmlUtils.escape(tag.getName()) %></li>
                   <% } %>
                 </ul>
               <% } %>
 
-              <h2 class="recipe-card__title"><%= escapeHtml(recipe.getName()) %></h2>
+              <h2 class="recipe-card__title"><%= HtmlUtils.escape(recipe.getName()) %></h2>
 
               <% if (recipe.getPublicationDate() != null) { %>
                 <p class="recipe-card__date">Publiée le <%= dateFormat.format(recipe.getPublicationDate()) %></p>
@@ -163,7 +106,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
               <% } %>
 
               <div class="recipe-card__meta">
-                <span>Par <%= escapeHtml(authorName) %></span>
+                <span>Par <%= HtmlUtils.escape(authorName) %></span>
                 <span><%= recipe.getViewsCount() %> vue(s)</span>
               </div>
             </div>
@@ -178,7 +121,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
     %>
       <nav class="pagination" aria-label="Pagination">
       <% if (currentPage > 1) { %>
-        <a href="<%= escapeHtml(buildPageUrl(basePath, request.getParameterMap(), currentPage - 1)) %>" class="btn">&larr; Précédent</a>
+        <a href="<%= HtmlUtils.escape(HtmlUtils.buildPageUrl(basePath, request.getParameterMap(), currentPage - 1)) %>" class="btn">&larr; Précédent</a>
       <% } else { %>
         <span class="btn btn--disabled">&larr; Précédent</span>
       <% } %>
@@ -186,7 +129,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
       <span class="pagination__info"><%= currentPage %> / <%= totalPages %></span>
 
       <% if (currentPage < totalPages) { %>
-        <a href="<%= escapeHtml(buildPageUrl(basePath, request.getParameterMap(), currentPage + 1)) %>" class="btn">Suivant &rarr;</a>
+        <a href="<%= HtmlUtils.escape(HtmlUtils.buildPageUrl(basePath, request.getParameterMap(), currentPage + 1)) %>" class="btn">Suivant &rarr;</a>
       <% } else { %>
         <span class="btn btn--disabled">Suivant &rarr;</span>
       <% } %>

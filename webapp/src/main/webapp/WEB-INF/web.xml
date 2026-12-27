@@ -13,7 +13,6 @@
         <filter-name>AuthFilter</filter-name>
         <url-pattern>/recipes/create</url-pattern>
         <url-pattern>/recipes/edit</url-pattern>
-        <url-pattern>/recipes/edit/*</url-pattern>
         <url-pattern>/recipes/mine</url-pattern>
     </filter-mapping>
 
