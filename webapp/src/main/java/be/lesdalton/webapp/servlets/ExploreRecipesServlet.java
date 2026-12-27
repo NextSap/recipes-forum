@@ -17,7 +17,6 @@ import static be.lesdalton.webapp.utils.ServletUtils.splitIngredients;
 import static be.lesdalton.webapp.utils.ServletUtils.toIntegers;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 
 @WebServlet("/recipes/explore")
@@ -77,46 +76,5 @@ public class ExploreRecipesServlet extends HttpServlet {
         }
 
         req.getRequestDispatcher("/WEB-INF/views/explore-recipes.jsp").forward(req, resp);
-    }
-
-    private int parsePage(String value) {
-        if (value == null || value.isBlank()) return 1;
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Numéro de page invalide");
-        }
-    }
-
-    private List<String> splitIngredients(String raw) {
-        List<String> result = new ArrayList<>();
-        if (raw != null) {
-            for (String s : raw.split(",")) {
-                if (!s.isBlank()) result.add(s.trim());
-            }
-        }
-        return result;
-    }
-
-    private List<Integer> toIntegers(String[] raw) {
-        List<Integer> result = new ArrayList<>();
-        if (raw != null) {
-            for (String s : raw) {
-                try {
-                    result.add(Integer.parseInt(s.trim()));
-                } catch (NumberFormatException e) {
-                    throw new IllegalArgumentException("Identifiant de famille invalide");
-                }
-            }
-        }
-        return result;
-    }
-    private List<Tag> getAvailableTags() {
-        // TODO : Replace by real found tags
-        return List.of(
-                new Tag(1, "Entrée"),
-                new Tag(2, "Plat"),
-                new Tag(3, "Dessert")
-        );
     }
 }
