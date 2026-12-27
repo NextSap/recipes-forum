@@ -106,6 +106,12 @@ public class User {
         this.password = password;
     }
 
+    public boolean canSee(Recipe recipe) {
+        return this instanceof Modo || this instanceof Admin ||
+                this.getEmail().equals(recipe.getUser().getEmail()) ||
+                recipe.getStatus().getName().equals("PUBLISHED");
+    }
+
     // function
     public User auth(IUserDao<String, User> userDao, String password) throws BackendException {
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
