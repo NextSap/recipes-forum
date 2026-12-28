@@ -8,6 +8,7 @@
 <%@ page import="be.lesdalton.dto.RecipeProductDto" %>
 <%@ page import="be.lesdalton.dto.StepDto" %>
 <%@ page import="java.util.Comparator" %>
+<%@ page import="be.lesdalton.webapp.utils.HtmlUtils" %>
 
 <%
     Object tagsObject = request.getAttribute("tags");
@@ -113,7 +114,7 @@
                                     boolean selected = rp.getProductId() == product.getId();
                             %>
                             <option value="<%= product.getId() %>" <%= selected ? "selected" : "" %>>
-                                <%= product.getName() %>
+                                <%= HtmlUtils.escape(product.getName()) %>
                             </option>
                             <%
                                 }
@@ -152,14 +153,16 @@
                     </button>
                 </div>
 
-                <!-- New product in database -->
-                <div id="newProductForm" class="quick-add-box" style="display: none; margin-top: 12px;">
-                    <input type="text" id="newProductName" placeholder="Nom (ex: Farine d'épeautre)"/>
-                    <input type="text" id="newProductUnit" placeholder="Unité de mesure"/>
-                    <button type="button" form="newProductForm" class="btn-secondary">
+                <!-- New product in database (sent with fetch, see create-recipe.js) -->
+                <div id="newProductBox" class="quick-add-box" style="display: none; margin-top: 12px;"
+                     data-url="<%= contextPath %>/recipes/products">
+                    <input type="text" id="newProductName" maxlength="150" placeholder="Nom (ex: Farine d'épeautre)"
+                           onkeydown="if (event.key === 'Enter') { event.preventDefault(); createProduct(); }"/>
+                    <button type="button" id="newProductButton" class="btn-secondary" onclick="createProduct()">
                         Créer et sélectionner
                     </button>
                 </div>
+                <p id="newProductError" class="error-banner" style="display: none;"></p>
             </div>
 
             <!-- Steps -->
@@ -201,7 +204,7 @@
             for (Product product : products) {
         %>
         <option value="<%= product.getId() %>">
-            <%= product.getName() %>
+            <%= HtmlUtils.escape(product.getName()) %>
         </option>
         <%
             }
