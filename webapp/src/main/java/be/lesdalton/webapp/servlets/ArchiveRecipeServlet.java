@@ -39,7 +39,7 @@ public class ArchiveRecipeServlet extends HttpServlet {
             }
         }
 
-        req.setAttribute("flashMessage", flashMessage);
-        req.getRequestDispatcher("/recipes/explore").forward(req, resp);
+        req.getSession().setAttribute("flashMessage", flashMessage);
+        resp.sendRedirect(req.getContextPath() + "/recipes/explore");
     }
 }

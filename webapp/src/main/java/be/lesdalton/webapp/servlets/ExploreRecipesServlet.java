@@ -36,6 +36,11 @@ public class ExploreRecipesServlet extends HttpServlet {
         Object rawUser = (session != null) ? session.getAttribute("currentUser") : null;
         boolean isStaff = (rawUser instanceof User currentUser) && currentUser.isAuthorized("MODO");
 
+        if (session != null && session.getAttribute("flashMessage") != null) {
+            req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
+            session.removeAttribute("flashMessage");
+        }
+
         String rawStatus = req.getParameter("status");
         String status;
         if (isStaff) {
