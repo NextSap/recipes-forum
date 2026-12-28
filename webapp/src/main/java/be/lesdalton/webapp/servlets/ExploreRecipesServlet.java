@@ -3,6 +3,7 @@ package be.lesdalton.webapp.servlets;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.models.*;
 import be.lesdalton.webapp.dao.RecipeDao;
+import be.lesdalton.webapp.dao.TagDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,7 +17,6 @@ import static be.lesdalton.webapp.utils.ServletUtils.splitIngredients;
 import static be.lesdalton.webapp.utils.ServletUtils.toIntegers;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 
 @WebServlet("/recipes/explore")
@@ -24,6 +24,9 @@ public class ExploreRecipesServlet extends HttpServlet {
 
     @Inject
     private RecipeDao recipeDao;
+
+    @Inject
+    private TagDao tagDao;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -45,9 +48,10 @@ public class ExploreRecipesServlet extends HttpServlet {
 
         req.setAttribute("canFilterByStatus", isStaff);
         req.setAttribute("showStatusBadge", isStaff);
-        req.setAttribute("availableTags", getAvailableTags());
 
         try {
+            req.setAttribute("availableTags", Tag.findAll(tagDao));
+
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .keyword(req.getParameter("keyword"))
                     .ingredients(splitIngredients(req.getParameter("ingredient")))
@@ -72,14 +76,5 @@ public class ExploreRecipesServlet extends HttpServlet {
         }
 
         req.getRequestDispatcher("/WEB-INF/views/explore-recipes.jsp").forward(req, resp);
-    }
-
-    private List<Tag> getAvailableTags() {
-        // TODO : Replace by real found tags
-        return List.of(
-                new Tag(1, "Entrée"),
-                new Tag(2, "Plat"),
-                new Tag(3, "Dessert")
-        );
     }
 }
