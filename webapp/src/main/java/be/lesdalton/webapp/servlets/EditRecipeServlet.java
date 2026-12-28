@@ -76,8 +76,8 @@ public class EditRecipeServlet extends HttpServlet {
             req.setAttribute("stockUnits", StockUnit.findAll(stockUnitDao));
         } catch (BackendException e) {
             System.err.println("CreateRecipeServlet.doGet : " + e.getMessage());
-            if (req.getAttribute("error") == null) {
-                req.setAttribute("error", "Impossible de charger les données du formulaire.");
+            if (req.getAttribute("flashError") == null) {
+                req.setAttribute("flashError", "Impossible de charger les données du formulaire.");
             }
         }
 
@@ -123,36 +123,5 @@ public class EditRecipeServlet extends HttpServlet {
 
         session.setAttribute("flashError", "Impossible de modifier cette recette.");
         resp.sendRedirect(req.getContextPath() + "/recipes/edit?id=" + recipeId);
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Tag> getMockTags() {
-        return List.of(
-                new Tag(1, "Entrée"),
-                new Tag(2, "Plat"),
-                new Tag(3, "Dessert")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Product> getMockProducts() {
-        return List.of(
-                new Product(1, "Pain"),
-                new Product(2, "Soupe"),
-                new Product(3, "Lait"),
-                new Product(4, "Carotte"),
-                new Product(5, "Courgette")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<StockUnit> getMockStockUnits() {
-        return List.of(
-                new StockUnit(1, "g"),
-                new StockUnit(2, "kg"),
-                new StockUnit(3, "cl"),
-                new StockUnit(4, "ml"),
-                new StockUnit(5, "l")
-        );
     }
 }
