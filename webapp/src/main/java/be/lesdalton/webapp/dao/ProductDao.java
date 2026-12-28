@@ -62,8 +62,6 @@ public class ProductDao implements Dao<Integer, Product> {
 
             Product[] array = objectMapper.readValue(response.body(), Product[].class);
             return array != null ? Arrays.asList(array) : List.of();
-        } catch (BackendException e) {
-            throw e;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Requête interrompue.", e);
