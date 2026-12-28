@@ -3,6 +3,7 @@ package be.lesdalton.api.resources;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.dto.UpdateStatusRequestDto;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
@@ -117,15 +118,15 @@ public class RecipeResource {
     @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateStatus(List<Integer> recipeIds, int statusId) throws BackendException {
-        if (recipeIds == null || recipeIds.isEmpty())
+    public Response updateStatus(UpdateStatusRequestDto dto) throws BackendException {
+        if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
 
         String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
 
-        boolean success = recipeDao.updateStatus(recipeIds, moderatorEmail, statusId);
+        boolean success = recipeDao.updateStatus(dto.recipeIdList(), moderatorEmail, dto.statusId());
         if (success)
             return Response.status(Response.Status.OK).build();
 
