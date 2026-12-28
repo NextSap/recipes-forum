@@ -5,31 +5,33 @@
 <%@ page import="be.lesdalton.webapp.utils.HtmlUtils" %>
 
 <%
-String ctx = request.getContextPath();
+    String ctx = request.getContextPath();
 
-RecipeSearchCriteria criteria = (RecipeSearchCriteria) request.getAttribute("criteria");
-List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
+    RecipeSearchCriteria criteria = (RecipeSearchCriteria) request.getAttribute("criteria");
+    List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
 
-String keyword = (criteria != null && criteria.getKeyword() != null) ? criteria.getKeyword() : "";
-String author = (criteria != null && criteria.getAuthor() != null) ? criteria.getAuthor() : "";
-String fullText = (criteria != null && criteria.getFullText() != null) ? criteria.getFullText() : "";
-String publishedFrom = (criteria != null && criteria.getPublishedFrom() != null) ? criteria.getPublishedFrom().toString() : "";
-String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "";
-String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "";
-List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
-String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) ? String.join(", ", criteria.getIngredients()) : "";
-boolean canFilterByStatus = Boolean.TRUE.equals(request.getAttribute("canFilterByStatus"));
-String status = (criteria != null && criteria.getStatus() != null) ? criteria.getStatus() : "";
+    String flashMessage = (String) request.getAttribute("flashMessage");
 
-int activeAdvancedCount = 0;
-if (!author.isBlank()) activeAdvancedCount++;
-if (!fullText.isBlank()) activeAdvancedCount++;
-if (!publishedFrom.isBlank()) activeAdvancedCount++;
-if (canFilterByStatus && !status.isBlank()) activeAdvancedCount++;
-activeAdvancedCount += selectedTagIds.size();
+    String keyword = (criteria != null && criteria.getKeyword() != null) ? criteria.getKeyword() : "";
+    String author = (criteria != null && criteria.getAuthor() != null) ? criteria.getAuthor() : "";
+    String fullText = (criteria != null && criteria.getFullText() != null) ? criteria.getFullText() : "";
+    String publishedFrom = (criteria != null && criteria.getPublishedFrom() != null) ? criteria.getPublishedFrom().toString() : "";
+    String sortBy = (criteria != null && criteria.getSortBy() != null) ? criteria.getSortBy().name() : "";
+    String sortDir = (criteria != null && criteria.getSortDir() != null) ? criteria.getSortDir().name() : "";
+    List<Integer> selectedTagIds = (criteria != null && criteria.getTagIds() != null) ? criteria.getTagIds() : List.of();
+    String ingredientsInput = (criteria != null && criteria.getIngredients() != null && !criteria.getIngredients().isEmpty()) ? String.join(", ", criteria.getIngredients()) : "";
+    boolean canFilterByStatus = Boolean.TRUE.equals(request.getAttribute("canFilterByStatus"));
+    String status = (criteria != null && criteria.getStatus() != null) ? criteria.getStatus() : "";
 
-String modeParam = request.getParameter("mode");
-boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activeAdvancedCount > 0);
+    int activeAdvancedCount = 0;
+    if (!author.isBlank()) activeAdvancedCount++;
+    if (!fullText.isBlank()) activeAdvancedCount++;
+    if (!publishedFrom.isBlank()) activeAdvancedCount++;
+    if (canFilterByStatus && !status.isBlank()) activeAdvancedCount++;
+    activeAdvancedCount += selectedTagIds.size();
+
+    String modeParam = request.getParameter("mode");
+    boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activeAdvancedCount > 0);
 %>
 
 <!DOCTYPE html>
@@ -55,7 +57,8 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
     <section class="recipes-head">
         <p class="eyebrow">Catalogue</p>
         <h1 class="page-title">Explorer les recettes</h1>
-        <p class="explore-subtitle">Recherchez une recette par nom, par ingrédients ou affinez votre sélection avec les filtres avancés.</p>
+        <p class="explore-subtitle">Recherchez une recette par nom, par ingrédients ou affinez votre sélection avec les
+            filtres avancés.</p>
     </section>
 
     <form id="searchForm" method="get" action="<%= ctx %>/recipes/explore" class="search-form">
@@ -64,14 +67,16 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
 
             <div class="search-card__top">
                 <div class="mode-switch" role="group" aria-label="Mode de recherche">
-                    <button type="button" class="mode-switch__btn <%= !isAdvanced ? "is-active" : "" %>" data-mode="simple">
-                    Recherche simple
+                    <button type="button" class="mode-switch__btn <%= !isAdvanced ? "is-active" : "" %>"
+                            data-mode="simple">
+                        Recherche simple
                     </button>
-                    <button type="button" class="mode-switch__btn <%= isAdvanced ? "is-active" : "" %>" data-mode="advanced">
-                    Recherche avancée
-                    <% if (activeAdvancedCount > 0) { %>
-                    <span class="filter-count"><%= activeAdvancedCount %></span>
-                    <% } %>
+                    <button type="button" class="mode-switch__btn <%= isAdvanced ? "is-active" : "" %>"
+                            data-mode="advanced">
+                        Recherche avancée
+                        <% if (activeAdvancedCount > 0) { %>
+                        <span class="filter-count"><%= activeAdvancedCount %></span>
+                        <% } %>
                     </button>
                 </div>
                 <a href="<%= ctx %>/recipes/explore" class="reset-link">Réinitialiser les filtres</a>
@@ -92,76 +97,93 @@ boolean isAdvanced = "advanced".equals(modeParam) || (modeParam == null && activ
             </div>
 
             <div id="advancedFields" class="advanced-panel" <%= isAdvanced ? "" : "hidden" %>>
-            <div class="advanced-grid">
-                <div class="filter-group">
-                    <label for="author" class="filter-label">Auteur</label>
-                    <input type="text" id="author" name="author" class="form-input"
-                           placeholder="Nom, prénom ou email..."
-                           value="<%= HtmlUtils.escape(author) %>">
-                </div>
+                <div class="advanced-grid">
+                    <div class="filter-group">
+                        <label for="author" class="filter-label">Auteur</label>
+                        <input type="text" id="author" name="author" class="form-input"
+                               placeholder="Nom, prénom ou email..."
+                               value="<%= HtmlUtils.escape(author) %>">
+                    </div>
 
-                <div class="filter-group">
-                    <label for="fullText" class="filter-label">Dans la description ou les étapes</label>
-                    <input type="text" id="fullText" name="fullText" class="form-input"
-                           placeholder="Mot-clé dans la préparation..."
-                           value="<%= HtmlUtils.escape(fullText) %>">
-                </div>
+                    <div class="filter-group">
+                        <label for="fullText" class="filter-label">Dans la description ou les étapes</label>
+                        <input type="text" id="fullText" name="fullText" class="form-input"
+                               placeholder="Mot-clé dans la préparation..."
+                               value="<%= HtmlUtils.escape(fullText) %>">
+                    </div>
 
-                <div class="filter-group">
-                    <label for="publishedFrom" class="filter-label">Publiée à partir du</label>
-                    <input type="date" id="publishedFrom" name="publishedFrom" class="form-input"
-                           value="<%= HtmlUtils.escape(publishedFrom) %>">
-                </div>
+                    <div class="filter-group">
+                        <label for="publishedFrom" class="filter-label">Publiée à partir du</label>
+                        <input type="date" id="publishedFrom" name="publishedFrom" class="form-input"
+                               value="<%= HtmlUtils.escape(publishedFrom) %>">
+                    </div>
 
-                <div class="filter-group">
-                    <label for="sortBy" class="filter-label">Trier par</label>
-                    <div class="sort-pair">
-                        <select id="sortBy" name="sortBy" class="form-input">
-                            <option value="PUBLICATION_DATE" <%= "PUBLICATION_DATE".equals(sortBy) ? "selected" : "" %>>Date de publication</option>
-                            <option value="CREATION_DATE" <%= "CREATION_DATE".equals(sortBy) ? "selected" : "" %>>Date de création</option>
-                            <option value="VIEWS" <%= "VIEWS".equals(sortBy) ? "selected" : "" %>>Nombre de vues</option>
-                            <option value="TITLE" <%= "TITLE".equals(sortBy) ? "selected" : "" %>>Nom</option>
-                            <option value="AUTHOR" <%= "AUTHOR".equals(sortBy) ? "selected" : "" %>>Auteur</option>
-                        </select>
-                        <select id="sortDir" name="sortDir" class="form-input" aria-label="Sens de tri">
-                            <option value="DESC" <%= "DESC".equals(sortDir) ? "selected" : "" %>>Décroissant</option>
-                            <option value="ASC" <%= "ASC".equals(sortDir) ? "selected" : "" %>>Croissant</option>
+                    <div class="filter-group">
+                        <label for="sortBy" class="filter-label">Trier par</label>
+                        <div class="sort-pair">
+                            <select id="sortBy" name="sortBy" class="form-input">
+                                <option value="PUBLICATION_DATE" <%= "PUBLICATION_DATE".equals(sortBy) ? "selected" : "" %>>
+                                    Date de publication
+                                </option>
+                                <option value="CREATION_DATE" <%= "CREATION_DATE".equals(sortBy) ? "selected" : "" %>>
+                                    Date de création
+                                </option>
+                                <option value="VIEWS" <%= "VIEWS".equals(sortBy) ? "selected" : "" %>>Nombre de vues
+                                </option>
+                                <option value="TITLE" <%= "TITLE".equals(sortBy) ? "selected" : "" %>>Nom</option>
+                                <option value="AUTHOR" <%= "AUTHOR".equals(sortBy) ? "selected" : "" %>>Auteur</option>
+                            </select>
+                            <select id="sortDir" name="sortDir" class="form-input" aria-label="Sens de tri">
+                                <option value="DESC" <%= "DESC".equals(sortDir) ? "selected" : "" %>>Décroissant
+                                </option>
+                                <option value="ASC" <%= "ASC".equals(sortDir) ? "selected" : "" %>>Croissant</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <% if (canFilterByStatus) { %>
+                    <div class="filter-group">
+                        <label for="status" class="filter-label">Statut</label>
+                        <select id="status" name="status" class="form-input">
+                            <option value="" <%= status.isEmpty() ? "selected" : "" %>>Tous</option>
+                            <option value="PUBLISHED" <%= "PUBLISHED".equals(status) ? "selected" : "" %>>Publiées
+                            </option>
+                            <option value="TO_VALIDATE" <%= "TO_VALIDATE".equals(status) ? "selected" : "" %>>À
+                                valider
+                            </option>
+                            <option value="REJECTED" <%= "REJECTED".equals(status) ? "selected" : "" %>>Refusées
+                            </option>
+                            <option value="ARCHIVED" <%= "ARCHIVED".equals(status) ? "selected" : "" %>>Archivées
+                            </option>
                         </select>
                     </div>
+                    <% } %>
                 </div>
 
-                <% if (canFilterByStatus) { %>
-                <div class="filter-group">
-                    <label for="status" class="filter-label">Statut</label>
-                    <select id="status" name="status" class="form-input">
-                        <option value="" <%= status.isEmpty() ? "selected" : "" %>>Tous</option>
-                        <option value="PUBLISHED" <%= "PUBLISHED".equals(status) ? "selected" : "" %>>Publiées</option>
-                        <option value="TO_VALIDATE" <%= "TO_VALIDATE".equals(status) ? "selected" : "" %>>À valider</option>
-                        <option value="REJECTED" <%= "REJECTED".equals(status) ? "selected" : "" %>>Refusées</option>
-                        <option value="ARCHIVED" <%= "ARCHIVED".equals(status) ? "selected" : "" %>>Archivées</option>
-                    </select>
+                <% if (availableTags != null && !availableTags.isEmpty()) { %>
+                <div class="filter-group filter-group--tags">
+                    <span class="filter-label">Familles</span>
+                    <div class="tags-pills">
+                        <% for (Tag tag : availableTags) {
+                            boolean checked = selectedTagIds.contains(tag.getId());
+                        %>
+                        <label class="tag-pill <%= checked ? "is-checked" : "" %>">
+                            <input type="checkbox" name="tagId"
+                                   value="<%= tag.getId() %>" <%= checked ? "checked" : "" %>>
+                            <span><%= HtmlUtils.escape(tag.getName()) %></span>
+                        </label>
+                        <% } %>
+                    </div>
                 </div>
                 <% } %>
             </div>
-
-            <% if (availableTags != null && !availableTags.isEmpty()) { %>
-            <div class="filter-group filter-group--tags">
-                <span class="filter-label">Familles</span>
-                <div class="tags-pills">
-                    <% for (Tag tag : availableTags) {
-                        boolean checked = selectedTagIds.contains(tag.getId());
-                    %>
-                        <label class="tag-pill <%= checked ? "is-checked" : "" %>">
-                            <input type="checkbox" name="tagId" value="<%= tag.getId() %>" <%= checked ? "checked" : "" %>>
-                            <span><%= HtmlUtils.escape(tag.getName()) %></span>
-                        </label>
-                    <% } %>
-                </div>
-            </div>
-            <% } %>
-            </div>
         </section>
     </form>
+
+    <% if (flashMessage != null && !flashMessage.isBlank()) { %>
+    <p class="message"><%= flashMessage %>
+    </p>
+    <% } %>
 
     <jsp:include page="/WEB-INF/views/partials/recipes-grid.jsp"/>
 </main>
