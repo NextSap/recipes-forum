@@ -43,6 +43,7 @@ RecipeSearchCriteria criteria = (RecipeSearchCriteria) request.getAttribute("cri
 RecipePage recipePage = (RecipePage) request.getAttribute("recipePage");
 List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
     String error = (String) request.getAttribute("error");
+    String flashMessage = (String) request.getAttribute("flashMessage");
 
     boolean isLoggedIn = (session != null && session.getAttribute("apiKey") != null);
 
@@ -226,6 +227,9 @@ List<Tag> availableTags = (List<Tag>) request.getAttribute("availableTags");
                     </div>
                 </form>
             </section>
+            <% if (flashMessage != null && !flashMessage.isBlank()) { %>
+            <p class="message"><%= flashMessage %></p>
+            <% } %>
 
             <% if (error != null && !error.isBlank()) { %>
             <p class="message message--error" role="alert"><%= error %></p>
