@@ -50,7 +50,7 @@
 <body>
 
 <div class="container">
-    <a href="<%= contextPath %>/my-recipes" class="back-link">
+    <a href="<%= contextPath %>/recipes/mine" class="back-link">
         &larr; Mes recettes
     </a>
 

@@ -3,6 +3,7 @@ package be.lesdalton.api.dao;
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCardDto;
 import be.lesdalton.dto.RecipePageDto;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.*;
@@ -553,10 +554,11 @@ public class RecipeDao implements IRecipeDao {
 
     // TODO: Exception threw will be managed later
     @Override
-    public RecipePage findRecipes(RecipeSearchCriteria criteria, String requesterEmail) throws BackendException {
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String requesterEmail) throws BackendException {
         criteria = (criteria != null) ? criteria : RecipeSearchCriteria.empty();
+        scope = (scope != null) ? scope : ScopeEnum.PUBLIC;
 
-        String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+        String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
         Array ingArray = null;
         Array tagArray = null;
@@ -592,26 +594,37 @@ public class RecipeDao implements IRecipeDao {
             }
 
             cs.setString(7, criteria.getStatus());
+            cs.setString(8, scope.name());
 
             if (requesterEmail != null && !requesterEmail.trim().isBlank()) {
-                cs.setString(8, requesterEmail);
+                cs.setString(9, requesterEmail);
             } else {
-                cs.setNull(8, Types.VARCHAR);
+                cs.setNull(9, Types.VARCHAR);
             }
 
-            cs.setString(9, criteria.getSortBy().name());
-            cs.setString(10, criteria.getSortDir().name());
-            cs.setInt(11, criteria.getPage());
+            if (criteria.getSortBy() != null) {
+                cs.setString(10, criteria.getSortBy().name());
+            } else {
+                cs.setNull(10, Types.VARCHAR);
+            }
 
-            cs.registerOutParameter(12, Types.REF_CURSOR);
-            cs.registerOutParameter(13, Types.NUMERIC);
+            if (criteria.getSortDir() != null) {
+                cs.setString(11, criteria.getSortDir().name());
+            } else {
+                cs.setNull(11, Types.VARCHAR);
+            }
+
+            cs.setInt(12, criteria.getPage());
+
+            cs.registerOutParameter(13, Types.REF_CURSOR);
+            cs.registerOutParameter(14, Types.NUMERIC);
 
             cs.execute();
 
-            int total = cs.getInt(13);
+            int total = cs.getInt(14);
             List<Recipe> recipes = new ArrayList<>();
 
-            try (ResultSet rs = cs.getObject(12, ResultSet.class)) {
+            try (ResultSet rs = cs.getObject(13, ResultSet.class)) {
                 if (rs != null) {
                     while (rs.next()) {
                         recipes.add(mapRowToSummaryRecipe(rs));
@@ -621,7 +634,7 @@ public class RecipeDao implements IRecipeDao {
 
             return new RecipePage(criteria.getPage(), total, recipes);
         } catch (SQLException e) {
-            throw toBackendException(e, "Erreur lors de la recherche des recettes.");
+            throw toBackendException(e, "Erreur Oracle lors de la recherche des recettes.");
         } finally {
             freeQuietly(ingArray, "ingArray");
             freeQuietly(tagArray, "tagArray");
@@ -632,24 +645,24 @@ public class RecipeDao implements IRecipeDao {
         Recipe recipe = new Recipe();
         recipe.setId(rs.getInt("id_recipe"));
         recipe.setName(rs.getString("name"));
+        recipe.setStatus(new Status(rs.getString("status")));
+        recipe.setViewsCount(rs.getInt("views_count"));
+        recipe.setVersion(rs.getInt("version")); // For the features 'view recipes to validate' and 'view my recipes'
+        recipe.setCreationDate(rs.getDate("creation_date"));
+        recipe.setPublicationDate(rs.getDate("publication_date"));
+
         Blob photoBlob = rs.getBlob("photo");
         if (photoBlob != null) {
-            byte[] photoBytes = photoBlob.getBytes(1, (int) photoBlob.length());
-            recipe.setPhoto(photoBytes);
+            recipe.setPhoto(photoBlob.getBytes(1, (int) photoBlob.length()));
             photoBlob.free();
         }
+
+        recipe.setTagsFromRaw(rs.getString("tags"));
 
         User author = new User();
         author.setFirstname(rs.getString("firstname"));
         author.setLastname(rs.getString("lastname"));
         recipe.setUser(author);
-
-        recipe.setStatus(new Status(rs.getString("status")));
-        recipe.setViewsCount(rs.getInt("views_count"));
-        recipe.setVersion(rs.getInt("version")); // For the feature 'view recipes to validate'
-        recipe.setPublicationDate(rs.getDate("publication_date"));
-
-        recipe.setTagsFromRaw(rs.getString("tags"));
 
         return recipe;
     }
