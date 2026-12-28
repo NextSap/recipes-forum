@@ -3,10 +3,12 @@ package be.lesdalton.webapp.servlets;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipeProductDto;
 import be.lesdalton.dto.StepDto;
+import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.Product;
 import be.lesdalton.models.StockUnit;
 import be.lesdalton.models.Tag;
 import be.lesdalton.models.User;
+import be.lesdalton.webapp.dao.ProductDao;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -32,6 +34,9 @@ public class CreateRecipeServlet extends HttpServlet {
     @Inject
     private RecipeDao recipeDao;
 
+    @Inject
+    private ProductDao productDao;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
@@ -41,9 +46,14 @@ public class CreateRecipeServlet extends HttpServlet {
             session.removeAttribute("error");
         }
 
-        // TODO: Replace hard coded tags, products and stockUnits lists by call api when implemented
+        // TODO: Replace hard coded tags and stockUnits lists by call api when implemented
         req.setAttribute("tags", getMockTags());
-        req.setAttribute("products", getMockProducts());
+        try {
+            req.setAttribute("products", Product.findAll(productDao));
+        } catch (BackendException e) {
+            req.setAttribute("products", List.of());
+            req.setAttribute("error", "Impossible de charger la liste des ingrédients.");
+        }
         req.setAttribute("stockUnits", getMockStockUnits());
 
         req.getRequestDispatcher("/WEB-INF/views/create-recipe.jsp").forward(req, resp);
@@ -130,17 +140,6 @@ public class CreateRecipeServlet extends HttpServlet {
                 new Tag(1, "Entrée"),
                 new Tag(2, "Plat"),
                 new Tag(3, "Dessert")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Product> getMockProducts() {
-        return List.of(
-                new Product(1, "Pain"),
-                new Product(2, "Soupe"),
-                new Product(3, "Lait"),
-                new Product(4, "Carotte"),
-                new Product(5, "Courgette")
         );
     }
 
