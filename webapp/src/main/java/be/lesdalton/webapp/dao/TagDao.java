@@ -60,10 +60,8 @@ public class TagDao implements Dao<Integer, Tag> {
                 );
             }
 
-            Tag[] array = objectMapper.readValue(response.body(), Tag[].class);
-            return array != null ? Arrays.asList(array) : List.of();
-        } catch (BackendException e) {
-            throw e;
+            List<Tag> tagList = objectMapper.readerForListOf(Tag.class).readValue(response.body());
+            return tagList != null ? tagList : List.of();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Requête interrompue.", e);
