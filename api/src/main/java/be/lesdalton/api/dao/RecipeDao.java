@@ -46,9 +46,7 @@ public class RecipeDao implements IRecipeDao {
                 statement.setString(3, moderatorEmail);
 
                 statement.execute();
-                connection.commit();
                 return true;
-
             } catch (SQLException sqlException) {
                 try {
                     connection.rollback();
