@@ -3,7 +3,10 @@ package be.lesdalton.webapp.servlets;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
+import be.lesdalton.webapp.dao.ProductDao;
 import be.lesdalton.webapp.dao.RecipeDao;
+import be.lesdalton.webapp.dao.StockUnitDao;
+import be.lesdalton.webapp.dao.TagDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -24,6 +27,15 @@ public class EditRecipeServlet extends HttpServlet {
 
     @Inject
     private RecipeDao recipeDao;
+
+    @Inject
+    private TagDao tagDao;
+
+    @Inject
+    private ProductDao productDao;
+
+    @Inject
+    private StockUnitDao stockUnitDao;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -57,9 +69,17 @@ public class EditRecipeServlet extends HttpServlet {
         }
 
         req.setAttribute("recipe", recipe);
-        req.setAttribute("tags", getMockTags());         // TODO: appel API
-        req.setAttribute("products", getMockProducts()); // TODO: appel API
-        req.setAttribute("stockUnits", getMockStockUnits()); // TODO: appel API
+
+        try {
+            req.setAttribute("tags", Tag.findAll(tagDao));
+            req.setAttribute("products", Product.findAll(productDao));
+            req.setAttribute("stockUnits", StockUnit.findAll(stockUnitDao));
+        } catch (BackendException e) {
+            System.err.println("CreateRecipeServlet.doGet : " + e.getMessage());
+            if (req.getAttribute("error") == null) {
+                req.setAttribute("error", "Impossible de charger les données du formulaire.");
+            }
+        }
 
         req.getRequestDispatcher("/WEB-INF/views/edit-recipe.jsp").forward(req, resp);
     }
