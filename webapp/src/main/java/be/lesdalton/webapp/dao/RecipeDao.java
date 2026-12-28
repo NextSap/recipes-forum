@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -171,12 +172,12 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public boolean validateRecipes(List<Integer> recipeIdList) {
+    public boolean updateStatus(List<Integer> recipeIdList, int statusId) {
         try {
-            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+            String jsonPayload = objectMapper.writeValueAsString(Map.of("recipeIdList", recipeIdList, "statusId", statusId));
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/validate"))
+                    .uri(URI.create(endpoint + "/updateStatus"))
                     .header("Content-Type", "application/json")
                     .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
