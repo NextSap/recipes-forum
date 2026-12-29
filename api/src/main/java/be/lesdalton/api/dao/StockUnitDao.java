@@ -27,9 +27,7 @@ public class StockUnitDao implements Dao<Integer, StockUnit> {
             try (ResultSet rs = cs.getObject(1, ResultSet.class)) {
                 if (rs != null) {
                     while (rs.next()) {
-                        StockUnit stockUnit = new StockUnit();
-                        stockUnit.setId(rs.getInt("id_unit"));
-                        stockUnit.setUnitReference(rs.getString("unit_reference"));
+                        StockUnit stockUnit = new StockUnit(rs.getInt("id_unit"), rs.getString("unit_reference"));
                         stockUnits.add(stockUnit);
                     }
                 }

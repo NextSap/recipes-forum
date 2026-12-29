@@ -141,19 +141,10 @@ public class RecipeDao implements IRecipeDao {
             // RecipeProducts
             try (ResultSet rsProds = stmt.getObject(4, ResultSet.class)) {
                 while (rsProds.next()) {
-                    Product product = new Product();
-                    product.setId(rsProds.getInt("product_id"));
-                    product.setName(rsProds.getString("product_name"));
+                    Product product = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                    StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                    StockUnit unit = new StockUnit();
-                    unit.setId(rsProds.getInt("unit_id"));
-                    unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                    RecipeProduct recipeProduct = new RecipeProduct();
-                    recipeProduct.setProduct(product);
-                    recipeProduct.setStockUnit(unit);
-                    recipeProduct.setQuantity(rsProds.getDouble("quantity"));
-
+                    RecipeProduct recipeProduct = new RecipeProduct(product, unit, rsProds.getDouble("quantity"));
                     recipe.getRecipeProducts().add(recipeProduct);
                 }
             }
@@ -257,18 +248,10 @@ public class RecipeDao implements IRecipeDao {
                 while (rsProds.next()) {
                     Recipe r = recipeMap.get(rsProds.getInt("id_recipe"));
                     if (r != null) {
-                        Product p = new Product();
-                        p.setId(rsProds.getInt("product_id"));
-                        p.setName(rsProds.getString("product_name"));
+                        Product p = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                        StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                        StockUnit unit = new StockUnit();
-                        unit.setId(rsProds.getInt("unit_id"));
-                        unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                        RecipeProduct rp = new RecipeProduct();
-                        rp.setProduct(p);
-                        rp.setStockUnit(unit);
-                        rp.setQuantity(rsProds.getDouble("quantity"));
+                        RecipeProduct rp = new RecipeProduct(p, unit, rsProds.getDouble("quantity"));
 
                         r.getRecipeProducts().add(rp);
                     }
