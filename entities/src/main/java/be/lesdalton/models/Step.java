@@ -11,6 +11,22 @@ public class Step {
     public Step() {
     }
 
+    public int getId() {
+        return id_step;
+    }
+
+    public void setId_step(int id_step) {
+        this.id_step = id_step;
+    }
+
+    public int getOrder_number() {
+        return order_number;
+    }
+
+    public void setOrder_number(int order_number) {
+        this.order_number = order_number;
+    }
+
     public int getOrderNumber() {
         return order_number;
     }
