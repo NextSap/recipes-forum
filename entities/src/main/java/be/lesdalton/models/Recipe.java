@@ -4,14 +4,14 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.exception.BackendException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import java.util.Base64;
+import java.util.*;
+
 import be.lesdalton.dao.IRecipeDao;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Recipe {
@@ -182,5 +182,29 @@ public class Recipe {
                     return tag;
                 })
                 .toList();
+    }
+    public Map<Integer, RecipeProduct> pickProductMapByIndices(List<Integer> indices) {
+        return pickMapByIndices(this.recipeProducts, indices);
+    }
+
+    public Map<Integer, Step> pickStepMapByIndices(List<Integer> indices) {
+        return pickMapByIndices(this.steps, indices);
+    }
+
+    private static <T> Map<Integer, T> pickMapByIndices(List<T> source, List<Integer> indices) {
+        if (source == null || source.isEmpty() || indices == null || indices.isEmpty()) {
+            return Map.of();
+        }
+
+        int size = source.size();
+        Map<Integer, T> result = new LinkedHashMap<>();
+
+        for (Integer idx : indices) {
+            if (idx != null && idx >= 0 && idx < size) {
+                result.putIfAbsent(idx, source.get(idx));
+            }
+        }
+
+        return result;
     }
 }
