@@ -27,9 +27,7 @@ public class ProductDao implements Dao<Integer, Product> {
             try (ResultSet rs = cs.getObject(1, ResultSet.class)) {
                 if (rs != null) {
                     while (rs.next()) {
-                        Product product = new Product();
-                        product.setId(rs.getInt("id_product"));
-                        product.setName(rs.getString("name"));
+                        Product product = new Product(rs.getInt("id_product"), rs.getString("name"));
                         products.add(product);
                     }
                 }

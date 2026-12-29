@@ -14,6 +14,10 @@ public class Product {
     public Product() {
     }
 
+    public Product(int id_product) {
+        this.id_product = id_product;
+    }
+
     public Product(int id_product, String name) {
         this.id_product = id_product;
         this.name = name;

@@ -14,6 +14,10 @@ public class StockUnit {
     public StockUnit() {
     }
 
+    public StockUnit(int id_unit) {
+        this.id_unit = id_unit;
+    }
+
     public StockUnit(int id_unit, String unit_reference) {
         this.id_unit = id_unit;
         this.unit_reference = unit_reference;
