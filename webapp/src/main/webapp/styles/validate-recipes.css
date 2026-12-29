@@ -270,3 +270,8 @@ body {
     color: green;
     border: 1px solid darkgreen;
 }
+.status-note{
+    color: green;
+    display: flex;
+    align-content: center;
+}
