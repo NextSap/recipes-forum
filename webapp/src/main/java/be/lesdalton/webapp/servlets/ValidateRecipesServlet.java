@@ -12,11 +12,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 @WebServlet("/modo/recipes")
 public class ValidateRecipesServlet extends HttpServlet {
+    private static final String MODO_SELECTIONS_KEY = "modo_selections";
+
 
     @Inject
     private RecipeDao recipeDao;
@@ -25,9 +26,24 @@ public class ValidateRecipesServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
 
-        if (session.getAttribute("flashMessage") != null) {
+        if (session!= null && session.getAttribute("flashMessage") != null) {
             req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
             session.removeAttribute("flashMessage");
+        }
+        if(session != null && session.getAttribute(MODO_SELECTIONS_KEY) != null )
+        {
+            Set<Integer> recipeSeenIds = Set.of();
+            Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
+            if (rawSelections instanceof Map<?, ?> rawMap) {
+                Set<Integer> ids = new HashSet<>();
+                for (Object key : rawMap.keySet()) {
+                    if (key instanceof Integer recipeId) {
+                        ids.add(recipeId);
+                    }
+                }
+                recipeSeenIds = ids;
+            }
+            req.setAttribute("recipeSeenIds", recipeSeenIds);
         }
 
         List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);

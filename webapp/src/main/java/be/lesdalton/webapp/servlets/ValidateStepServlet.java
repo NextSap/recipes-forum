@@ -1,5 +1,6 @@
 package be.lesdalton.webapp.servlets;
 
+import be.lesdalton.models.ModerationSelection;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipeProduct;
 import be.lesdalton.models.Step;
@@ -16,8 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+
 
 
 @WebServlet("/modo/recipes/steps")
@@ -25,6 +25,7 @@ public class ValidateStepServlet extends HttpServlet {
     private static final Logger LOG = LoggerFactory.getLogger(ValidateStepServlet.class);
     private static final String VIEW_PATH = "/WEB-INF/views/validate-step.jsp";
     private static final String SESSION_KEY = "modo_recipe";
+    private static final String MODO_SELECTIONS_KEY = "modo_selections";
 
     @Inject
     private RecipeDao recipeDao;
@@ -56,23 +57,56 @@ public class ValidateStepServlet extends HttpServlet {
         HttpSession session = req.getSession(true);
         session.setAttribute(SESSION_KEY, recipe);
 
+        Set<Integer> selectedProductIds = new HashSet<>();
+        Set<Integer> selectedStepIds = new HashSet<>();
+
+        Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
+        if (rawSelections instanceof Map<?, ?> rawMap) {
+            Object rawSelection = rawMap.get(id);
+            if (rawSelection instanceof ModerationSelection selection) {
+                Map<Integer, RecipeProduct> invalidProducts = selection.invalidProducts();
+                if (invalidProducts != null) {
+                    selectedProductIds.addAll(invalidProducts.keySet());
+                }
+
+                Map<Integer, Step> invalidSteps = selection.invalidSteps();
+                if (invalidSteps != null) {
+                    selectedStepIds.addAll(invalidSteps.keySet());
+                }
+            }
+        }
+
         req.setAttribute("recipe", recipe);
+        req.setAttribute("selectedProductIds", selectedProductIds);
+        req.setAttribute("selectedStepIds", selectedStepIds);
         req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        List<Integer> ingredientValues = parseIntList(req.getParameterValues("validatedIngredients"));
-        List<Integer> stepValues = parseIntList(req.getParameterValues("validatedSteps"));
+        String action = req.getParameter("action");
+        List<Integer> ingredientValues = parseIntList(req.getParameterValues("inValidIngredients"));
+        List<Integer> stepValues = parseIntList(req.getParameterValues("inValidSteps"));
 
         HttpSession session = req.getSession(false);
-
         Recipe recipe = (session != null) ? (Recipe) session.getAttribute(SESSION_KEY) : null;
 
         if (recipe == null) {
-            req.setAttribute("error", "Un problème est survenu 1");
+            LOG.error("La recette en session vaut null");
+            req.setAttribute("error", "Un problème est survenu");
             req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
+            return;
+        }
+        if ("clear".equals(action)) {
+            Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
+            if (rawSelections instanceof Map<?, ?> rawMap) {
+                rawMap.remove(recipe.getId());
+            }
+
+            session.removeAttribute(SESSION_KEY);
+            session.setAttribute("modo_flash_success", "Sélection effacée pour la recette #" + recipe.getId());
+            resp.sendRedirect(req.getContextPath() + "/modo/recipes");
             return;
         }
 
@@ -82,23 +116,29 @@ public class ValidateStepServlet extends HttpServlet {
             req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
             return;
         }
-        List<RecipeProduct> products =  pickByIndices(recipe.getRecipeProducts(), ingredientValues);
-        List<Step> steps =  pickByIndices(recipe.getSteps(), stepValues);
 
-        boolean isRefused = recipe.refuseRecipeElements(products, steps, recipeDao);
+        Map<Integer, RecipeProduct> products = recipe.pickProductMapByIndices(ingredientValues);
+        Map<Integer, Step> steps = recipe.pickStepMapByIndices(stepValues);
 
-        if(!isRefused)
-        {
-            req.setAttribute("recipe", recipe);
-            req.setAttribute("error","Un problème est survenu 2");
-            req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
-            return;
+
+        @SuppressWarnings("unchecked")
+        Map<Integer, ModerationSelection> selections =
+                (Map<Integer, ModerationSelection>) session.getAttribute(MODO_SELECTIONS_KEY);
+
+        if (selections == null) {
+            selections = new HashMap<Integer, ModerationSelection>();
+            session.setAttribute(MODO_SELECTIONS_KEY, selections);
         }
-        session.removeAttribute("modo_recipe");
 
-        req.setAttribute("success","la recette a été refuser avec succès");
-        req.getRequestDispatcher("/WEB-INF/views/validate-step.jsp").forward(req, resp);
+        selections.put(recipe.getId(), new ModerationSelection( products, steps));
+        session.removeAttribute(SESSION_KEY);
+
+        resp.sendRedirect(req.getContextPath() + "/modo/recipes");
     }
+
+    // function for the servlet
+
+
     private List<Integer> parseIntList(String[] list)
     {
         return (list == null)
@@ -114,20 +154,6 @@ public class ValidateStepServlet extends HttpServlet {
                     }
                 })
                 .filter(Objects::nonNull)
-                .toList();
-    }
-    private static <T> List<T> pickByIndices(List<T> source, List<Integer> indices) {
-        if (source == null || source.isEmpty() || indices == null || indices.isEmpty()) {
-            return List.of();
-        }
-
-        Set<Integer> validIndices = indices.stream()
-                .filter(i -> i != null && i >= 0 && i < source.size())
-                .collect(Collectors.toSet());
-
-        return IntStream.range(0, source.size())
-                .filter(validIndices::contains)
-                .mapToObj(source::get)
                 .toList();
     }
 }

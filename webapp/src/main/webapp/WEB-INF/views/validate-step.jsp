@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Set" %>
 <%@ page import="java.util.Collections" %>
 <%@ page import="be.lesdalton.models.*" %>
 
@@ -8,6 +9,18 @@
     String error = (String) request.getAttribute("error");
     String success = (String) request.getAttribute("success");
     String contextPath = request.getContextPath();
+
+    @SuppressWarnings("unchecked")
+    Set<Integer> selectedProductIds = (Set<Integer>) request.getAttribute("selectedProductIds");
+    if (selectedProductIds == null) {
+        selectedProductIds = Collections.emptySet();
+    }
+
+    @SuppressWarnings("unchecked")
+    Set<Integer> selectedStepIds = (Set<Integer>) request.getAttribute("selectedStepIds");
+    if (selectedStepIds == null) {
+        selectedStepIds = Collections.emptySet();
+    }
 
     List<RecipeProduct> ingredients = (recipe != null && recipe.getRecipeProducts() != null)
             ? recipe.getRecipeProducts()
@@ -58,7 +71,7 @@
     <% if (error != null) { %>
     <div class="alert"><%= error %></div>
     <% } %>
-
+    <!-- success message -->
     <% if (success != null) { %>
     <div class="success"><%= success %></div>
     <% } %>
@@ -68,7 +81,7 @@
     <section class="mod-section">
         <article class="recipe-card">
             <%if (photoUrl != null) {%>
-                <img src="<%= photoUrl %>" alt="<%= recipeName %>" class="recipe-photo">
+            <img src="<%= photoUrl %>" alt="<%= recipeName %>" class="recipe-photo">
             <%}%>
             <div class="recipe-info">
                 <h2 class="recipe-title"><%= recipeName %></h2>
@@ -94,13 +107,15 @@
             <div class="recipes-list">
                 <% for (int i = 0; i < ingredients.size(); i++) {
                     RecipeProduct ing = ingredients.get(i);
+                    boolean checked = selectedProductIds.contains(i);
                 %>
                 <article class="recipe-card">
                     <div class="card-check">
                         <input type="checkbox"
                                class="recipe-checkbox"
-                               name="validatedIngredients"
-                               value="<%= i %>">
+                               name="inValidIngredients"
+                               value="<%= i %>"
+                            <%= checked ? "checked" : "" %>>
                     </div>
                     <div class="recipe-info">
                         <span class="recipe-title"><%= ing.getProduct().getName()%>,
@@ -123,13 +138,15 @@
             <div class="recipes-list">
                 <% for (int i = 0; i < steps.size(); i++) {
                     Step step = steps.get(i);
+                    boolean checked = selectedStepIds.contains(i);
                 %>
                 <article class="recipe-card">
                     <div class="card-check">
                         <input type="checkbox"
                                class="recipe-checkbox"
-                               name="validatedSteps"
-                               value="<%= i %>">
+                               name="inValidSteps"
+                               value="<%= i %>"
+                            <%= checked ? "checked" : "" %>>
                     </div>
                     <div class="recipe-info">
                         <span class="status-pill">Étape <%= i + 1 %></span>
@@ -144,8 +161,12 @@
         <!-- btn -->
         <div class="batch-actions form-actions">
             <button type="submit" name="action" value="refuse" class="btn-terracotta">
-                Rejeté les éléments
+                Séléctionner les éléments à rejeter
             </button>
+            <button type="submit" name="action" value="clear" class="btn-outline">
+                Effacer la selection
+            </button>
+
         </div>
     </form>
     <% } %>

@@ -2,11 +2,17 @@
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.ArrayList" %>
 <%@ page import="be.lesdalton.dto.RecipeSummaryDto" %>
+<%@ page import="java.util.Collection" %>
+<%@ page import="java.util.Collections" %>
 
 <%
     Object pendingObject = request.getAttribute("pendingRecipes");
     List<RecipeSummaryDto> pendingRecipes = pendingObject != null ? (List<RecipeSummaryDto>) pendingObject : new ArrayList<>();
 
+    Object pendingRecipeSeen = request.getAttribute("recipeSeenIds");
+    Collection<?> recipeSeenIds = pendingRecipeSeen instanceof Collection<?>
+            ? (Collection<?>) pendingRecipeSeen
+            : Collections.emptyList();
     String flashMessage = (String) request.getAttribute("flashMessage");
 
     String contextPath = request.getContextPath();
@@ -47,13 +53,15 @@
         <input type="hidden" name="action" id="actionInput" value="">
 
         <!-- Batch Action Bar -->
-        <div class="batch-actions">
-            <button type="button" id="btnPublishSelected" class="btn-terracotta" disabled>
-                Publier la sélection (<span id="selectedCount">0</span>)
+        <div class="batch-actions" data-has-partial-selections="<%= !recipeSeenIds.isEmpty() %>">
+            <button type="button" id="btnPublishSelected" class="btn-terracotta"
+                    disabled>
+                Publier la sélection
             </button>
             <button type="button" id="btnRejectSelected" class="btn-outline" disabled>
                 Rejeter la sélection
             </button>
+            <p>Recettes sélectionné (<span id="selectedCount">0</span>)</p>
         </div>
 
         <!-- Recipes List -->
@@ -79,7 +87,13 @@
                     <input type="checkbox"
                            class="recipe-checkbox"
                            name="selectedIds"
-                           value="<%= recipe.id() %>">
+                           value="<%= recipe.id() %>"
+                    <%if (recipeSeenIds.contains(recipe.id())){ %>
+                    checked
+                    onclick="return false;" aria-readonly="true" data-locked="true"
+                    <%}%>
+                    />
+
                 </div>
 
                 <!-- Photo -->
@@ -96,6 +110,11 @@
 
                 <!-- Actions -->
                 <div class="card-actions">
+                    <%if (recipeSeenIds.contains(recipe.id())) {%>
+                        <p class="status-note">
+                            Éléments sélectionnés à rejeter
+                        </p>
+                    <%}%>
                     <a href="<%= contextPath %>/modo/recipes/steps?id=<%= recipe.id() %>" class="btn-outline">
                         Consulter
                     </a>
