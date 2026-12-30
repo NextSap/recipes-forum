@@ -28,7 +28,7 @@ import java.util.Objects;
 public class RecipeDao implements IRecipeDao {
 
     public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException {
-        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?, ?) }";
         Array recipeIdListArray = null;
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -43,9 +43,9 @@ public class RecipeDao implements IRecipeDao {
                 statement.setArray(1, recipeIdListArray);
                 statement.setInt(2, 3); // 3 = PUBLISHED
                 statement.setString(3, moderatorEmail);
+                statement.setString(4, "motif"); // TODO to change for the real motif
 
                 statement.execute();
-                connection.commit();
                 return true;
 
             } catch (SQLException sqlException) {
@@ -73,6 +73,58 @@ public class RecipeDao implements IRecipeDao {
         } finally {
             freeQuietly(recipeIdListArray, "recipeIdListArray");
         }
+    }
+
+    public boolean rejectRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException{
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?, ?) }";
+        Array recipeIdListArray = null;
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            try {
+                OracleConnection oracleConn = connection.unwrap(OracleConnection.class);
+
+                Integer[] idsArray = recipeIdList.toArray(new Integer[0]);
+                recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
+
+                statement.setArray(1, recipeIdListArray);
+                statement.setInt(2, 4); // 3 = PUBLISHED
+                statement.setString(3, moderatorEmail);
+                statement.setString(4, "motif"); // TODO to change for the real motif
+
+                statement.execute();
+                return true;
+
+            } catch (SQLException sqlException) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    sqlException.addSuppressed(rollbackException);
+                }
+
+                System.err.println(
+                        "RecipeDao.validateRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
+                                + ", state=" + sqlException.getSQLState()
+                                + "] " + sqlException.getMessage()
+                );
+                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la rejection des recettes en base de données");
+            }
+
+        } catch (SQLException connectionException) {
+            System.err.println(
+                    "RecipeDao.rejectRecipes - Erreur de connexion SQL [code=" + connectionException.getErrorCode()
+                            + ", state=" + connectionException.getSQLState()
+                            + "] " + connectionException.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la connexion à la base de données");
+        } finally {
+            freeQuietly(recipeIdListArray, "recipeIdListArray");
+        }
+    }
+
+    public boolean rejectPartialRecipes(){
+        return true;
     }
   
     @Override
