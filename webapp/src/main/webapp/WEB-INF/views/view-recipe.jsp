@@ -83,11 +83,16 @@
                 </form>
             <% } %>
 
+            <% if (recipe.isMine(currentUser) && recipe.getStatus().getName().equals("DRAFT")) { %>
+            <form action="<%= contextPath %>/recipes/askValidation" method="post">
+                <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                <button type="submit" class="btn btn--archive">Demander la validation d'un modérateur</button>
+            </form>
+            <% } %>
             <% if (recipe.isMine(currentUser)) { %>
             <form action="<%= contextPath %>/recipes/delete" method="post">
                 <input type="hidden" name="id" value="<%= recipe.getId() %>">
                 <button type="submit" class="btn btn--archive">Supprimer la recette</button>
-            </form>
             <% } %>
         </div>
     </section>
