@@ -149,6 +149,10 @@ public class Recipe {
         this.status = status;
     }
 
+    public boolean isMine(User user) {
+        return this.getUser().getEmail().equals(user.getEmail());
+    }
+
     public static Recipe get(Dao<Integer, Recipe> dao, Integer id) throws BackendException {
         return dao.findById(id).orElse(null);
     }

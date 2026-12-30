@@ -6,6 +6,8 @@ String selectedStatus = (String) request.getAttribute("selectedStatus");
 if (selectedStatus == null || selectedStatus.isBlank()) {
   selectedStatus = "PUBLISHED";
 }
+
+  String flashMessage = (String) request.getAttribute("flashMessage");
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,6 +33,11 @@ if (selectedStatus == null || selectedStatus.isBlank()) {
     <h1 class="page-title">Mes recettes</h1>
     <p class="explore-subtitle">Retrouvez vos recettes publiées, vos brouillons, ainsi que vos recettes en attente, refusées ou archivées.</p>
   </section>
+
+  <% if (flashMessage != null && !flashMessage.isBlank()) { %>
+  <p class="message"><%= flashMessage %>
+  </p>
+  <% } %>
 
   <div class="status-filter-bar">
     <form method="get" action="<%= ctx %>/recipes/mine" class="status-filter-bar__control">
