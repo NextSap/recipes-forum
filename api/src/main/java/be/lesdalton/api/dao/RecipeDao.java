@@ -48,7 +48,7 @@ public class RecipeDao implements IRecipeDao {
                             + ", state=" + exception.getSQLState()
                             + "] " + exception.getMessage()
             );
-            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la suppression de la recette en base de données");
         }
     }
 
