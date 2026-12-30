@@ -1,8 +1,8 @@
 package be.lesdalton.models;
 
-import java.util.Map;
+import java.util.List;
 
 public record ModerationSelection(
-        Map<Integer, RecipeProduct> invalidProducts,
-        Map<Integer, Step> invalidSteps
+        List<RecipeProduct> invalidProducts,
+        List<Step> invalidSteps
 ) {}
