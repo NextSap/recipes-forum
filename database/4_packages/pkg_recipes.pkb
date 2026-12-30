@@ -157,8 +157,14 @@ create or replace PACKAGE BODY pkg_recipes AS
     PROCEDURE update_recipes_status (
         p_recipe_ids        IN  T_ID_TAB,
         p_new_status_id     IN  NUMBER,
-        p_moderator_email   IN  VARCHAR2
+        p_moderator_email   IN  VARCHAR2,
+        p_motif             IN  VARCHAR2
     ) IS
+        TYPE t_recipe_id_tab IS TABLE OF recipe.id_recipe%TYPE;
+        TYPE t_status_tab    IS TABLE OF recipe.id_status%TYPE;
+
+        l_recipe_ids  t_recipe_id_tab;
+        l_old_statuses t_status_tab;
     BEGIN
         IF p_recipe_ids IS NULL OR p_recipe_ids.COUNT = 0 THEN
             RAISE_APPLICATION_ERROR(-20002, 'Aucune recette à mettre à jour');
@@ -166,12 +172,43 @@ create or replace PACKAGE BODY pkg_recipes AS
         
         -- TODO check whether p_moderator_email is a modo/admin or not using a User package procedure
 
+        -- take recipe and old status
+        SELECT r.id_recipe, r.id_status
+            BULK COLLECT INTO l_recipe_ids, l_old_statuses
+        FROM recipe r
+        WHERE r.id_recipe IN (SELECT COLUMN_VALUE FROM TABLE(p_recipe_ids))
+          AND LOWER(r.email) <> LOWER(p_moderator_email)
+          AND r.id_status <> p_new_status_id;
+
+        IF l_recipe_ids.COUNT = 0 THEN
+            RETURN;
+        END IF;
+        -- update the recipe with new status
         FORALL i IN 1 .. p_recipe_ids.COUNT
             UPDATE recipe
             SET id_status = p_new_status_id,
                 publication_date = CASE WHEN p_new_status_id = 3 THEN SYSDATE ELSE publication_date END
             WHERE id_recipe = p_recipe_ids(i)
               AND LOWER(email) <> LOWER(p_moderator_email); -- TODO raise exception if email == p_admin_email ?
+        -- insert into modo history
+        FORALL i IN 1 .. l_recipe_ids.COUNT
+            INSERT INTO moderation_history (
+                id_recipe,
+                email,
+                old_status,
+                new_status,
+                event_date,
+                motif
+            )
+            VALUES (
+                       l_recipe_ids(i),
+                       p_moderator_email,
+                       l_old_statuses(i),
+                       p_new_status_id,
+                       SYSDATE,
+                       p_motif
+                   );
+
               
     EXCEPTION
         WHEN OTHERS THEN

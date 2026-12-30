@@ -51,7 +51,8 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
     PROCEDURE update_recipes_status(
         p_recipe_ids        IN  T_ID_TAB,
         p_new_status_id     IN  NUMBER,
-        p_moderator_email   IN  VARCHAR2
+        p_moderator_email   IN  VARCHAR2,
+        p_motif             IN  VARCHAR2
     );
 
     FUNCTION get_recipe_tags (
