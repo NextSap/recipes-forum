@@ -96,7 +96,8 @@ CREATE TABLE RECIPE_PRODUCT
     CONSTRAINT fk_rp_product FOREIGN KEY (id_product)
         REFERENCES PRODUCT (id_product),
     CONSTRAINT fk_rp_unit FOREIGN KEY (id_unit)
-        REFERENCES STOCK_UNIT (id_unit)
+        REFERENCES STOCK_UNIT (id_unit),
+        CONSTRAINT uq_rp_recipe_order UNIQUE (id_recipe, order_number)
 );
 
 CREATE TABLE RECIPE_TAG
@@ -130,6 +131,32 @@ CREATE TABLE MODERATION_HISTORY
     CONSTRAINT fk_mod_hist_new_status FOREIGN KEY (new_status)
         REFERENCES STATUS (id_status),
      CONSTRAINT chk_mod_hist_diff_status CHECK (old_status <> new_status)
+);
+
+CREATE TABLE MODERATION_REJECTED_PRODUCT
+(
+    id_moderation NUMBER NOT NULL,
+    id_recipe     NUMBER NOT NULL,
+    order_number  NUMBER NOT NULL,
+    reason        VARCHAR2(500),
+    CONSTRAINT pk_mod_rej_prod PRIMARY KEY (id_moderation, order_number),
+    CONSTRAINT fk_mrp_moderation FOREIGN KEY (id_moderation)
+        REFERENCES MODERATION_HISTORY (id_moderation) ON DELETE CASCADE,
+    CONSTRAINT fk_mrp_recipe FOREIGN KEY (id_recipe)
+        REFERENCES RECIPE (id_recipe) ON DELETE CASCADE
+);
+
+CREATE TABLE MODERATION_REJECTED_STEP
+(
+    id_moderation NUMBER NOT NULL,
+    id_recipe     NUMBER NOT NULL,
+    order_number  NUMBER NOT NULL,
+    reason        VARCHAR2(500),
+    CONSTRAINT pk_mod_rej_step PRIMARY KEY (id_moderation, order_number),
+    CONSTRAINT fk_mrs_moderation FOREIGN KEY (id_moderation)
+        REFERENCES MODERATION_HISTORY (id_moderation) ON DELETE CASCADE,
+    CONSTRAINT fk_mrs_recipe FOREIGN KEY (id_recipe)
+        REFERENCES RECIPE (id_recipe) ON DELETE CASCADE
 );
 
 CREATE TABLE AUDIT_LOG (
