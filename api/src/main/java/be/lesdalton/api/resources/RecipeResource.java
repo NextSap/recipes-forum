@@ -159,7 +159,7 @@ public class RecipeResource {
     @GET
     @Path("/explore")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response findRecipes (
+    public Response findRecipes(
             @HeaderParam("api-key") String apiKey,
             @QueryParam("scope") @DefaultValue("PUBLIC") String scope,
             @QueryParam("keyword") String keyword,
@@ -211,7 +211,6 @@ public class RecipeResource {
     }
 
 
-
     private Response error(Response.Status status, String message) {
         return Response.status(status).entity(Map.of("error", message)).build();
     }
@@ -229,6 +228,24 @@ public class RecipeResource {
         }
 
         return Response.ok(Map.of("views", recipe.getViewsCount()))
+                .build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+        String email = "jean@test.be"; // TODO get from api-key
+
+        if (recipe == null || !recipe.getUser().getEmail().equals(email))
+            return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();
+
+        boolean success = recipe.delete(recipeDao);
+        if (success)
+            return Response.ok().build();
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Erreur interne lors de la suppression de la recette."))
                 .build();
     }
 }

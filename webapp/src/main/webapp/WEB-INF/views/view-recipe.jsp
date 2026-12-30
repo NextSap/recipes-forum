@@ -89,6 +89,11 @@
                 <button type="submit" class="btn btn--archive">Demander la validation d'un modérateur</button>
             </form>
             <% } %>
+            <% if (recipe.isMine(currentUser)) { %>
+            <form action="<%= contextPath %>/recipes/delete" method="post">
+                <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                <button type="submit" class="btn btn--archive">Supprimer la recette</button>
+            <% } %>
         </div>
     </section>
 

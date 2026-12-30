@@ -641,6 +641,44 @@ create or replace PACKAGE BODY pkg_recipes AS
             RAISE;
     END increment_views;
 
+    FUNCTION delete_recipe(
+        p_id_recipe IN recipe.id_recipe%TYPE,
+        p_email     IN recipe.email%TYPE
+    ) RETURN BOOLEAN IS
+        l_recipe_name recipe.name%TYPE;
+    BEGIN
+        BEGIN
+            SELECT name
+            INTO l_recipe_name
+            FROM recipe
+            WHERE id_recipe = p_id_recipe
+              AND LOWER(email) = LOWER(p_email);
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RETURN FALSE;
+        END;
+
+        DELETE FROM recipe
+        WHERE id_recipe = p_id_recipe
+          AND LOWER(email) = LOWER(p_email);
+
+        IF SQL%ROWCOUNT = 0 THEN
+            RETURN FALSE;
+        END IF;
+
+        INSERT INTO audit_log (email, operation_type, target_table, business_key, new_value)
+        VALUES (p_email,
+                'DELETE',
+                'RECIPE',
+                TO_CHAR(p_id_recipe),
+                'Recipe deleted: ' || SUBSTR(l_recipe_name, 1, 150));
+
+        RETURN TRUE;
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- TODO call logging system
+            RAISE;
+    END delete_recipe;
 
 END pkg_recipes;
 /
