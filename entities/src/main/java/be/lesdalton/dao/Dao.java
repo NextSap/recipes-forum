@@ -21,7 +21,7 @@ public interface Dao<S, T> {
     default boolean save(T entity) throws BackendException {
         return false;
     };
-    default boolean delete(T entity) {
+    default boolean delete(T entity) throws BackendException {
         return false;
     };
 }

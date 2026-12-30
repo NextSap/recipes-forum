@@ -28,6 +28,30 @@ import java.util.Objects;
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
 
+    @Override
+    public boolean delete(Recipe recipe) throws BackendException {
+        String sql = "{ ? = call PKG_RECIPES.DELETE_RECIPE(?, ?) }";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.registerOutParameter(1, Types.BOOLEAN);
+
+            statement.setInt(2, recipe.getId());
+            statement.setString(3, recipe.getUser().getEmail());
+
+            statement.execute();
+            return statement.getBoolean(1);
+        } catch (SQLException exception) {
+            System.err.println(
+                    "RecipeDao.delete - Erreur SQL [code=" + exception.getErrorCode()
+                            + ", state=" + exception.getSQLState()
+                            + "] " + exception.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
+        }
+    }
+
     public boolean updateStatus(List<Integer> recipeIdList, String moderatorEmail, int statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
         Array recipeIdListArray = null;
@@ -73,7 +97,7 @@ public class RecipeDao implements IRecipeDao {
             freeQuietly(recipeIdListArray, "recipeIdListArray");
         }
     }
-  
+
     @Override
     public Optional<Recipe> findById(Integer recipeId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPE_BY_ID(?, ?, ?, ?, ?) }";
@@ -294,7 +318,7 @@ public class RecipeDao implements IRecipeDao {
 
             int views = stmt.getInt(2);
 
-            if(stmt.wasNull()){
+            if (stmt.wasNull()) {
                 return Optional.empty();
             }
 
@@ -652,12 +676,9 @@ public class RecipeDao implements IRecipeDao {
         String oracleMsg = extractOracleUserMessage(e);
         return switch (e.getErrorCode()) {
             // Here it's only the codes for the find recipes method but it can be extend for all the methods
-            case 20001, 20041, 20042, 20044, 20045 ->
-                    new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
-            case 20043 ->
-                    new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
-            default ->
-                    new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
+            case 20001, 20041, 20042, 20044, 20045 -> new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
+            case 20043 -> new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
+            default -> new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
         };
     }
 
