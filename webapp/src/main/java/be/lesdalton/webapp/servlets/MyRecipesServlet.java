@@ -53,6 +53,11 @@ public class MyRecipesServlet extends HttpServlet {
             HttpSession session = req.getSession(false);
             String apiKey = (session != null) ? (String) session.getAttribute("apiKey") : null;
 
+            if (session != null && session.getAttribute("flashMessage") != null) {
+                req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
+                session.removeAttribute("flashMessage");
+            }
+
             RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, ScopeEnum.MINE, apiKey);
             req.setAttribute("recipePage", recipePage);
         } catch (IllegalArgumentException e) {
