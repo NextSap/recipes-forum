@@ -17,6 +17,6 @@ public class LogoutServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         session.invalidate();
 
-        resp.sendRedirect(req.getContextPath() + "/recipes/explore");
+        resp.sendRedirect(req.getContextPath() + "/recipes");
     }
 }
