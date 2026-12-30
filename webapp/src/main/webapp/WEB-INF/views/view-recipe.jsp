@@ -10,6 +10,7 @@
 
 <%
     Recipe recipe = (Recipe) request.getAttribute("recipe");
+    User currentUser = (User) session.getAttribute("currentUser");
     String contextPath = request.getContextPath();
     boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
     boolean isModo = session.getAttribute("currentUser") instanceof User user && user.isAuthorized("MODO");
@@ -80,6 +81,13 @@
                     <input type="hidden" name="id" value="<%= recipe.getId() %>">
                     <button type="submit" class="btn btn--archive">Archiver la recette</button>
                 </form>
+            <% } %>
+
+            <% if (recipe.isMine(currentUser)) { %>
+            <form action="<%= contextPath %>/recipes/delete" method="post">
+                <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                <button type="submit" class="btn btn--archive">Supprimer la recette</button>
+            </form>
             <% } %>
         </div>
     </section>
