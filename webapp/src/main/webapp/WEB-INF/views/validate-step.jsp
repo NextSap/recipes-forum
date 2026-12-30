@@ -107,14 +107,15 @@
             <div class="recipes-list">
                 <% for (int i = 0; i < ingredients.size(); i++) {
                     RecipeProduct ing = ingredients.get(i);
-                    boolean checked = selectedProductIds.contains(i);
+                    int orderNum = ing.getOrderNumber();
+                    boolean checked = selectedProductIds.contains(orderNum);
                 %>
                 <article class="recipe-card">
                     <div class="card-check">
                         <input type="checkbox"
                                class="recipe-checkbox"
                                name="inValidIngredients"
-                               value="<%= i %>"
+                               value="<%= orderNum %>"
                             <%= checked ? "checked" : "" %>>
                     </div>
                     <div class="recipe-info">
@@ -138,18 +139,19 @@
             <div class="recipes-list">
                 <% for (int i = 0; i < steps.size(); i++) {
                     Step step = steps.get(i);
-                    boolean checked = selectedStepIds.contains(i);
+                    int orderNum = step.getOrderNumber();
+                    boolean checked = selectedStepIds.contains(orderNum);
                 %>
                 <article class="recipe-card">
                     <div class="card-check">
                         <input type="checkbox"
                                class="recipe-checkbox"
                                name="inValidSteps"
-                               value="<%= i %>"
+                               value="<%= orderNum %>"
                             <%= checked ? "checked" : "" %>>
                     </div>
                     <div class="recipe-info">
-                        <span class="status-pill">Étape <%= i + 1 %></span>
+                        <span class="status-pill">Étape <%= orderNum %></span>
                         <p class="recipe-title"><%= step.getInstruction() %></p>
                     </div>
                 </article>

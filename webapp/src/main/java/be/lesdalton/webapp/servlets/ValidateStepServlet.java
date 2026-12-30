@@ -17,8 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.*;
-
-
+import java.util.stream.Collectors;
 
 @WebServlet("/modo/recipes/steps")
 public class ValidateStepServlet extends HttpServlet {
@@ -64,14 +63,20 @@ public class ValidateStepServlet extends HttpServlet {
         if (rawSelections instanceof Map<?, ?> rawMap) {
             Object rawSelection = rawMap.get(id);
             if (rawSelection instanceof ModerationSelection selection) {
-                Map<Integer, RecipeProduct> invalidProducts = selection.invalidProducts();
-                if (invalidProducts != null) {
-                    selectedProductIds.addAll(invalidProducts.keySet());
+                if (selection.invalidProducts() != null) {
+                    selection.invalidProducts().stream()
+                            .filter(Objects::nonNull)
+                            .map(RecipeProduct::getOrderNumber)
+                            .filter(order -> order != 0)
+                            .forEach(selectedProductIds::add);
                 }
 
-                Map<Integer, Step> invalidSteps = selection.invalidSteps();
-                if (invalidSteps != null) {
-                    selectedStepIds.addAll(invalidSteps.keySet());
+                if (selection.invalidSteps() != null) {
+                    selection.invalidSteps().stream()
+                            .filter(Objects::nonNull)
+                            .map(Step::getOrderNumber)
+                            .filter(order -> order != 0)
+                            .forEach(selectedStepIds::add);
                 }
             }
         }
@@ -84,10 +89,9 @@ public class ValidateStepServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
         String action = req.getParameter("action");
-        List<Integer> ingredientValues = parseIntList(req.getParameterValues("inValidIngredients"));
-        List<Integer> stepValues = parseIntList(req.getParameterValues("inValidSteps"));
+        List<Integer> ingredientOrderNumber = parseIntList(req.getParameterValues("inValidIngredients"));
+        List<Integer> stepOrderNumber = parseIntList(req.getParameterValues("inValidSteps"));
 
         HttpSession session = req.getSession(false);
         Recipe recipe = (session != null) ? (Recipe) session.getAttribute(SESSION_KEY) : null;
@@ -98,52 +102,69 @@ public class ValidateStepServlet extends HttpServlet {
             req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
             return;
         }
+
         if ("clear".equals(action)) {
             Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
             if (rawSelections instanceof Map<?, ?> rawMap) {
                 rawMap.remove(recipe.getId());
+                if (rawMap.isEmpty()) {
+                    session.removeAttribute(MODO_SELECTIONS_KEY);
+                }
             }
 
             session.removeAttribute(SESSION_KEY);
-            session.setAttribute("modo_flash_success", "Sélection effacée pour la recette #" + recipe.getId());
+            session.setAttribute("flashMessage", "Sélection effacée pour la recette " + recipe.getName());
             resp.sendRedirect(req.getContextPath() + "/modo/recipes");
             return;
         }
 
-        if (ingredientValues.isEmpty() && stepValues.isEmpty()) {
+        if (ingredientOrderNumber.isEmpty() && stepOrderNumber.isEmpty()) {
             req.setAttribute("recipe", recipe);
+            req.setAttribute("selectedProductIds", Set.of());
+            req.setAttribute("selectedStepIds", Set.of());
             req.setAttribute("error", "Veuillez sélectionner les éléments à refuser");
             req.getRequestDispatcher(VIEW_PATH).forward(req, resp);
             return;
         }
 
-        Map<Integer, RecipeProduct> products = recipe.pickProductMapByIndices(ingredientValues);
-        Map<Integer, Step> steps = recipe.pickStepMapByIndices(stepValues);
+        Set<Integer> ingredientSet = new HashSet<>(ingredientOrderNumber);
+        Set<Integer> stepSet = new HashSet<>(stepOrderNumber);
 
+        List<RecipeProduct> products = (recipe.getRecipeProducts() == null) ? List.of() :
+                recipe.getRecipeProducts().stream()
+                        .filter(Objects::nonNull)
+                        .filter(p -> p.getOrderNumber() != 0 && ingredientSet.contains(p.getOrderNumber()))
+                        .toList();
+
+        List<Step> steps = (recipe.getSteps() == null) ? List.of() :
+                recipe.getSteps().stream()
+                        .filter(Objects::nonNull)
+                        .filter(s -> s.getOrderNumber() != 0 && stepSet.contains(s.getOrderNumber()))
+                        .toList();
 
         @SuppressWarnings("unchecked")
         Map<Integer, ModerationSelection> selections =
                 (Map<Integer, ModerationSelection>) session.getAttribute(MODO_SELECTIONS_KEY);
 
         if (selections == null) {
-            selections = new HashMap<Integer, ModerationSelection>();
+            selections = new HashMap<>();
             session.setAttribute(MODO_SELECTIONS_KEY, selections);
         }
 
-        selections.put(recipe.getId(), new ModerationSelection( products, steps));
+        selections.put(recipe.getId(), new ModerationSelection(products, steps));
         session.removeAttribute(SESSION_KEY);
 
+        LOG.info("list {}", ingredientOrderNumber);
         resp.sendRedirect(req.getContextPath() + "/modo/recipes");
     }
 
     // function for the servlet
-
-
-    private List<Integer> parseIntList(String[] list)
-    {
-        return (list == null)
-                ? List.of()
-                : Arrays.stream(list)
+    private List<Integer> parseIntList(String[] list) {
+        if (list == null) {
+            return List.of();
+        }
+        return Arrays.stream(list)
+                .filter(Objects::nonNull)
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .map(v -> {
