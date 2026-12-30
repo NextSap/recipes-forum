@@ -88,6 +88,7 @@ CREATE TABLE RECIPE_PRODUCT
     id_product NUMBER        NOT NULL,
     quantity   NUMBER(10, 2) NOT NULL,
     id_unit    NUMBER        NOT NULL,
+    order_number NUMBER      NOT NULL,
     CONSTRAINT pk_recipe_product PRIMARY KEY (id_recipe, id_product),
     CONSTRAINT chk_rp_quantity CHECK (quantity > 0),
     CONSTRAINT fk_rp_recipe FOREIGN KEY (id_recipe)

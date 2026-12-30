@@ -203,6 +203,7 @@ public class RecipeDao implements IRecipeDao {
                     unit.setUnitReference(rsProds.getString("unit_reference"));
 
                     RecipeProduct recipeProduct = new RecipeProduct();
+                    recipeProduct.setOrderNumber(rsProds.getInt("order_number"));
                     recipeProduct.setProduct(product);
                     recipeProduct.setStockUnit(unit);
                     recipeProduct.setQuantity(rsProds.getDouble("quantity"));

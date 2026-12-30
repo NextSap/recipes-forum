@@ -311,13 +311,15 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- RecipeProducts
         OPEN p_prods_cursor FOR
             SELECT
+                rp.order_number,
                 rp.quantity,
                 p.id_product AS product_id, p.name AS product_name,
                 su.id_unit AS unit_id, su.unit_reference
             FROM recipe_product rp
                      JOIN product p ON rp.id_product = p.id_product
                      JOIN stock_unit su ON rp.id_unit = su.id_unit
-            WHERE rp.id_recipe = p_id_recipe;
+            WHERE rp.id_recipe = p_id_recipe
+            ORDER BY rp.order_number ASC;
 
         -- Steps
         OPEN p_steps_cursor FOR
