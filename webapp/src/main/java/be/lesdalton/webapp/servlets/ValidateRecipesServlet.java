@@ -1,6 +1,7 @@
 package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.models.ModerationSelection;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletConfig;
@@ -56,22 +57,76 @@ public class ValidateRecipesServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
+        if (session == null) {
+            resp.sendRedirect(req.getContextPath() + req.getServletPath());
+            return;
+        }
 
-        String[] selectedIdsParam = req.getParameterValues("selectedIds");
         String action = req.getParameter("action");
+        String [] selectedIds = req.getParameterValues("selectedIds");
 
-        if (selectedIdsParam != null && selectedIdsParam.length > 0 && action != null) {
-            List<Integer> recipeIds = Arrays.stream(selectedIdsParam)
-                    .map(Integer::parseInt)
-                    .toList();
+        List<Integer> recipeIds = Arrays.stream(selectedIds)
+                .map(Integer::parseInt)
+                .toList();
 
-            boolean success = recipeDao.validateRecipes(recipeIds);
 
-            if (success) {
-                session.setAttribute("flashMessage", "Les recettes ont été publiées avec succès.");
-            } else {
-                session.setAttribute("flashMessage", "Une erreur est survenue lors de la publication des recettes.");
+        @SuppressWarnings("unchecked")
+        Map<Integer, ModerationSelection> selections =
+                (Map<Integer, ModerationSelection>) session.getAttribute(MODO_SELECTIONS_KEY);
+
+        if (recipeIds.isEmpty()) {
+            session.setAttribute("flashMessage", "Aucune recette sélectionnée.");
+            resp.sendRedirect(req.getContextPath() + req.getServletPath());
+            return;
+        }
+
+        if ("publish".equals(action)) {
+            //test if selected recipe has partial selection
+            boolean hasPartialForSelected = selections != null
+                    && recipeIds.stream().anyMatch(selections::containsKey);
+
+            if (hasPartialForSelected) {
+                // if partial selection => no publish
+                session.setAttribute("flashMessage",
+                        "Publication impossible : certaines recettes ont des sélections partielles.");
+                resp.sendRedirect(req.getContextPath() + req.getServletPath());
+                return;
             }
+                // else publish recipe by nextsap
+            boolean success = recipeDao.validateRecipes(recipeIds);
+            session.setAttribute("flashMessage", success
+                    ? "Les recettes ont été publiées avec succès."
+                    : "Une erreur est survenue lors de la publication des recettes.");
+
+        } else if ("reject".equals(action)) {
+            List<Integer> fullRejectIds = new ArrayList<>();
+
+            for (Integer id : recipeIds) {
+                if (selections == null || !selections.containsKey(id)) {
+                    // object that contain the recipe ID full rejected
+                    fullRejectIds.add(id);
+                }
+            }
+            if (selections != null && !selections.isEmpty()){
+                // 1. Rejet partiel : uniquement les produits/étapes de selections.get(id)
+                session.setAttribute("flashMessage",
+                         "Les recettes ont été refusée avec selection avec succès.");
+            }
+            if(!fullRejectIds.isEmpty())
+            {
+                // 2. Rejet global : uniquement fullRejectIds
+                boolean isRejected = recipeDao.rejectRecipes(fullRejectIds);
+                session.setAttribute("flashMessage", isRejected
+                        ? "Les recettes ont été refusée avec succès."
+                        : "Une erreur est survenue lors de la rejection des recettes.");
+            }
+
+
+
+
+
+
+            // 3. Nettoyer les id traités de selections (et removeAttribute si vide)
         }
 
         resp.sendRedirect(req.getContextPath() + req.getServletPath());
