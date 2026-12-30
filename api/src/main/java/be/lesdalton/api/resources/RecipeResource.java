@@ -122,9 +122,31 @@ public class RecipeResource {
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
 
-        String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
+        String moderatorEmail = "julien@modo.be"; // TODO get moderatorEmail from api key or jwt and use all the object
 
         boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
+        if (success)
+            return Response.status(Response.Status.OK).build();
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Unexpected error while validating recipes"))
+                .build();
+    }
+
+    @PUT
+    @Path("/reject")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response rejectRecipe(List<Integer> recipeIds) throws BackendException {
+        if (recipeIds == null || recipeIds.isEmpty())
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "recipeIds is null or empty"))
+                    .build();
+
+        String moderatorEmail = "julien@modo.be"; // TODO get moderatorEmail from api key or jwt
+
+        // not the moderator that refuse the recipe ?
+        boolean success = recipeDao.rejectRecipes(recipeIds, moderatorEmail);
         if (success)
             return Response.status(Response.Status.OK).build();
 
