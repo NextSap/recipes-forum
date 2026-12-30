@@ -4,7 +4,9 @@ import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.models.ModerationSelection;
 import be.lesdalton.models.Recipe;
+import be.lesdalton.webapp.servlets.ValidateStepServlet;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.RecipePage;
@@ -14,6 +16,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -25,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
@@ -32,6 +37,8 @@ public class RecipeDao implements IRecipeDao {
     private String endpoint;
     private HttpClient httpClient;
     private ObjectMapper objectMapper;
+    private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
+
 
     @PostConstruct
     public void init() {
@@ -161,6 +168,31 @@ public class RecipeDao implements IRecipeDao {
         } catch (Exception exception) {
             exception.printStackTrace();
         }
+        return false;
+    }
+
+    public boolean rejectRecipes(List<Integer> recipeIdList){
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/reject"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+        } catch (Exception exception) {
+            LOG.error("echec de rejet API",exception);
+            exception.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap)
+    {
         return false;
     }
   
