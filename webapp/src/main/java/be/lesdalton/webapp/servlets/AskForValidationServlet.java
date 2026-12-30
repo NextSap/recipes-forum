@@ -42,6 +42,6 @@ public class AskForValidationServlet extends HttpServlet {
         if (session != null)
             session.setAttribute("flashMessage", flashMessage);
 
-        resp.sendRedirect(req.getContextPath() + "/recipes/mine");
+        resp.sendRedirect(req.getContextPath() + "/recipes/mine?status=TO_VALIDATE");
     }
 }
