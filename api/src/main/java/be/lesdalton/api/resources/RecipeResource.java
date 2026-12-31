@@ -15,6 +15,8 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import static be.lesdalton.api.utils.ResourceUtils.error;
+
 import java.util.List;
 import java.util.Map;
 
@@ -208,11 +210,6 @@ public class RecipeResource {
             return error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");
         }
 
-    }
-
-
-    private Response error(Response.Status status, String message) {
-        return Response.status(status).entity(Map.of("error", message)).build();
     }
 
     @POST

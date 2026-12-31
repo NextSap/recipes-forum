@@ -63,5 +63,4 @@ public class StatsDao {
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec du recalcul manuel des statistiques en base de données", e);
         }
     }
-
 }
