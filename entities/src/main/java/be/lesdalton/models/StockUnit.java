@@ -15,11 +15,11 @@ public class StockUnit {
         this.unit_reference = unit_reference;
     }
 
-    public int getId() {
+    public int getId_unit() {
         return id_unit;
     }
 
-    public void setId(int id_unit) {
+    public void setId_unit(int id_unit) {
         this.id_unit = id_unit;
     }
 

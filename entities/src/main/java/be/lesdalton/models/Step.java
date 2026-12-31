@@ -11,7 +11,7 @@ public class Step {
     public Step() {
     }
 
-    public int getId() {
+    public int getId_step() {
         return id_step;
     }
 

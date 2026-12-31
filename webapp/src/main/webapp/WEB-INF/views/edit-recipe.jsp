@@ -115,14 +115,14 @@
                 <%
                     List<RecipeProduct> existingProducts = recipe.getRecipeProducts() != null ? recipe.getRecipeProducts() : List.of();
                     for (RecipeProduct rp : existingProducts) {
-                        int selectedProdId = rp.getProduct() != null ? rp.getProduct().getId() : -1;
-                        int selectedUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : -1;
+                        int selectedProdId = rp.getProduct() != null ? rp.getProduct().getId_product() : -1;
+                        int selectedUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId_unit() : -1;
                 %>
                 <div class="ingredient-row">
                     <select name="productIds[]" class="form-control" required>
                         <option value="">-- Produit --</option>
                         <% for (Product p : allProducts) { %>
-                        <option value="<%= p.getId() %>" <%= p.getId() == selectedProdId ? "selected" : "" %>>
+                        <option value="<%= p.getId_product() %>" <%= p.getId_product() == selectedProdId ? "selected" : "" %>>
                             <%= p.getName() %>
                         </option>
                         <% } %>
@@ -134,7 +134,7 @@
 
                     <select name="unitIds[]" class="form-control unit-select" required>
                         <% for (StockUnit u : allUnits) { %>
-                        <option value="<%= u.getId() %>" <%= u.getId() == selectedUnitId ? "selected" : "" %>>
+                        <option value="<%= u.getId_unit() %>" <%= u.getId_unit() == selectedUnitId ? "selected" : "" %>>
                             <%= u.getUnitReference() %>
                         </option>
                         <% } %>
@@ -186,7 +186,7 @@
         <select name="productIds[]" class="form-control" required>
             <option value="">-- Produit --</option>
             <% for (Product p : allProducts) { %>
-            <option value="<%= p.getId() %>"><%= p.getName() %></option>
+            <option value="<%= p.getId_product() %>"><%= p.getName() %></option>
             <% } %>
         </select>
 
@@ -194,7 +194,7 @@
 
         <select name="unitIds[]" class="form-control unit-select" required>
             <% for (StockUnit u : allUnits) { %>
-            <option value="<%= u.getId() %>"><%= u.getUnitReference() %></option>
+            <option value="<%= u.getId_unit() %>"><%= u.getUnitReference() %></option>
             <% } %>
         </select>
 
