@@ -26,25 +26,29 @@ public class ValidateRecipesServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
-
-        if (session!= null && session.getAttribute("flashMessage") != null) {
-            req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
-            session.removeAttribute("flashMessage");
-        }
-        if(session != null && session.getAttribute(MODO_SELECTIONS_KEY) != null )
-        {
-            Set<Integer> recipeSeenIds = Set.of();
-            Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
-            if (rawSelections instanceof Map<?, ?> rawMap) {
-                Set<Integer> ids = new HashSet<>();
-                for (Object key : rawMap.keySet()) {
-                    if (key instanceof Integer recipeId) {
-                        ids.add(recipeId);
-                    }
-                }
-                recipeSeenIds = ids;
+        if(session != null) {
+            if (session.getAttribute("flashMessage") != null) {
+                req.setAttribute("flashMessage", session.getAttribute("flashMessage"));
+                session.removeAttribute("flashMessage");
             }
-            req.setAttribute("recipeSeenIds", recipeSeenIds);
+            if (session.getAttribute("success") != null) {
+                req.setAttribute("success", session.getAttribute("success"));
+                session.removeAttribute("success");
+            }
+            if (session.getAttribute(MODO_SELECTIONS_KEY) != null) {
+                Set<Integer> recipeSeenIds = Set.of();
+                Object rawSelections = session.getAttribute(MODO_SELECTIONS_KEY);
+                if (rawSelections instanceof Map<?, ?> rawMap) {
+                    Set<Integer> ids = new HashSet<>();
+                    for (Object key : rawMap.keySet()) {
+                        if (key instanceof Integer recipeId) {
+                            ids.add(recipeId);
+                        }
+                    }
+                    recipeSeenIds = ids;
+                }
+                req.setAttribute("recipeSeenIds", recipeSeenIds);
+            }
         }
 
         List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
@@ -94,9 +98,11 @@ public class ValidateRecipesServlet extends HttpServlet {
             }
                 // else publish recipe by nextsap
             boolean success = recipeDao.validateRecipes(recipeIds);
-            session.setAttribute("flashMessage", success
-                    ? "Les recettes ont été publiées avec succès."
-                    : "Une erreur est survenue lors de la publication des recettes.");
+
+            if(success)
+                session.setAttribute("success","Les recettes ont été publiées avec succès.");
+            else
+                session.setAttribute("flashMessage","Une erreur est survenue lors de la publication des recettes.");
 
         } else if ("reject".equals(action)) {
             List<Integer> fullRejectIds = new ArrayList<>();
@@ -110,17 +116,19 @@ public class ValidateRecipesServlet extends HttpServlet {
             if (selections != null && !selections.isEmpty()){
                 // partial reject : only  product/step in selections.get(id)
                 boolean isRejected = recipeDao.rejectPartialRecipes(selections);
-                session.setAttribute("flashMessage", isRejected ?
-                         "Les recettes ont été refusée avec selection avec succès."
-                        : "erreur pendant la rejection avec selection");
+                if(isRejected)
+                    session.setAttribute("success", "Les recettes avec selection ont été refusée avec succès.");
+                else
+                    session.setAttribute("flashMessage", "erreur pendant la rejection avec selection");
             }
             if(!fullRejectIds.isEmpty())
             {
                 // global reject : only fullRejectIds
                 boolean isRejected = recipeDao.rejectRecipes(fullRejectIds);
-                session.setAttribute("flashMessage", isRejected // TODO change the flash message to succes and error
-                        ? "Les recettes ont été refusée avec succès."
-                        : "Une erreur est survenue lors de la rejection des recettes.");
+                if(isRejected)
+                    session.setAttribute("success", "Les recettes ont été refusée avec succès.");
+                else
+                    session.setAttribute("flashMessage","Une erreur est survenue lors de la rejection des recettes.");
             }
 
             if (selections != null) {

@@ -14,6 +14,7 @@
             ? (Collection<?>) pendingRecipeSeen
             : Collections.emptyList();
     String flashMessage = (String) request.getAttribute("flashMessage");
+    String success= (String) request.getAttribute("success");
 
     String contextPath = request.getContextPath();
 %>
@@ -46,6 +47,11 @@
     <!-- Flash message -->
     <% if (flashMessage != null) { %>
     <div class="alert"><%= flashMessage %>
+    </div>
+    <% } %>
+
+    <% if (success != null) { %>
+    <div class="success"><%= success %>
     </div>
     <% } %>
 
