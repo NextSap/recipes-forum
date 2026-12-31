@@ -31,6 +31,12 @@ public class Recipe {
     public Recipe() {
     }
 
+    public Recipe(int id_recipe, String name, int views_count) {
+        this.id_recipe = id_recipe;
+        this.name = name;
+        this.views_count = views_count;
+    }
+
     public int getId() {
         return id_recipe;
     }
