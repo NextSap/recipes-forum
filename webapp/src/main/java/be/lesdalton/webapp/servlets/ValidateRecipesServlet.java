@@ -108,25 +108,28 @@ public class ValidateRecipesServlet extends HttpServlet {
                 }
             }
             if (selections != null && !selections.isEmpty()){
-                // 1. Rejet partiel : uniquement les produits/étapes de selections.get(id)
-                session.setAttribute("flashMessage",
-                         "Les recettes ont été refusée avec selection avec succès.");
+                // partial reject : only  product/step in selections.get(id)
+                boolean isRejected = recipeDao.rejectPartialRecipes(selections);
+                session.setAttribute("flashMessage", isRejected ?
+                         "Les recettes ont été refusée avec selection avec succès."
+                        : "erreur pendant la rejection avec selection");
             }
             if(!fullRejectIds.isEmpty())
             {
-                // 2. Rejet global : uniquement fullRejectIds
+                // global reject : only fullRejectIds
                 boolean isRejected = recipeDao.rejectRecipes(fullRejectIds);
-                session.setAttribute("flashMessage", isRejected
+                session.setAttribute("flashMessage", isRejected // TODO change the flash message to succes and error
                         ? "Les recettes ont été refusée avec succès."
                         : "Une erreur est survenue lors de la rejection des recettes.");
             }
 
-
-
-
-
-
-            // 3. Nettoyer les id traités de selections (et removeAttribute si vide)
+            if (selections != null) {
+                // cleaning
+                recipeIds.forEach(selections.keySet()::remove);
+                if (selections.isEmpty()) {
+                    session.removeAttribute(MODO_SELECTIONS_KEY);
+                }
+            }
         }
 
         resp.sendRedirect(req.getContextPath() + req.getServletPath());

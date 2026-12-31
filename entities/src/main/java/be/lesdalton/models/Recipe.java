@@ -162,10 +162,6 @@ public class Recipe {
         return recipeDao.findRecipes(criteria, authContext);
     }
 
-    public boolean refuseRecipeElements(List<RecipeProduct> products, List<Step> steps, IRecipeDao recipeDao)
-    {
-        return true; // recipeDao.refuseRecipeElements(products, steps, this.getId());
-    }
 
     // Utility methods
     public void setTagsFromRaw(String rawTags) {
