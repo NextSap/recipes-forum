@@ -129,55 +129,55 @@ INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Incorporer l
 -- ==========================================================
 -- 8. RECIPE_PRODUCT
 -- ==========================================================
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 1, p.id_product, 500, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Carotte' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 1, p.id_product, 400, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Courgette' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 1, p.id_product, 1, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oignon' AND u.unit_reference = 'pièce';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 1, p.id_product, 20, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 1, p.id_product, 10, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 1, 1, p.id_product, 500, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Carotte' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 1, 2, p.id_product, 400, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Courgette' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 1, 3, p.id_product, 1, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oignon' AND u.unit_reference = 'pièce';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 1, 4, p.id_product, 20, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 1, 5, p.id_product, 10, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
 
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 2, p.id_product, 250, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Farine' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 2, p.id_product, 500, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'ml';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 2, p.id_product, 3, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 2, p.id_product, 50, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 2, p.id_product, 30, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 2, 1, p.id_product, 250, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Farine' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 2, 2, p.id_product, 500, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'ml';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 2, 3, p.id_product, 3, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 2, 4, p.id_product, 50, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 2, 5, p.id_product, 30, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
 
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 3, p.id_product, 600, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Courgette' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 3, p.id_product, 20, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 3, p.id_product, 25, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 3, 1, p.id_product, 600, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Courgette' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 3, 2, p.id_product, 20, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 3, 3, p.id_product, 25, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
 
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 4, p.id_product, 200, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Pain' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 4, p.id_product, 25, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 4, p.id_product, 2, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 4, p.id_product, 40, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 4, 1, p.id_product, 200, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Pain' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 4, 2, p.id_product, 25, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Lait' AND u.unit_reference = 'cl';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 4, 3, p.id_product, 2, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 4, 4, p.id_product, 40, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
 
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 5, p.id_product, 1, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Soupe' AND u.unit_reference = 'l';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 5, 1, p.id_product, 1, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Soupe' AND u.unit_reference = 'l';
 
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 6, p.id_product, 200, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Chocolat noir' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 6, p.id_product, 4, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 6, p.id_product, 30, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
-INSERT INTO RECIPE_PRODUCT (id_recipe, id_product, quantity, id_unit)
-SELECT 6, p.id_product, 50, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 6, 1, p.id_product, 200, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Chocolat noir' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 6, 2, p.id_product, 4, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Oeuf' AND u.unit_reference = 'pièce';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 6, 3, p.id_product, 30, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
+INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
+SELECT 6, 4, p.id_product, 50, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
 
 -- ==========================================================
 -- 9. RECIPE_TAG
