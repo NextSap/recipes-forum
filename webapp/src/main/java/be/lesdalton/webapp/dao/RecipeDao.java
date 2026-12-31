@@ -193,6 +193,22 @@ public class RecipeDao implements IRecipeDao {
 
     public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap)
     {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(selectionMap); // regarder si le mapping est bon !
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/rejectPartial"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+            LOG.info(jsonPayload);
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+        } catch (Exception exception) {
+            LOG.error("echec de rejet API",exception);
+            exception.printStackTrace();
+        }
         return false;
     }
   

@@ -123,6 +123,7 @@ public class RecipeResource {
                     .build();
 
         String moderatorEmail = "julien@modo.be"; // TODO get moderatorEmail from api key or jwt and use all the object
+        // TODO need to verifiy the status first.
 
         boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
         if (success)
@@ -153,6 +154,29 @@ public class RecipeResource {
         return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                 .entity(Map.of("error", "Unexpected error while validating recipes"))
                 .build();
+    }
+
+    @PUT
+    @Path("/rejectPartial")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response rejectPartialRecipe(Map<Integer, ModerationSelection> selection) throws BackendException {
+        if (selection == null || selection.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Map is null or empty"))
+                    .build();
+        }
+
+        String moderatorEmail = "julien@modo.be"; // TODO get moderatorEmail from API key or JWT
+
+        boolean success = recipeDao.rejectPartialRecipes(selection, moderatorEmail);
+        if (!success) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while rejecting partial recipes"))
+                    .build();
+        }
+
+        return Response.status(Response.Status.OK).build();
     }
 
     @PUT
