@@ -75,4 +75,14 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_total OUT NUMBER
     );
 
+    PROCEDURE reject_recipes_partial_bulk (
+        p_recipe_ids      IN  t_num_tab,
+        p_moderator_email IN  VARCHAR2,
+        p_motifs          IN  t_varchar_tab,
+        p_invalid_prods   IN  t_rejected_item_tab,
+        p_invalid_steps   IN  t_rejected_item_tab,
+        p_rejected_count  OUT NUMBER
+    );
+
+
 END pkg_recipes;
