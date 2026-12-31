@@ -1,6 +1,10 @@
 package be.lesdalton.models;
 
+import be.lesdalton.dao.Dao;
+import be.lesdalton.exception.BackendException;
 import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Product {
@@ -8,6 +12,10 @@ public class Product {
     private String name;
 
     public Product() {
+    }
+
+    public Product(int id_product) {
+        this.id_product = id_product;
     }
 
     public Product(int id_product, String name) {
@@ -29,5 +37,10 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    // DAO methods
+    public static List<Product> findAll(Dao<Integer, Product> dao) throws BackendException {
+        return dao.findAll();
     }
 }

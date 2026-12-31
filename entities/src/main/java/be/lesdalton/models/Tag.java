@@ -1,6 +1,10 @@
 package be.lesdalton.models;
 
+import be.lesdalton.dao.Dao;
+import be.lesdalton.exception.BackendException;
 import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Tag {
@@ -33,5 +37,11 @@ public class Tag {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    // DAO methods
+    public static List<Tag> findAll(Dao<Integer, Tag> dao) throws BackendException {
+
+        return dao.findAll() != null ? dao.findAll() : List.of();
     }
 }

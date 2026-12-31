@@ -67,13 +67,24 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_full_text IN VARCHAR2 DEFAULT NULL,
         p_published_from IN DATE DEFAULT NULL,
         p_status IN VARCHAR2 DEFAULT NULL,
+        p_scope IN VARCHAR2 DEFAULT 'PUBLIC',
         p_requester_email IN VARCHAR2 DEFAULT NULL,
-        p_sort_by IN VARCHAR2 DEFAULT 'DATE',
+        p_sort_by IN VARCHAR2 DEFAULT 'PUBLICATION_DATE',
         p_sort_dir IN VARCHAR2 DEFAULT 'DESC',
         p_page IN NUMBER DEFAULT 1,
         p_recipes OUT SYS_REFCURSOR,
         p_total OUT NUMBER
     );
+
+    PROCEDURE increment_views(
+        p_id_recipe IN  recipe.id_recipe%TYPE,
+        p_views OUT recipe.views_count%TYPE
+    );
+
+    FUNCTION delete_recipe(
+        p_id_recipe IN  recipe.id_recipe%TYPE,
+        p_email     IN  recipe.email%TYPE
+    ) RETURN BOOLEAN;
 
     PROCEDURE reject_recipes_partial_bulk (
         p_recipe_ids      IN  t_num_tab,
@@ -83,6 +94,5 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_invalid_steps   IN  t_rejected_item_tab,
         p_rejected_count  OUT NUMBER
     );
-
-
 END pkg_recipes;
+/

@@ -45,7 +45,7 @@
             <span class="eyebrow">MES RECETTES</span>
             <h1 class="page-title">Modifier la recette</h1>
         </div>
-        <a href="<%= contextPath %>/my-recipes" class="btn-outline">Retour à mes recettes</a>
+        <a href="<%= contextPath %>/recipes/mine" class="btn-outline">Retour à mes recettes</a>
     </header>
 
     <!-- Error message -->

@@ -3,6 +3,8 @@ package be.lesdalton.api.resources;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.dto.UpdateStatusRequestDto;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
@@ -113,11 +115,11 @@ public class RecipeResource {
     }
 
     @PUT
-    @Path("/validate")
+    @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response validateRecipes(List<Integer> recipeIds) throws BackendException {
-        if (recipeIds == null || recipeIds.isEmpty())
+    public Response updateStatus(UpdateStatusRequestDto dto) throws BackendException {
+        if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
@@ -125,7 +127,7 @@ public class RecipeResource {
         String moderatorEmail = "julien@modo.be"; // TODO get moderatorEmail from api key or jwt and use all the object
         // TODO need to verifiy the status first.
 
-        boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
+        boolean success = recipeDao.updateStatus(dto.recipeIdList(), moderatorEmail, dto.statusId());
         if (success)
             return Response.status(Response.Status.OK).build();
 
@@ -201,9 +203,11 @@ public class RecipeResource {
     }
 
     @GET
-    @Path("/find")
+    @Path("/explore")
     @Produces(MediaType.APPLICATION_JSON)
     public Response findRecipes(
+            @HeaderParam("api-key") String apiKey,
+            @QueryParam("scope") @DefaultValue("PUBLIC") String scope,
             @QueryParam("keyword") String keyword,
             @QueryParam("ingredient") List<String> ingredients,
             @QueryParam("tagId") List<Integer> tagIds,
@@ -211,12 +215,21 @@ public class RecipeResource {
             @QueryParam("fullText") String fullText,
             @QueryParam("publishedFrom") String publishedFrom,
             @QueryParam("status") String status,
-            @QueryParam("sortBy") @DefaultValue("DATE") String sortBy,
-            @QueryParam("sortDir") @DefaultValue("DESC") String sortDir,
-            @QueryParam("page") @DefaultValue("1") int page,
-            @QueryParam("requesterEmail") String requesterEmail) {
+            @QueryParam("sortBy") String sortBy,
+            @QueryParam("sortDir") String sortDir,
+            @QueryParam("page") @DefaultValue("1") int page) {
         try {
-            // TODO: use the api key to find the requester email when it will be implemented
+            ScopeEnum scopeEnum = ScopeEnum.fromString(scope);
+
+            String requesterEmail = null;
+            if (scopeEnum != ScopeEnum.PUBLIC) {
+                // TODO: Replace by real email from the api key when it will be implemented
+                requesterEmail = "jean@test.be";
+                // requesterEmail = recipeDao.findEmailByApiKey(apiKey);
+                if (requesterEmail == null) {
+                    return error(Response.Status.UNAUTHORIZED, "Clé d'API absente ou invalide.");
+                }
+            }
 
             RecipeSearchCriteria criteria = RecipeSearchCriteria.newBuilder()
                     .keyword(keyword)
@@ -231,15 +244,54 @@ public class RecipeResource {
                     .page(page)
                     .build();
 
-            RecipePage recipePage = Recipe.findRecipes(recipeDao, criteria, requesterEmail);
-            return Response.ok(recipePage).build();
+            RecipePage result = Recipe.findRecipes(recipeDao, criteria, scopeEnum, requesterEmail);
+            return Response.ok(result).build();
 
+        } catch (IllegalArgumentException e) {
+            return error(Response.Status.BAD_REQUEST, e.getMessage() != null ? e.getMessage() : "Paramètre invalide.");
         } catch (Exception e) {
-            // TODO: System of exception
-            e.printStackTrace();
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(Map.of("error", "Internal server error"))
+            System.err.println("RecipeResource.findRecipes - " + e.getMessage());
+            return error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");
+        }
+
+    }
+
+
+    private Response error(Response.Status status, String message) {
+        return Response.status(status).entity(Map.of("error", message)).build();
+    }
+
+    @POST
+    @Path("/{id}/views")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response incrementViews(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+
+        if (recipe == null || !recipe.incrementViews(recipeDao)) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(Map.of("error", "Recette introuvable ou non publiée."))
                     .build();
         }
+
+        return Response.ok(Map.of("views", recipe.getViewsCount()))
+                .build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+        String email = "jean@test.be"; // TODO get from api-key
+
+        if (recipe == null || !recipe.getUser().getEmail().equals(email))
+            return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();
+
+        boolean success = recipe.delete(recipeDao);
+        if (success)
+            return Response.ok().build();
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Erreur interne lors de la suppression de la recette."))
+                .build();
     }
 }

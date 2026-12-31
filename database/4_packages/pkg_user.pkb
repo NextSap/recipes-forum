@@ -185,6 +185,57 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             RAISE;
     END create_account;
 
+    FUNCTION is_staff (
+        p_email IN USERS.email%TYPE
+    ) RETURN BOOLEAN IS
+        l_count PLS_INTEGER := 0;
+    BEGIN
+        IF TRIM(p_email) IS NULL THEN
+            RETURN FALSE;
+        END IF;
+
+        SELECT COUNT(*)
+        INTO l_count
+        FROM (
+                 SELECT email FROM MODERATOR     WHERE UPPER(email) = UPPER(TRIM(p_email))
+                 UNION ALL
+                 SELECT email FROM ADMINISTRATOR WHERE UPPER(email) = UPPER(TRIM(p_email))
+             );
+
+        RETURN l_count > 0;
+    END is_staff;
+
+
+    PROCEDURE assert_user_exists (
+        p_email IN USERS.email%TYPE
+    ) IS
+        l_count PLS_INTEGER := 0;
+    BEGIN
+        IF TRIM(p_email) IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20043, 'Authentification requise.');
+        END IF;
+
+        SELECT COUNT(*)
+        INTO l_count
+        FROM USERS
+        WHERE UPPER(email) = UPPER(TRIM(p_email));
+
+        IF l_count = 0 THEN
+            RAISE_APPLICATION_ERROR(-20043, 'Utilisateur inconnu ou non autorisé.');
+        END IF;
+    END assert_user_exists;
+
+
+    PROCEDURE assert_staff (
+        p_email IN USERS.email%TYPE
+    ) IS
+    BEGIN
+        assert_user_exists(p_email);
+
+        IF NOT is_staff(p_email) THEN
+            RAISE_APPLICATION_ERROR(-20043, 'Accès réservé aux modérateurs et administrateurs.');
+        END IF;
+    END assert_staff;
 
 END pkg_user;
 /

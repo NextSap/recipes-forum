@@ -3,7 +3,10 @@ package be.lesdalton.webapp.servlets;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
+import be.lesdalton.webapp.dao.ProductDao;
 import be.lesdalton.webapp.dao.RecipeDao;
+import be.lesdalton.webapp.dao.StockUnitDao;
+import be.lesdalton.webapp.dao.TagDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -25,13 +28,22 @@ public class EditRecipeServlet extends HttpServlet {
     @Inject
     private RecipeDao recipeDao;
 
+    @Inject
+    private TagDao tagDao;
+
+    @Inject
+    private ProductDao productDao;
+
+    @Inject
+    private StockUnitDao stockUnitDao;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
         String idParam = req.getParameter("id");
 
         if (idParam == null || idParam.isBlank()) {
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
@@ -39,7 +51,7 @@ public class EditRecipeServlet extends HttpServlet {
         try {
             recipeId = Integer.parseInt(idParam);
         } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
@@ -52,14 +64,22 @@ public class EditRecipeServlet extends HttpServlet {
         User user = (User) session.getAttribute("currentUser");
         if (recipe == null || !recipe.getUser().getEmail().equals(user.getEmail())) {
             session.setAttribute("flashError", "Recette introuvable.");
-            resp.sendRedirect(req.getContextPath() + "/my-recipes");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
             return;
         }
 
         req.setAttribute("recipe", recipe);
-        req.setAttribute("tags", getMockTags());         // TODO: appel API
-        req.setAttribute("products", getMockProducts()); // TODO: appel API
-        req.setAttribute("stockUnits", getMockStockUnits()); // TODO: appel API
+
+        try {
+            req.setAttribute("tags", Tag.findAll(tagDao));
+            req.setAttribute("products", Product.findAll(productDao));
+            req.setAttribute("stockUnits", StockUnit.findAll(stockUnitDao));
+        } catch (BackendException e) {
+            System.err.println("CreateRecipeServlet.doGet : " + e.getMessage());
+            if (req.getAttribute("flashError") == null) {
+                req.setAttribute("flashError", "Impossible de charger les données du formulaire.");
+            }
+        }
 
         req.getRequestDispatcher("/WEB-INF/views/edit-recipe.jsp").forward(req, resp);
     }
@@ -95,7 +115,7 @@ public class EditRecipeServlet extends HttpServlet {
             boolean updated = recipeDao.update(recipe);
             if (updated) {
                 session.setAttribute("flashSuccess", "Recette mise à jour avec succès.");
-                resp.sendRedirect(req.getContextPath() + "/my-recipes");
+                resp.sendRedirect(req.getContextPath() + "/recipes/mine");
                 return;
             }
         } catch (BackendException e) {
@@ -103,36 +123,5 @@ public class EditRecipeServlet extends HttpServlet {
 
         session.setAttribute("flashError", "Impossible de modifier cette recette.");
         resp.sendRedirect(req.getContextPath() + "/recipes/edit?id=" + recipeId);
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Tag> getMockTags() {
-        return List.of(
-                new Tag(1, "Entrée"),
-                new Tag(2, "Plat"),
-                new Tag(3, "Dessert")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Product> getMockProducts() {
-        return List.of(
-                new Product(1, "Pain"),
-                new Product(2, "Soupe"),
-                new Product(3, "Lait"),
-                new Product(4, "Carotte"),
-                new Product(5, "Courgette")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<StockUnit> getMockStockUnits() {
-        return List.of(
-                new StockUnit(1, "g"),
-                new StockUnit(2, "kg"),
-                new StockUnit(3, "cl"),
-                new StockUnit(4, "ml"),
-                new StockUnit(5, "l")
-        );
     }
 }

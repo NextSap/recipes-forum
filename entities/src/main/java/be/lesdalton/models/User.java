@@ -4,12 +4,14 @@ package be.lesdalton.models;
 import be.lesdalton.dao.IUserDao;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.regex.Pattern;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
@@ -102,6 +104,12 @@ public class User {
         if (password == null || password.isBlank() || password.length() < 8)
             throw new BackendException(ErrorCode.INVALID_INPUT, "password cannot be null or empty");
         this.password = password;
+    }
+
+    public boolean canSee(Recipe recipe) {
+        return this instanceof Modo || this instanceof Admin ||
+                this.getEmail().equals(recipe.getUser().getEmail()) ||
+                recipe.getStatus().getName().equals("PUBLISHED");
     }
 
     // function

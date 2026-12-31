@@ -3,6 +3,7 @@ package be.lesdalton.api.dao;
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCardDto;
 import be.lesdalton.dto.RecipePageDto;
+import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.*;
@@ -30,8 +31,31 @@ import java.util.Objects;
 public class RecipeDao implements IRecipeDao {
     private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
 
+    @Override
+    public boolean delete(Recipe recipe) throws BackendException {
+        String sql = "{ ? = call PKG_RECIPES.DELETE_RECIPE(?, ?) }";
 
-    public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException {
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.registerOutParameter(1, Types.BOOLEAN);
+
+            statement.setInt(2, recipe.getId());
+            statement.setString(3, recipe.getUser().getEmail());
+
+            statement.execute();
+            return statement.getBoolean(1);
+        } catch (SQLException exception) {
+            System.err.println(
+                    "RecipeDao.delete - Erreur SQL [code=" + exception.getErrorCode()
+                            + ", state=" + exception.getSQLState()
+                            + "] " + exception.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la suppression de la recette en base de données");
+        }
+    }
+
+    public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail, int statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?, ?) }";
         Array recipeIdListArray = null;
 
@@ -45,13 +69,12 @@ public class RecipeDao implements IRecipeDao {
                 recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
 
                 statement.setArray(1, recipeIdListArray);
-                statement.setInt(2, 3); // 3 = PUBLISHED
+                statement.setInt(2, statusId);
                 statement.setString(3, moderatorEmail);
                 statement.setString(4, "motif"); // TODO to change for the real motif
 
                 statement.execute();
                 return true;
-
             } catch (SQLException sqlException) {
                 try {
                     connection.rollback();
@@ -239,7 +262,7 @@ public class RecipeDao implements IRecipeDao {
             freeQuietly(invalidStepsArray, "invalidStepsArray");
         }
     }
-  
+
     @Override
     public Optional<Recipe> findById(Integer recipeId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPE_BY_ID(?, ?, ?, ?, ?) }";
@@ -462,6 +485,33 @@ public class RecipeDao implements IRecipeDao {
                             + "] pour le status '" + statusId + "' : " + e.getMessage()
             );
             throw new IllegalStateException("Échec de la recherche des recettes en base de données", e);
+        }
+    }
+
+    public Optional<Integer> incrementViews(int recipeId) throws BackendException {
+        String sql = "{ call PKG_RECIPES.INCREMENT_VIEWS(?, ?) }";
+
+        try (Connection conn = Database.getInstance().getConnection();
+             CallableStatement stmt = conn.prepareCall(sql)) {
+
+            stmt.setInt(1, recipeId);
+            stmt.registerOutParameter(2, Types.INTEGER);
+
+            stmt.execute();
+
+            int views = stmt.getInt(2);
+
+            if (stmt.wasNull()) {
+                return Optional.empty();
+            }
+
+            return Optional.of(views);
+
+        } catch (SQLException e) {
+            System.err.println("RecipeDao.incrementViews - Erreur SQL [code="
+                    + e.getErrorCode() + "] " + e.getMessage());
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR,
+                    "Échec de la mise à jour du nombre de vues", e);
         }
     }
 
@@ -692,10 +742,11 @@ public class RecipeDao implements IRecipeDao {
 
     // TODO: Exception threw will be managed later
     @Override
-    public RecipePage findRecipes(RecipeSearchCriteria criteria, String requesterEmail) throws BackendException {
+    public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String requesterEmail) throws BackendException {
         criteria = (criteria != null) ? criteria : RecipeSearchCriteria.empty();
+        scope = (scope != null) ? scope : ScopeEnum.PUBLIC;
 
-        String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+        String sql = "{ call pkg_recipes.find_recipes(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
         Array ingArray = null;
         Array tagArray = null;
@@ -731,26 +782,37 @@ public class RecipeDao implements IRecipeDao {
             }
 
             cs.setString(7, criteria.getStatus());
+            cs.setString(8, scope.name());
 
             if (requesterEmail != null && !requesterEmail.trim().isBlank()) {
-                cs.setString(8, requesterEmail);
+                cs.setString(9, requesterEmail);
             } else {
-                cs.setNull(8, Types.VARCHAR);
+                cs.setNull(9, Types.VARCHAR);
             }
 
-            cs.setString(9, criteria.getSortBy().name());
-            cs.setString(10, criteria.getSortDir().name());
-            cs.setInt(11, criteria.getPage());
+            if (criteria.getSortBy() != null) {
+                cs.setString(10, criteria.getSortBy().name());
+            } else {
+                cs.setNull(10, Types.VARCHAR);
+            }
 
-            cs.registerOutParameter(12, Types.REF_CURSOR);
-            cs.registerOutParameter(13, Types.NUMERIC);
+            if (criteria.getSortDir() != null) {
+                cs.setString(11, criteria.getSortDir().name());
+            } else {
+                cs.setNull(11, Types.VARCHAR);
+            }
+
+            cs.setInt(12, criteria.getPage());
+
+            cs.registerOutParameter(13, Types.REF_CURSOR);
+            cs.registerOutParameter(14, Types.NUMERIC);
 
             cs.execute();
 
-            int total = cs.getInt(13);
+            int total = cs.getInt(14);
             List<Recipe> recipes = new ArrayList<>();
 
-            try (ResultSet rs = cs.getObject(12, ResultSet.class)) {
+            try (ResultSet rs = cs.getObject(13, ResultSet.class)) {
                 if (rs != null) {
                     while (rs.next()) {
                         recipes.add(mapRowToSummaryRecipe(rs));
@@ -760,7 +822,7 @@ public class RecipeDao implements IRecipeDao {
 
             return new RecipePage(criteria.getPage(), total, recipes);
         } catch (SQLException e) {
-            throw toBackendException(e, "Erreur lors de la recherche des recettes.");
+            throw toBackendException(e, "Erreur Oracle lors de la recherche des recettes.");
         } finally {
             freeQuietly(ingArray, "ingArray");
             freeQuietly(tagArray, "tagArray");
@@ -771,24 +833,24 @@ public class RecipeDao implements IRecipeDao {
         Recipe recipe = new Recipe();
         recipe.setId(rs.getInt("id_recipe"));
         recipe.setName(rs.getString("name"));
+        recipe.setStatus(new Status(rs.getString("status")));
+        recipe.setViewsCount(rs.getInt("views_count"));
+        recipe.setVersion(rs.getInt("version")); // For the features 'view recipes to validate' and 'view my recipes'
+        recipe.setCreationDate(rs.getDate("creation_date"));
+        recipe.setPublicationDate(rs.getDate("publication_date"));
+
         Blob photoBlob = rs.getBlob("photo");
         if (photoBlob != null) {
-            byte[] photoBytes = photoBlob.getBytes(1, (int) photoBlob.length());
-            recipe.setPhoto(photoBytes);
+            recipe.setPhoto(photoBlob.getBytes(1, (int) photoBlob.length()));
             photoBlob.free();
         }
+
+        recipe.setTagsFromRaw(rs.getString("tags"));
 
         User author = new User();
         author.setFirstname(rs.getString("firstname"));
         author.setLastname(rs.getString("lastname"));
         recipe.setUser(author);
-
-        recipe.setStatus(new Status(rs.getString("status")));
-        recipe.setViewsCount(rs.getInt("views_count"));
-        recipe.setVersion(rs.getInt("version")); // For the feature 'view recipes to validate'
-        recipe.setPublicationDate(rs.getDate("publication_date"));
-
-        recipe.setTagsFromRaw(rs.getString("tags"));
 
         return recipe;
     }
@@ -797,12 +859,9 @@ public class RecipeDao implements IRecipeDao {
         String oracleMsg = extractOracleUserMessage(e);
         return switch (e.getErrorCode()) {
             // Here it's only the codes for the find recipes method but it can be extend for all the methods
-            case 20001, 20041, 20042, 20044, 20045 ->
-                    new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
-            case 20043 ->
-                    new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
-            default ->
-                    new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
+            case 20001, 20041, 20042, 20044, 20045 -> new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
+            case 20043 -> new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
+            default -> new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
         };
     }
 

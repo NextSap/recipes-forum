@@ -18,8 +18,14 @@
     </filter>
     <filter-mapping>
         <filter-name>AuthFilter</filter-name>
-        <url-pattern>/hello-servlet</url-pattern> <!-- add the url only for connected user this one is just for test -->
+        <url-pattern>/recipes/create</url-pattern>
+        <url-pattern>/recipes/delete</url-pattern>
+        <url-pattern>/recipes/edit</url-pattern>
+        <url-pattern>/recipes/askValidation</url-pattern>
+        <url-pattern>/recipes/logout</url-pattern>
+        <url-pattern>/recipes/mine</url-pattern>
     </filter-mapping>
+
     <!-- so the user don't comme back to sign in log in  -->
     <filter>
         <filter-name>AlreadyLogFilter</filter-name>
@@ -30,6 +36,7 @@
         <url-pattern>/login</url-pattern>
         <url-pattern>/sign-in</url-pattern>
     </filter-mapping>
+
     <!-- page only for admin -->
     <filter>
         <filter-name>AdminRoleFilter</filter-name>
@@ -44,6 +51,7 @@
         <url-pattern>/admin<!--/*--></url-pattern> <!-- add page for admin only -->
         <url-pattern>/modo<!--/*--></url-pattern>
     </filter-mapping>
+
     <!-- page for modo and admin -->
     <filter>
         <filter-name>ModoRoleFilter</filter-name>

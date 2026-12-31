@@ -13,6 +13,11 @@ INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 INSERT INTO TAG (name) VALUES ('Entrée');
 INSERT INTO TAG (name) VALUES ('Plat');
 INSERT INTO TAG (name) VALUES ('Dessert');
+INSERT INTO TAG (name) VALUES ('Végétarien');
+INSERT INTO TAG (name) VALUES ('Vegan');
+INSERT INTO TAG (name) VALUES ('Sans gluten');
+INSERT INTO TAG (name) VALUES ('Sans lactose');
+INSERT INTO TAG (name) VALUES ('Rapide');
 
 -- ==========================================================
 -- 3. STOCK_UNIT
