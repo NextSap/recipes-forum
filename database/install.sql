@@ -39,6 +39,8 @@ END;
 @4_packages/pkg_recipes.pkb
 @4_packages/pkg_catalog.pks
 @4_packages/pkg_catalog.pkb
+@4_packages/pkg_stats.pks
+@4_packages/pkg_stats.pkb
 
 -- 5. Triggers creation
 BEGIN
