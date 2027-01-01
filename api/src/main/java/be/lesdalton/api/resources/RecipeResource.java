@@ -265,9 +265,10 @@ public class RecipeResource {
 
     @DELETE
     @Path("/{id}")
-    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+    public Response deleteRecipe(@PathParam("id") int recipeId, @Context HttpHeaders httpHeaders) throws BackendException {
+
         Recipe recipe = Recipe.get(recipeDao, recipeId);
-        String email = "jean@test.be"; // TODO get from api-key
+        String email = verifyToken.resolveRequesterEmail(httpHeaders);
 
         if (recipe == null || !recipe.getUser().getEmail().equals(email))
             return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();

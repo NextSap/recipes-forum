@@ -48,11 +48,14 @@ public class RecipeDao implements IRecipeDao {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
-    @Override
-    public boolean delete(Recipe recipe) {
+
+    public boolean delete(Recipe recipe, User auth_user) {
         try {
+            String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
+
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .header("X-Auth-Token", authToken)
                     .DELETE()
                     .build();
 
