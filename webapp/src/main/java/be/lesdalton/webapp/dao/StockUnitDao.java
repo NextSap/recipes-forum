@@ -60,10 +60,8 @@ public class StockUnitDao implements Dao<Integer, StockUnit> {
                 );
             }
 
-            StockUnit[] array = objectMapper.readValue(response.body(), StockUnit[].class);
-            return array != null ? Arrays.asList(array) : List.of();
-        } catch (BackendException e) {
-            throw e;
+            List<StockUnit> stockUnitList = objectMapper.readerForListOf(StockUnit.class).readValue(response.body());
+            return stockUnitList != null ? stockUnitList : List.of();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Requête interrompue.", e);

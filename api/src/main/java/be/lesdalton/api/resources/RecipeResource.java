@@ -3,6 +3,7 @@ package be.lesdalton.api.resources;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.dto.UpdateStatusRequestDto;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.mapper.RecipeMapper;
@@ -114,18 +115,18 @@ public class RecipeResource {
     }
 
     @PUT
-    @Path("/validate")
+    @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response validateRecipes(List<Integer> recipeIds) throws BackendException {
-        if (recipeIds == null || recipeIds.isEmpty())
+    public Response updateStatus(UpdateStatusRequestDto dto) throws BackendException {
+        if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
 
         String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
 
-        boolean success = recipeDao.validateRecipes(recipeIds, moderatorEmail);
+        boolean success = recipeDao.updateStatus(dto.recipeIdList(), moderatorEmail, dto.statusId());
         if (success)
             return Response.status(Response.Status.OK).build();
 
@@ -158,7 +159,7 @@ public class RecipeResource {
     @GET
     @Path("/explore")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response findRecipes (
+    public Response findRecipes(
             @HeaderParam("api-key") String apiKey,
             @QueryParam("scope") @DefaultValue("PUBLIC") String scope,
             @QueryParam("keyword") String keyword,
@@ -210,7 +211,6 @@ public class RecipeResource {
     }
 
 
-
     private Response error(Response.Status status, String message) {
         return Response.status(status).entity(Map.of("error", message)).build();
     }
@@ -228,6 +228,24 @@ public class RecipeResource {
         }
 
         return Response.ok(Map.of("views", recipe.getViewsCount()))
+                .build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+        Recipe recipe = Recipe.get(recipeDao, recipeId);
+        String email = "jean@test.be"; // TODO get from api-key
+
+        if (recipe == null || !recipe.getUser().getEmail().equals(email))
+            return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();
+
+        boolean success = recipe.delete(recipeDao);
+        if (success)
+            return Response.ok().build();
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "Erreur interne lors de la suppression de la recette."))
                 .build();
     }
 }

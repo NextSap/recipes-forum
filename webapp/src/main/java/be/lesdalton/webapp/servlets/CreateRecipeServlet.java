@@ -10,6 +10,8 @@ import be.lesdalton.models.Tag;
 import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.ProductDao;
 import be.lesdalton.webapp.dao.RecipeDao;
+import be.lesdalton.webapp.dao.StockUnitDao;
+import be.lesdalton.webapp.dao.TagDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -35,7 +37,13 @@ public class CreateRecipeServlet extends HttpServlet {
     private RecipeDao recipeDao;
 
     @Inject
+    private TagDao tagDao;
+
+    @Inject
     private ProductDao productDao;
+
+    @Inject
+    private StockUnitDao stockUnitDao;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -46,15 +54,16 @@ public class CreateRecipeServlet extends HttpServlet {
             session.removeAttribute("error");
         }
 
-        // TODO: Replace hard coded tags and stockUnits lists by call api when implemented
-        req.setAttribute("tags", getMockTags());
         try {
+            req.setAttribute("tags", Tag.findAll(tagDao));
             req.setAttribute("products", Product.findAll(productDao));
+            req.setAttribute("stockUnits", StockUnit.findAll(stockUnitDao));
         } catch (BackendException e) {
-            req.setAttribute("products", List.of());
-            req.setAttribute("error", "Impossible de charger la liste des ingrédients.");
+            System.err.println("CreateRecipeServlet.doGet : " + e.getMessage());
+            if (req.getAttribute("error") == null) {
+                req.setAttribute("error", "Impossible de charger les données du formulaire.");
+            }
         }
-        req.setAttribute("stockUnits", getMockStockUnits());
 
         req.getRequestDispatcher("/WEB-INF/views/create-recipe.jsp").forward(req, resp);
     }
@@ -132,25 +141,5 @@ public class CreateRecipeServlet extends HttpServlet {
             session.setAttribute("error", "Erreur lors de la création de la recette.");
             resp.sendRedirect(req.getContextPath() + req.getServletPath());
         }
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<Tag> getMockTags() {
-        return List.of(
-                new Tag(1, "Entrée"),
-                new Tag(2, "Plat"),
-                new Tag(3, "Dessert")
-        );
-    }
-
-    // Temporary method, will be replaced by call api when implemented
-    private List<StockUnit> getMockStockUnits() {
-        return List.of(
-                new StockUnit(1, "g"),
-                new StockUnit(2, "kg"),
-                new StockUnit(3, "cl"),
-                new StockUnit(4, "ml"),
-                new StockUnit(5, "l")
-        );
     }
 }

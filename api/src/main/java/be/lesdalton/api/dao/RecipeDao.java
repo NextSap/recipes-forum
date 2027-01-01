@@ -28,7 +28,31 @@ import java.util.Objects;
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
 
-    public boolean validateRecipes(List<Integer> recipeIdList, String moderatorEmail) throws BackendException {
+    @Override
+    public boolean delete(Recipe recipe) throws BackendException {
+        String sql = "{ ? = call PKG_RECIPES.DELETE_RECIPE(?, ?) }";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.registerOutParameter(1, Types.BOOLEAN);
+
+            statement.setInt(2, recipe.getId());
+            statement.setString(3, recipe.getUser().getEmail());
+
+            statement.execute();
+            return statement.getBoolean(1);
+        } catch (SQLException exception) {
+            System.err.println(
+                    "RecipeDao.delete - Erreur SQL [code=" + exception.getErrorCode()
+                            + ", state=" + exception.getSQLState()
+                            + "] " + exception.getMessage()
+            );
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la suppression de la recette en base de données");
+        }
+    }
+
+    public boolean updateStatus(List<Integer> recipeIdList, String moderatorEmail, int statusId) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
         Array recipeIdListArray = null;
 
@@ -42,13 +66,11 @@ public class RecipeDao implements IRecipeDao {
                 recipeIdListArray = oracleConn.createOracleArray("T_ID_TAB", idsArray);
 
                 statement.setArray(1, recipeIdListArray);
-                statement.setInt(2, 3); // 3 = PUBLISHED
+                statement.setInt(2, statusId);
                 statement.setString(3, moderatorEmail);
 
                 statement.execute();
-                connection.commit();
                 return true;
-
             } catch (SQLException sqlException) {
                 try {
                     connection.rollback();
@@ -75,7 +97,7 @@ public class RecipeDao implements IRecipeDao {
             freeQuietly(recipeIdListArray, "recipeIdListArray");
         }
     }
-  
+
     @Override
     public Optional<Recipe> findById(Integer recipeId) throws BackendException {
         String sql = "{ call PKG_RECIPES.GET_RECIPE_BY_ID(?, ?, ?, ?, ?) }";
@@ -143,19 +165,10 @@ public class RecipeDao implements IRecipeDao {
             // RecipeProducts
             try (ResultSet rsProds = stmt.getObject(4, ResultSet.class)) {
                 while (rsProds.next()) {
-                    Product product = new Product();
-                    product.setId(rsProds.getInt("product_id"));
-                    product.setName(rsProds.getString("product_name"));
+                    Product product = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                    StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                    StockUnit unit = new StockUnit();
-                    unit.setId(rsProds.getInt("unit_id"));
-                    unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                    RecipeProduct recipeProduct = new RecipeProduct();
-                    recipeProduct.setProduct(product);
-                    recipeProduct.setStockUnit(unit);
-                    recipeProduct.setQuantity(rsProds.getDouble("quantity"));
-
+                    RecipeProduct recipeProduct = new RecipeProduct(product, unit, rsProds.getDouble("quantity"));
                     recipe.getRecipeProducts().add(recipeProduct);
                 }
             }
@@ -259,18 +272,10 @@ public class RecipeDao implements IRecipeDao {
                 while (rsProds.next()) {
                     Recipe r = recipeMap.get(rsProds.getInt("id_recipe"));
                     if (r != null) {
-                        Product p = new Product();
-                        p.setId(rsProds.getInt("product_id"));
-                        p.setName(rsProds.getString("product_name"));
+                        Product p = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                        StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                        StockUnit unit = new StockUnit();
-                        unit.setId(rsProds.getInt("unit_id"));
-                        unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                        RecipeProduct rp = new RecipeProduct();
-                        rp.setProduct(p);
-                        rp.setStockUnit(unit);
-                        rp.setQuantity(rsProds.getDouble("quantity"));
+                        RecipeProduct rp = new RecipeProduct(p, unit, rsProds.getDouble("quantity"));
 
                         r.getRecipeProducts().add(rp);
                     }
@@ -313,7 +318,7 @@ public class RecipeDao implements IRecipeDao {
 
             int views = stmt.getInt(2);
 
-            if(stmt.wasNull()){
+            if (stmt.wasNull()) {
                 return Optional.empty();
             }
 
@@ -671,12 +676,9 @@ public class RecipeDao implements IRecipeDao {
         String oracleMsg = extractOracleUserMessage(e);
         return switch (e.getErrorCode()) {
             // Here it's only the codes for the find recipes method but it can be extend for all the methods
-            case 20001, 20041, 20042, 20044, 20045 ->
-                    new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
-            case 20043 ->
-                    new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
-            default ->
-                    new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
+            case 20001, 20041, 20042, 20044, 20045 -> new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
+            case 20043 -> new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
+            default -> new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
         };
     }
 

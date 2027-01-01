@@ -35,17 +35,10 @@ public class RecipeMapper {
 
         // RecipeProducts
         List<RecipeProduct> products = dto.getRecipeProducts() != null ? dto.getRecipeProducts().stream().map(rpDto -> {
-            RecipeProduct rp = new RecipeProduct();
-            Product product = new Product();
-            product.setId(rpDto.getProductId());
-            rp.setProduct(product);
+            Product product = new Product(rpDto.getProductId());
+            StockUnit unit = new StockUnit(rpDto.getStockUnitId());
 
-            rp.setQuantity(rpDto.getQuantity());
-
-            StockUnit unit = new StockUnit();
-            unit.setId(rpDto.getStockUnitId());
-            rp.setStockUnit(unit);
-            return rp;
+            return new RecipeProduct(product, unit, rpDto.getQuantity());
         }).toList() : List.of();
         recipe.setRecipeProducts(products);
 
@@ -89,16 +82,10 @@ public class RecipeMapper {
         if (productIds != null) {
             for (int i = 0; i < productIds.length; i++) {
                 if (!productIds[i].isBlank()) {
-                    Product p = new Product();
-                    p.setId(Integer.parseInt(productIds[i]));
+                    Product p = new Product(Integer.parseInt(productIds[i]));
+                    StockUnit u = new StockUnit(Integer.parseInt(unitIds[i]));
 
-                    StockUnit u = new StockUnit();
-                    u.setId(Integer.parseInt(unitIds[i]));
-
-                    RecipeProduct rp = new RecipeProduct();
-                    rp.setProduct(p);
-                    rp.setQuantity(Double.parseDouble(quantities[i]));
-                    rp.setStockUnit(u);
+                    RecipeProduct rp = new RecipeProduct(p, u, Double.parseDouble(quantities[i]));
 
                     recipeProducts.add(rp);
                 }

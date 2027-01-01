@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -44,6 +45,56 @@ public class RecipeDao implements IRecipeDao {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    }
+
+    @Override
+    public boolean delete(Recipe recipe) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .DELETE()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200)
+                return true;
+
+
+            System.err.println("Erreur API lors de delete(" + recipe.getId() + ") - Code "
+                    + response.statusCode() + " : " + response.body());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public Optional<Recipe> findById(Integer recipeId) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/" + recipeId))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                Recipe recipe = objectMapper.readValue(response.body(), Recipe.class);
+                return Optional.of(recipe);
+            }
+
+            if (response.statusCode() == 404) {
+                return Optional.empty();
+            }
+
+            System.err.println("Erreur API lors de findById(" + recipeId + ") - Code "
+                    + response.statusCode() + " : " + response.body());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return Optional.empty();
     }
 
     public Recipe findById(int recipeId) {
@@ -117,6 +168,7 @@ public class RecipeDao implements IRecipeDao {
         }
         return Optional.empty();
     }
+
     public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
@@ -171,12 +223,12 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public boolean validateRecipes(List<Integer> recipeIdList) {
+    public boolean updateStatus(List<Integer> recipeIdList, int statusId) {
         try {
-            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
+            String jsonPayload = objectMapper.writeValueAsString(Map.of("recipeIdList", recipeIdList, "statusId", statusId));
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/validate"))
+                    .uri(URI.create(endpoint + "/updateStatus"))
                     .header("Content-Type", "application/json")
                     .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();

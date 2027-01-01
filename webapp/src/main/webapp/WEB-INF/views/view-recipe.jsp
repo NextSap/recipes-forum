@@ -10,6 +10,7 @@
 
 <%
     Recipe recipe = (Recipe) request.getAttribute("recipe");
+    User currentUser = (User) session.getAttribute("currentUser");
     String contextPath = request.getContextPath();
     boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
     boolean isModo = session.getAttribute("currentUser") instanceof User user && user.isAuthorized("MODO");
@@ -79,6 +80,24 @@
                       onsubmit="return confirm('Archiver cette recette ? Cette action est définitive.');">
                     <input type="hidden" name="id" value="<%= recipe.getId() %>">
                     <button type="submit" class="btn btn--archive">Archiver la recette</button>
+                </form>
+            <% } %>
+            <% if (recipe.isMine(currentUser) && recipe.getStatus().getName().equals("DRAFT")) { %>
+            <form action="<%= contextPath %>/recipes/askValidation" method="post">
+                <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                <button type="submit" class="btn btn--archive">Demander la validation d'un modérateur</button>
+            </form>
+            <% } %>
+            <% if (recipe.isMine(currentUser)) { %>
+            <form action="<%= contextPath %>/recipes/delete" method="post">
+                <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                <button type="submit" class="btn btn--archive">Supprimer la recette</button>
+            </form>
+            <% } %>
+            <% if (recipe.isMine(currentUser)) { %>
+                <form action="<%= contextPath %>/recipes/edit" method="get">
+                    <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                    <button type="submit" class="btn btn--archive">Modifier la recette</button>
                 </form>
             <% } %>
         </div>

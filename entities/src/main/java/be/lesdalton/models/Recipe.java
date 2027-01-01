@@ -9,8 +9,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Base64;
 import java.util.*;
 
-import be.lesdalton.dao.IRecipeDao;
-
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -149,6 +147,10 @@ public class Recipe {
         this.status = status;
     }
 
+    public boolean isMine(User user) {
+        return this.getUser().getEmail().equals(user.getEmail());
+    }
+
     public static Recipe get(Dao<Integer, Recipe> dao, Integer id) throws BackendException {
         return dao.findById(id).orElse(null);
     }
@@ -157,6 +159,9 @@ public class Recipe {
         return dao.save(this);
     }
 
+    public boolean delete(Dao<Integer, Recipe> dao) throws BackendException {
+        return dao.delete(this);
+    }
 
     // DAO methods
     public static RecipePage findRecipes(IRecipeDao recipeDao, RecipeSearchCriteria criteria, ScopeEnum scope, String identity) throws InterruptedException, IOException, SQLException, BackendException {
