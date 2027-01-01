@@ -349,6 +349,15 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
+    private String extractError(String body, String fallback) {
+        try {
+            var node = objectMapper.readTree(body).get("error");
+            return node != null ? node.asText() : fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
     private String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
