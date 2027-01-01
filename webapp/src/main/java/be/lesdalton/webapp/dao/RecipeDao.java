@@ -5,6 +5,7 @@ import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.models.Recipe;
+import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
@@ -169,13 +170,15 @@ public class RecipeDao implements IRecipeDao {
         return Optional.empty();
     }
 
-    public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
+    public boolean save(RecipeCreateRequestDto recipeCreateRequestDto, User authUser) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
+            String authToken = authUser.getAuthToken() == null ? "" : authUser.getAuthToken();
 
             HttpRequest apiRequest = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 

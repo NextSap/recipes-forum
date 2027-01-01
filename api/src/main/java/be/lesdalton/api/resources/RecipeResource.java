@@ -6,12 +6,16 @@ import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.dto.UpdateStatusRequestDto;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
 import be.lesdalton.models.RecipeSearchCriteria;
+import filter.AuthContextResolver;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -23,6 +27,9 @@ public class RecipeResource {
 
     @Inject
     private RecipeDao recipeDao;
+    @Inject
+    private AuthContextResolver verifyToken;
+
 
     @GET
     @Path("/{id}")
@@ -61,8 +68,12 @@ public class RecipeResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto) {
+    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto, @Context HttpHeaders headers) {
+
         try {
+            String email = verifyToken.resolveRequesterEmail(headers);
+            if(recipeCreateRequestDto != null)
+                recipeCreateRequestDto.setUserEmail(email);
             Recipe recipe = RecipeMapper.toEntity(recipeCreateRequestDto);
             boolean isSaved = recipe.save(recipeDao);
 
@@ -80,7 +91,23 @@ public class RecipeResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", message))
                     .build();
-        } catch (Exception e) {
+
+        } catch (BackendException e) {
+            if (e.getErrorCode() == ErrorCode.UNAUTHORIZED) {
+                return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity(Map.of("error", e.getMessage()))
+                        .build();
+            }
+            if (e.getErrorCode() == ErrorCode.FORBIDDEN_OPERATION) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity(Map.of("error", e.getMessage()))
+                        .build();
+            }
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", e.getMessage()))
+                    .build();
+        }
+        catch (Exception e) {
             System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity(Map.of("error", "Unexpected error while creating recipe"))
