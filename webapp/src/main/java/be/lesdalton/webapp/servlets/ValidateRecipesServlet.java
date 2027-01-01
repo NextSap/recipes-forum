@@ -1,9 +1,9 @@
 package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipeSummaryDto;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -48,8 +48,9 @@ public class ValidateRecipesServlet extends HttpServlet {
             List<Integer> recipeIds = Arrays.stream(selectedIdsParam)
                     .map(Integer::parseInt)
                     .toList();
+            User auth_user = (User) session.getAttribute("currentUser");
 
-            boolean success = recipeDao.updateStatus(recipeIds, 3); // 3 = PUBLISHED
+            boolean success = recipeDao.updateStatus(recipeIds, 3, auth_user); // 3 = PUBLISHED
 
             if (success) {
                 session.setAttribute("flashMessage", "Les recettes ont été publiées avec succès.");
