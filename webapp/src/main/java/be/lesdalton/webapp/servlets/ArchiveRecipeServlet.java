@@ -1,5 +1,6 @@
 package be.lesdalton.webapp.servlets;
 
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -32,7 +33,9 @@ public class ArchiveRecipeServlet extends HttpServlet {
             }
 
             if (recipeId != -1) {
-                boolean success = recipeDao.updateStatus(Collections.singletonList(recipeId), 5); // 5 = ARCHIVED
+                User auth_user = (User) session.getAttribute("currentUser");
+
+                boolean success = recipeDao.updateStatus(Collections.singletonList(recipeId), 5, auth_user); // 5 = ARCHIVED
 
                 if (success)
                     flashMessage = "La recette a été archivée avec succès.";
