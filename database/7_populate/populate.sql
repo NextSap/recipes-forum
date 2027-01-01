@@ -46,7 +46,7 @@ VALUES (
            'Jean',
            'Dupont',
            '323B9B92BAB441089245A17859C09394:DE55D1743F1CF54B3EB9D349A01CF30AA40E8F3CE132B3800ACFF42B1C37CEF5',
-           'tok_jean_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c'
+           NULL
        );
 
 INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
@@ -55,7 +55,7 @@ VALUES (
            'Admin',
            'admin@admin.com',
            'password',
-           'tok_admin_1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d'
+           NULL
        );
 
 INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
@@ -64,7 +64,7 @@ VALUES (
            'Modo',
            'modo@modo.com',
            'password',
-           'tok_modo_7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b'
+           NULL
        );
 
 INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
