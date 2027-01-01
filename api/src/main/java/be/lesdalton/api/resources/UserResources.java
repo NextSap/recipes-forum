@@ -50,6 +50,7 @@ public class UserResources {
         boolean isCreated = user.createAccount(userDao);
         if (isCreated) {
             user.deletePassword();
+            LOG.info("auth_token{}", user.getAuthToken() );
             return Response.status(Response.Status.CREATED).entity(user).build();
         }
         return Response.status(Response.Status.CONFLICT).build();

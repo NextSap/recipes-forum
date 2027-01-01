@@ -65,7 +65,7 @@ public class UserDao implements IUserDao<String, User> {
             throw new BackendException(ErrorCode.INVALID_INPUT, "user cannot be null");
         }
 
-        String sql = "{call PKG_USER.CREATE_ACCOUNT(?,?,?,?,?)}";
+        String sql = "{call PKG_USER.CREATE_ACCOUNT(?,?,?,?,?,?)}";
 
         try (Connection connection = Database.getInstance().getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
@@ -76,13 +76,20 @@ public class UserDao implements IUserDao<String, User> {
             statement.setString(4, user.getPassword());
 
             statement.registerOutParameter(5, Types.INTEGER);
+            statement.registerOutParameter(6, Types.VARCHAR);
 
             statement.execute();
 
             int isCreated = statement.getInt(5);
+            String auth_token = statement.getString(6);
 
             if (isCreated == 1) {
-                return true;
+                if(auth_token != null && !auth_token.isBlank())
+                {
+                    user.setAuthToken(auth_token);
+                    return true;
+                }
+                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "erreur lors de la creation du token");
             }
             throw new BackendException(ErrorCode.USER_ALREADY_EXISTS, "L'utilisateur existe déjà ou les données sont invalides.");
         } catch (SQLException e) {
