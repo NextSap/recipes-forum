@@ -9,8 +9,8 @@ public class Admin extends User{
         super();
     }
 
-    public Admin(String email, String firstname, String lastname, String passwordHash)
+    public Admin(String email, String firstname, String lastname, String passwordHash, String authToken)
             throws BackendException {
-        super(email, firstname, lastname, passwordHash);
+        super(email, firstname, lastname, passwordHash, authToken);
     }
 }
