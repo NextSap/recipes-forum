@@ -12,7 +12,7 @@ public class StatsDto {
     private Integer publishedCount;
     private Integer inactiveCount;
     private Long totalViews;
-    private String computedAt;              // ISO-8601, ex. 2026-12-31T02:00:00
+    private String computedAt;
     private List<Recipe> topRecipes = new ArrayList<>();
 
     public Integer getToValidateCount() { return toValidateCount; }
