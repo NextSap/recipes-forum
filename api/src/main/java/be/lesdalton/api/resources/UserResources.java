@@ -5,8 +5,11 @@ import be.lesdalton.dto.UserLoginDto;
 import be.lesdalton.dto.UserResponseDto;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.User;
+import filter.AuthContextResolver;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.slf4j.Logger;
@@ -22,6 +25,8 @@ public class UserResources {
 
     @Inject
     private UserDao userDao;
+    @Inject
+    private AuthContextResolver verifyToken;
 
     @POST
     @Path("/login")
@@ -54,6 +59,19 @@ public class UserResources {
             return Response.status(Response.Status.CREATED).entity(user).build();
         }
         return Response.status(Response.Status.CONFLICT).build();
+    }
+
+    @POST
+    @Path("/logout")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response logout(@Context HttpHeaders headers) throws BackendException {
+        String token = verifyToken.extractToken(headers);
+
+        if (token != null) {
+            userDao.revokeAuthToken(token);
+        }
+
+        return Response.noContent().build(); // 204
     }
 
 }

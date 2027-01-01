@@ -24,7 +24,7 @@ public class AuthContextResolver {
                 .orElseThrow(() -> new BackendException(ErrorCode.UNAUTHORIZED, "Token invalide ou expiré"));
     }
 
-    private String extractToken(HttpHeaders headers) {
+    public String extractToken(HttpHeaders headers) {
         if (headers == null) {
             return null;
         }
