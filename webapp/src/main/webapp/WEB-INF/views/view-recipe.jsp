@@ -12,8 +12,17 @@
     Recipe recipe = (Recipe) request.getAttribute("recipe");
     User currentUser = (User) session.getAttribute("currentUser");
     String contextPath = request.getContextPath();
-    boolean published = "PUBLISHED".equals(recipe.getStatus().getName());
-    boolean isModo = session.getAttribute("currentUser") instanceof User user && user.isAuthorized("MODO");
+    String statusName = (recipe.getStatus() != null && recipe.getStatus().getName() != null)
+        ? recipe.getStatus().getName()
+        : "";
+    boolean isPublished = "PUBLISHED".equals(statusName);
+    boolean isDraft = "DRAFT".equals(statusName);
+    boolean isArchived = "ARCHIVED".equals(statusName);
+    boolean isModo = currentUser != null && currentUser.isAuthorized("MODO");
+    boolean isMine = currentUser != null && recipe.isMine(currentUser);
+    boolean canArchive = isModo && !isDraft && !isArchived && !isMine;
+    boolean canEdit = isMine && !isArchived;
+    boolean canDelete = isMine && !isArchived;
     SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
     DecimalFormat quantityFormat = new DecimalFormat("0.##");
 %>
@@ -38,18 +47,16 @@
     <a class="back-link" href="<%= contextPath %>/recipes">← Retour aux recettes</a>
 
     <section class="recipe-hero">
-        <% if (recipe.getPhoto() != null) { %>
+        <% if (recipe.getPhoto() != null && recipe.getPhoto().length > 0) { %>
             <img class="recipe-hero__photo" src="data:image/jpeg;base64,<%= recipe.photoBase64() %>" alt="">
         <% } else { %>
             <img class="recipe-hero__photo" src="<%= contextPath %>/images/default-recipe.jpg" alt="">
         <% } %>
 
         <div class="recipe-hero__body">
-            <% if (published) { %>
-                <span class="recipe-status recipe-status--published">Publiée</span>
-            <% } else { %>
-                <span class="recipe-status">Non publiée</span>
-            <% } %>
+            <span class="recipe-status <%= isPublished ? "recipe-status--published" : "" %>">
+                <%= HtmlUtils.escape(HtmlUtils.formatStatusLabel(statusName)) %>
+            </span>
 
             <h1 class="recipe-hero__title"><%= HtmlUtils.escape(recipe.getName()) %></h1>
 
@@ -75,30 +82,33 @@
                 </ul>
             <% } %>
 
-            <% if (isModo && !"ARCHIVED".equals(recipe.getStatus().getName())) { %>
+            <% if (canArchive) { %>
                 <form action="<%= contextPath %>/modo/archive" method="post"
                       onsubmit="return confirm('Archiver cette recette ? Cette action est définitive.');">
                     <input type="hidden" name="id" value="<%= recipe.getId() %>">
                     <button type="submit" class="btn btn--archive">Archiver la recette</button>
                 </form>
             <% } %>
-            <% if (recipe.isMine(currentUser) && recipe.getStatus().getName().equals("DRAFT")) { %>
-            <form action="<%= contextPath %>/recipes/askValidation" method="post">
-                <input type="hidden" name="id" value="<%= recipe.getId() %>">
-                <button type="submit" class="btn btn--archive">Demander la validation d'un modérateur</button>
-            </form>
-            <% } %>
-            <% if (recipe.isMine(currentUser)) { %>
-            <form action="<%= contextPath %>/recipes/delete" method="post">
-                <input type="hidden" name="id" value="<%= recipe.getId() %>">
-                <button type="submit" class="btn btn--archive">Supprimer la recette</button>
-            </form>
-            <% } %>
-            <% if (recipe.isMine(currentUser)) { %>
-                <form action="<%= contextPath %>/recipes/edit" method="get">
+
+            <% if (isMine && isDraft) { %>
+                <form action="<%= contextPath %>/recipes/askValidation" method="post">
                     <input type="hidden" name="id" value="<%= recipe.getId() %>">
-                    <button type="submit" class="btn btn--archive">Modifier la recette</button>
+                    <button type="submit" class="btn btn-primary">Demander la validation d'un modérateur</button>
                 </form>
+            <% } %>
+
+            <% if (canDelete) { %>
+                <form action="<%= contextPath %>/recipes/delete" method="post"
+                      onsubmit="return confirm('Supprimer définitivement cette recette ?');">
+                    <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                    <button type="submit" class="btn btn-danger">Supprimer la recette</button>
+                </form>
+            <% } %>
+
+            <% if (canEdit) { %>
+                <a href="<%= contextPath %>/recipes/edit?id=<%= recipe.getId() %>" class="btn">
+                    Modifier la recette
+                </a>
             <% } %>
         </div>
     </section>
