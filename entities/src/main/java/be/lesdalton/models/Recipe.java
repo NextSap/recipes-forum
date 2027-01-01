@@ -174,6 +174,11 @@ public class Recipe {
         return views.isPresent();
     }
 
+    public boolean update(IRecipeDao recipeDao, User authUser) throws BackendException
+    {
+        return recipeDao.update(this, authUser);
+    }
+
     // Utility methods
     public void setTagsFromRaw(String rawTags) {
         if (rawTags == null || rawTags.isBlank()) {

@@ -166,8 +166,14 @@ public class RecipeResource {
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe) throws BackendException {
+    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe, @Context HttpHeaders httpHeaders) throws BackendException {
         recipe.setId(recipeId);
+        String email = verifyToken.resolveRequesterEmail(httpHeaders);
+        if(!email.equals(recipe.getUser().getEmail())){
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity(Map.of("error", "vous n'êtes pas autorisé à modifier la recette."))
+                    .build();
+        }
 
         boolean updated = recipe.save(recipeDao);
 
@@ -178,7 +184,7 @@ public class RecipeResource {
             )).build();
         } else {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(Map.of("error", "Recette introuvable ou vous n'êtes pas autorisé à la modifier."))
+                    .entity(Map.of("error", "Recette introuvable."))
                     .build();
         }
     }

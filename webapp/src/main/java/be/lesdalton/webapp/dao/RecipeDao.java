@@ -190,14 +190,17 @@ public class RecipeDao implements IRecipeDao {
         }
         return false;
     }
+    @Override
+    public boolean update(Recipe recipe, User authUser) {
 
-    public boolean update(Recipe recipe) {
         try {
             String jsonBody = objectMapper.writeValueAsString(recipe);
+            String authToken = authUser.getAuthToken() == null ? "" : authUser.getAuthToken();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/" + recipe.getId()))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
