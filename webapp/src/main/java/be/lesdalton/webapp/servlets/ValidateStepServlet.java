@@ -19,6 +19,8 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static be.lesdalton.webapp.utils.ServletUtils.parseIntList;
+
 @WebServlet("/modo/recipes/steps")
 public class ValidateStepServlet extends HttpServlet {
     private static final Logger LOG = LoggerFactory.getLogger(ValidateStepServlet.class);
@@ -158,23 +160,4 @@ public class ValidateStepServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/modo/recipes");
     }
 
-    // function for the servlet
-    private List<Integer> parseIntList(String[] list) {
-        if (list == null) {
-            return List.of();
-        }
-        return Arrays.stream(list)
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .map(v -> {
-                    try {
-                        return Integer.valueOf(v);
-                    } catch (NumberFormatException e) {
-                        return null;
-                    }
-                })
-                .filter(Objects::nonNull)
-                .toList();
-    }
 }

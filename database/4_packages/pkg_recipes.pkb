@@ -434,7 +434,6 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         l_page PLS_INTEGER;
         l_offset PLS_INTEGER;
-        l_is_staff PLS_INTEGER := 0;
         l_total NUMBER := 0;
 
         l_count_cur INTEGER;
