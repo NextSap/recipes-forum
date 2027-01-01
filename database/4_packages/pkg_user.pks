@@ -15,7 +15,8 @@ CREATE OR REPLACE PACKAGE pkg_user AS
         p_firstname  IN  users.firstname%TYPE,
         p_lastname   IN  users.lastname%TYPE,
         p_password   IN  VARCHAR2,
-        p_is_created OUT NUMBER
+        p_is_created OUT NUMBER,
+        p_auth_token OUT users.auth_token%TYPE
     );
 
     PROCEDURE issue_auth_token( --connexion

@@ -232,7 +232,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_firstname   IN     users.firstname%TYPE,
         p_lastname    IN     users.lastname%TYPE,
         p_password    IN     VARCHAR2,
-        p_is_created  OUT    NUMBER
+        p_is_created  OUT    NUMBER,
+        p_auth_token  OUT    users.auth_token%type
     ) IS
         v_email      users.email%TYPE;
         v_firstname  users.firstname%TYPE;
@@ -241,6 +242,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         v_salt       RAW(16);
         v_hash       RAW(32);
         v_stored     users.password_hash%TYPE;
+        v_auth_token users.auth_token%TYPE;
     BEGIN
         p_is_created := 0;
 
@@ -270,9 +272,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         v_hash   := compute_hash(p_password, v_salt);
         v_stored := RAWTOHEX(v_salt) || c_sep || RAWTOHEX(v_hash);
 
-        INSERT INTO users (email, firstname, lastname, password_hash, auth_token)
-        VALUES (v_email, v_firstname, v_lastname, v_stored, NULL);
+        v_auth_token := generate_auth_token();
 
+        INSERT INTO users (email, firstname, lastname, password_hash, auth_token)
+        VALUES (v_email, v_firstname, v_lastname, v_stored, v_auth_token);
+
+        p_auth_token := v_auth_token;
         p_is_created := 1;
     EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
