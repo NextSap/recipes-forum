@@ -5,9 +5,11 @@ import be.lesdalton.dto.StatsDto;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.models.Recipe;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.sql.*;
 
+@ApplicationScoped
 public class StatsDao {
     public StatsDto getStats(String requesterEmail) throws BackendException {
         String sql = "{ call pkg_stats.get_stats(?, ?, ?, ?, ?, ?, ?) }";
