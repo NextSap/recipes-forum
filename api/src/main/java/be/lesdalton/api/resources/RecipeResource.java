@@ -145,15 +145,14 @@ public class RecipeResource {
     @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateStatus(UpdateStatusRequestDto dto) throws BackendException {
+    public Response updateStatus(UpdateStatusRequestDto dto, @Context HttpHeaders httpHeaders) throws BackendException {
+        String email = verifyToken.resolveRequesterEmail(httpHeaders);
         if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
 
-        String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
-
-        boolean success = recipeDao.updateStatus(dto.recipeIdList(), moderatorEmail, dto.statusId());
+        boolean success = recipeDao.updateStatus(dto.recipeIdList(), email, dto.statusId());
         if (success)
             return Response.status(Response.Status.OK).build();
 

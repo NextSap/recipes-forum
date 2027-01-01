@@ -229,13 +229,16 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public boolean updateStatus(List<Integer> recipeIdList, int statusId) {
+    public boolean updateStatus(List<Integer> recipeIdList, int statusId, User auth_user) {
         try {
+
             String jsonPayload = objectMapper.writeValueAsString(Map.of("recipeIdList", recipeIdList, "statusId", statusId));
+            String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/updateStatus"))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 
