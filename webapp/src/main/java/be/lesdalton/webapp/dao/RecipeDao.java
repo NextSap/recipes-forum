@@ -319,8 +319,13 @@ public class RecipeDao implements IRecipeDao {
         addParam(params, "fullText", criteria.getFullText());
         addParam(params, "author", criteria.getAuthor());
         addParam(params, "status", criteria.getStatus());
-        addParam(params, "sortBy", criteria.getSortBy().name());
-        addParam(params, "sortDir", criteria.getSortDir().name());
+        if (criteria.getSortBy() != null) {
+            addParam(params, "sortBy", criteria.getSortBy().name());
+        }
+
+        if (criteria.getSortDir() != null) {
+            addParam(params, "sortDir", criteria.getSortDir().name());
+        }
 
         if (criteria.getPublishedFrom() != null) {
             addParam(params, "publishedFrom", criteria.getPublishedFrom().toString());
