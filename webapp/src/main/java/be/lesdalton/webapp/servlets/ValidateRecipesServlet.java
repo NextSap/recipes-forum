@@ -96,8 +96,8 @@ public class ValidateRecipesServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + req.getServletPath());
                 return;
             }
-                // else publish recipe by nextsap
-            boolean success = recipeDao.validateRecipes(recipeIds);
+                // else publish recipe
+            boolean success = recipeDao.updateStatus(recipeIds, 3);
 
             if(success)
                 session.setAttribute("success","Les recettes ont été publiées avec succès.");
@@ -124,7 +124,7 @@ public class ValidateRecipesServlet extends HttpServlet {
             if(!fullRejectIds.isEmpty())
             {
                 // global reject : only fullRejectIds
-                boolean isRejected = recipeDao.rejectRecipes(fullRejectIds);
+                boolean isRejected = recipeDao.updateStatus(fullRejectIds,4);
                 if(isRejected)
                     session.setAttribute("success", "Les recettes ont été refusée avec succès.");
                 else

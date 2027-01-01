@@ -248,25 +248,6 @@ public class RecipeDao implements IRecipeDao {
         return false;
     }
 
-    public boolean rejectRecipes(List<Integer> recipeIdList){
-        try {
-            String jsonPayload = objectMapper.writeValueAsString(recipeIdList);
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/reject"))
-                    .header("Content-Type", "application/json")
-                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) return true;
-        } catch (Exception exception) {
-            LOG.error("echec de rejet API",exception);
-            exception.printStackTrace();
-        }
-        return false;
-    }
 
     public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap)
     {
@@ -338,14 +319,8 @@ public class RecipeDao implements IRecipeDao {
         addParam(params, "fullText", criteria.getFullText());
         addParam(params, "author", criteria.getAuthor());
         addParam(params, "status", criteria.getStatus());
-
-        if (criteria.getSortBy() != null) {
-            addParam(params, "sortBy", criteria.getSortBy().name());
-        }
-
-        if (criteria.getSortDir() != null) {
-            addParam(params, "sortDir", criteria.getSortDir().name());
-        }
+        addParam(params, "sortBy", criteria.getSortBy().name());
+        addParam(params, "sortDir", criteria.getSortDir().name());
 
         if (criteria.getPublishedFrom() != null) {
             addParam(params, "publishedFrom", criteria.getPublishedFrom().toString());
@@ -365,7 +340,7 @@ public class RecipeDao implements IRecipeDao {
             }
         }
 
-        return URI.create(targetUrl + "/explore" + "?" + String.join("&", params));
+        return URI.create(endpoint + "/find" + "?" + String.join("&", params));
     }
 
     private void addParam(List<String> params, String key, String value) {
@@ -376,15 +351,6 @@ public class RecipeDao implements IRecipeDao {
 
     private String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
-    }
-
-    private String extractError(String body, String fallback) {
-        try {
-            var node = objectMapper.readTree(body).get("error");
-            return node != null ? node.asText() : fallback;
-        } catch (Exception e) {
-            return fallback;
-        }
     }
 
     @PreDestroy
