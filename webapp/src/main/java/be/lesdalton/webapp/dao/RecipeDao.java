@@ -340,7 +340,7 @@ public class RecipeDao implements IRecipeDao {
             }
         }
 
-        return URI.create(endpoint + "/find" + "?" + String.join("&", params));
+        return URI.create(targetUrl + "/explore" + "?" + String.join("&", params));
     }
 
     private void addParam(List<String> params, String key, String value) {
