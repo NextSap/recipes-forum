@@ -52,11 +52,8 @@ public class UserDao implements IUserDao<String, User> {
             String role = statement.getString(6);
             String authToken = statement.getString(7);
 
-            user.setAuthToken(authToken);
-            user.setFirstname(firstname);
-            user.setLastname(lastname);
 
-            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname);
+            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname, authToken);
             return Optional.of(authenticated);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
