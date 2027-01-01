@@ -13,7 +13,7 @@
             <a class="site-nav__link site-nav__link--active" href="<%= ctx %>/recipes/explore">Explorer</a>
             <a class="site-nav__link" href="<%= ctx %>/recipes/create">Créer une recette</a>
 
-            <% if (canModerate || isAdmin) { %>
+            <% if (canModerate) { %>
             <a class="site-nav__link" href="<%= ctx %>/modo/recipes">Modération</a>
             <% } %>
 
