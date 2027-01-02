@@ -2,6 +2,7 @@ package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.StatsDto;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.StatsDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -30,8 +31,9 @@ public class StatsServlet extends HttpServlet {
                     session.removeAttribute("statsMessage");
                 }
 
-                String apiKey = (String) session.getAttribute("apiKey");
-                StatsDto stats = statsDao.getStats(apiKey);
+                String authToken = session.getAttribute("currentUser") != null ?
+                        ((User)session.getAttribute("currentUser")).getAuthToken() : null;
+                StatsDto stats = statsDao.getStats(authToken);
                 req.setAttribute("stats", stats);
             }
         } catch (BackendException e) {
@@ -45,8 +47,9 @@ public class StatsServlet extends HttpServlet {
         try {
             HttpSession session = req.getSession(false);
             if (session != null) {
-                String apiKey = (String) session.getAttribute("apiKey");
-                statsDao.recompute(apiKey);
+                String authToken = session.getAttribute("currentUser") != null ?
+                        ((User)session.getAttribute("currentUser")).getAuthToken() : null;
+                statsDao.recompute(authToken);
                 session.setAttribute("statsMessage", "Statistiques recalculées.");
             }
         } catch (BackendException e) {

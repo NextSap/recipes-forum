@@ -30,23 +30,23 @@ public class StatsDao {
         objectMapper = new ObjectMapper();
     }
 
-    public StatsDto getStats(String apiKey) throws BackendException {
-        return send(HttpRequest.newBuilder().uri(URI.create(endpoint)).GET(), apiKey, 200);
+    public StatsDto getStats(String authToken) throws BackendException {
+        return send(HttpRequest.newBuilder().uri(URI.create(endpoint)).GET(), authToken, 200);
     }
 
-    public StatsDto recompute(String apiKey) throws BackendException {
-        return send(HttpRequest.newBuilder().uri(URI.create(endpoint)).POST(HttpRequest.BodyPublishers.noBody()), apiKey, 201);
+    public StatsDto recompute(String authToken) throws BackendException {
+        return send(HttpRequest.newBuilder().uri(URI.create(endpoint)).POST(HttpRequest.BodyPublishers.noBody()), authToken, 201);
     }
 
-    private StatsDto send(HttpRequest.Builder builder, String apiKey, int expectedStatus) throws BackendException {
-//        if (apiKey == null || apiKey.isBlank()) {
-//            throw new BackendException(ErrorCode.FORBIDDEN_OPERATION, "Authentification requise.");
-//        }
+    private StatsDto send(HttpRequest.Builder builder, String authToken, int expectedStatus) throws BackendException {
+        if (authToken == null || authToken.isBlank()) {
+            throw new BackendException(ErrorCode.FORBIDDEN_OPERATION, "Authentification requise.");
+        }
         try {
             HttpRequest request = builder
                     .timeout(Duration.ofSeconds(10))
                     .header("Accept", "application/json")
-                    // .header("api-key", apiKey.trim())
+                    .header("X-Auth-Token", authToken.trim())
                     .build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

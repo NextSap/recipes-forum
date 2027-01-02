@@ -3,6 +3,7 @@ package be.lesdalton.api.resources;
 import be.lesdalton.api.dao.StatsDao;
 import be.lesdalton.dto.StatsDto;
 import be.lesdalton.exception.BackendException;
+import filter.AuthContextResolver;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -13,17 +14,20 @@ import static be.lesdalton.api.utils.ResourceUtils.error;
 @Path("/stats")
 public class StatsResource {
 
+    private static final String TOKEN = "X-Auth-Token";
+
     @Inject
     private StatsDao statsDao;
+    @Inject
+    private AuthContextResolver verifyToken;
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getStats(@HeaderParam("api-key") String apiKey) throws BackendException {
+    public Response getStats(@HeaderParam(TOKEN) String headers) throws BackendException {
         try {
-            // String email = statsDao.findEmailByApiKey(apiKey); TODO: When the api key will be there
-            String email = "jean@admin.be";
+            String email = verifyToken.resolveRequesterEmail(headers);
             if (email == null) {
-                return error(Response.Status.UNAUTHORIZED, "Clé d'API absente ou invalide.");
+                return error(Response.Status.UNAUTHORIZED, "Token d'authentification absent ou invalide.");
             }
             StatsDto stats = statsDao.getStats(email);
             return Response.ok(stats).build();
@@ -35,12 +39,11 @@ public class StatsResource {
 
     @POST
     @Produces(MediaType.APPLICATION_JSON)
-    public Response recompute(@HeaderParam("api-key") String apiKey) throws BackendException {
+    public Response recompute(@HeaderParam(TOKEN) String headers) throws BackendException {
         try {
-            // String email = statsDao.findEmailByApiKey(apiKey);
-            String email = "jean@admin.be";
+            String email = verifyToken.resolveRequesterEmail(headers);
             if (email == null) {
-                return error(Response.Status.UNAUTHORIZED, "Clé d'API absente ou invalide.");
+                return error(Response.Status.UNAUTHORIZED, "Token d'authentification absent ou invalide.");
             }
             statsDao.recompute(email);
             return Response.status(Response.Status.CREATED)
