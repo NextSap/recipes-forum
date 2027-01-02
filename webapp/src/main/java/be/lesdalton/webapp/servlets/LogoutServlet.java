@@ -27,7 +27,7 @@ public class LogoutServlet extends HttpServlet {
         if(session != null && session.getAttribute("currentUser") != null)
         {
             User auth_user = (User) session.getAttribute("currentUser");
-            userDao.clearAuthToken(auth_user);
+            userDao.revokeAuthToken(auth_user);
             session.invalidate();
         }
 
