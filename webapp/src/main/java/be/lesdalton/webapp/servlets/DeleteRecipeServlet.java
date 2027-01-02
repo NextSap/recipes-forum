@@ -49,6 +49,6 @@ public class DeleteRecipeServlet extends HttpServlet {
         if (session != null)
             session.setAttribute("flashMessage", flashMessage);
 
-        resp.sendRedirect(req.getContextPath() + "/recipes/explore");
+        resp.sendRedirect(req.getContextPath() + "/recipes/mine");
     }
 }
