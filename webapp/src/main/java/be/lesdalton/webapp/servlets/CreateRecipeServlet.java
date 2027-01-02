@@ -120,20 +120,19 @@ public class CreateRecipeServlet extends HttpServlet {
             }
         }
 
-        User user = (User) session.getAttribute("currentUser");
-
         RecipeCreateRequestDto dto = new RecipeCreateRequestDto(
                 title,
                 description,
                 photoBase64,
-                user.getEmail(),
                 tagIds,
                 products,
                 steps
         );
         session.setAttribute("draftRecipe", dto);
 
-        boolean success = recipeDao.save(dto);
+        User auth_user = (User) session.getAttribute("currentUser");
+
+        boolean success = recipeDao.save(dto, auth_user);
         if (success) {
             session.removeAttribute("draftRecipe");
             resp.sendRedirect(req.getContextPath() + "/recipes/mine");

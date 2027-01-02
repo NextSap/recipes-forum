@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Accès refusé (403)</title>
-    <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/error-403.css">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/error.css">
 </head>
 <body>
 <main>
     <h1>Accès refusé</h1>
     <p>Ton compte n'a pas les droits nécessaires pour consulter cette page.</p>
     <p>
-        <a href="<%= request.getContextPath() %>/">Retour à l'accueil</a>
+        <a href="<%= request.getContextPath() %>/recipes">Retour à l'accueil</a>
         <% if (request.getSession(false) == null || request.getSession(false).getAttribute("currentUser") == null) { %>
         | <a href="<%= request.getContextPath() %>/login">Se connecter</a>
         <% } %>

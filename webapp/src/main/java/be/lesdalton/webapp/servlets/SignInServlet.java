@@ -61,7 +61,7 @@ public class SignInServlet extends HttpServlet {
         if (createdUser.isPresent()) {
             User sessionUser = createdUser.get();
 
-            LOG.info(sessionUser.getPassword());
+            LOG.info("user for session{}", sessionUser.getAuthToken());
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", sessionUser);
 
@@ -72,7 +72,7 @@ public class SignInServlet extends HttpServlet {
 
             String target = (redirectUrl != null && redirectUrl.startsWith("/"))
                     ? req.getContextPath() + redirectUrl
-                    : req.getContextPath() + "/";
+                    : req.getContextPath() + "/recipes";
 
             resp.sendRedirect(target);
             return;

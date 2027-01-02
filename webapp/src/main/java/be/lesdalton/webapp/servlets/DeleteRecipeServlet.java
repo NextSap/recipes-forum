@@ -2,6 +2,7 @@ package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.models.Recipe;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -35,8 +36,9 @@ public class DeleteRecipeServlet extends HttpServlet {
 
             if (recipeId != -1) {
                 try {
+                    User auth_user = (User) session.getAttribute("currentUser");
                     Recipe recipe = Recipe.get(recipeDao, recipeId);
-                    boolean success = recipe.delete(recipeDao);
+                    boolean success = recipeDao.delete(recipe, auth_user);
 
                     if (success)
                         flashMessage = "La recette a été supprimée avec succès.";
@@ -49,6 +51,6 @@ public class DeleteRecipeServlet extends HttpServlet {
         if (session != null)
             session.setAttribute("flashMessage", flashMessage);
 
-        resp.sendRedirect(req.getContextPath() + "/recipes/explore");
+        resp.sendRedirect(req.getContextPath() + "/recipes/mine");
     }
 }

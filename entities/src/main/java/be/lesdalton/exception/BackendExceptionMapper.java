@@ -44,7 +44,7 @@ public class BackendExceptionMapper implements ExceptionMapper<BackendException>
             case INVALID_INPUT       -> Response.Status.BAD_REQUEST;
             case FORBIDDEN_OPERATION -> Response.Status.FORBIDDEN;
             case TECHNICAL_ERROR     -> Response.Status.INTERNAL_SERVER_ERROR;
-            case INVALID_CREDENTIAL  -> Response.Status.UNAUTHORIZED;
+            case INVALID_CREDENTIAL, UNAUTHORIZED -> Response.Status.UNAUTHORIZED;
         };
     }
 }

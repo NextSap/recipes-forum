@@ -20,10 +20,12 @@ CREATE TABLE TAG
 
 CREATE TABLE USERS
 (
-    email   VARCHAR2(100) PRIMARY KEY,
-    firstname VARCHAR2(100) NOT NULL,
-    lastname  VARCHAR2(100) NOT NULL,
-    password_hash  VARCHAR2(255) NOT NULL
+    email         VARCHAR2(100) PRIMARY KEY,
+    firstname     VARCHAR2(100) NOT NULL,
+    lastname      VARCHAR2(100) NOT NULL,
+    password_hash VARCHAR2(255) NOT NULL,
+    auth_token    VARCHAR2(255),
+    CONSTRAINT uq_users_auth_token UNIQUE (auth_token)
 );
 
 CREATE TABLE MODERATOR
@@ -190,4 +192,5 @@ CREATE TABLE ERROR_LOG (
     error_stack      VARCHAR2(4000),
     error_backtrace  VARCHAR2(4000),
     context          VARCHAR2(1000)
-); 
+);
+

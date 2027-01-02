@@ -13,12 +13,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.inject.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Optional;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
+    private static final Logger LOG = LoggerFactory.getLogger(LoginServlet.class);
 
     @Inject
     private UserDao userDao;
@@ -57,6 +60,7 @@ public class LoginServlet extends HttpServlet {
         if (authenticatedUser.isPresent()) { // TODO : do a function
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", authenticatedUser.get());
+            LOG.info("auth Token in session {}",authenticatedUser.get().getAuthToken());
 
             String redirectUrl = (String) session.getAttribute("redirectUrl");
             if (redirectUrl != null) {
@@ -65,7 +69,7 @@ public class LoginServlet extends HttpServlet {
 
             String target = (redirectUrl != null && redirectUrl.startsWith("/"))
                     ? req.getContextPath() + redirectUrl
-                    : req.getContextPath() + "/";
+                    : req.getContextPath() + "/recipes";
 
             resp.sendRedirect(resp.encodeRedirectURL(target));
             return;
