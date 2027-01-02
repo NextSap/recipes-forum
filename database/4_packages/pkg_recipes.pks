@@ -24,7 +24,8 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_recipes_cursor OUT SYS_REFCURSOR,
         p_tags_cursor OUT SYS_REFCURSOR,
         p_prods_cursor OUT SYS_REFCURSOR,
-        p_steps_cursor OUT SYS_REFCURSOR
+        p_steps_cursor OUT SYS_REFCURSOR,
+        p_email IN users.email%type
     );
 
     PROCEDURE update_recipe(
@@ -51,7 +52,8 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
     PROCEDURE update_recipes_status(
         p_recipe_ids        IN  T_ID_TAB,
         p_new_status_id     IN  NUMBER,
-        p_moderator_email   IN  VARCHAR2
+        p_moderator_email   IN  VARCHAR2,
+        p_motif             IN  VARCHAR2
     );
 
     FUNCTION get_recipe_tags (
@@ -85,5 +87,13 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_email     IN  recipe.email%TYPE
     ) RETURN BOOLEAN;
 
+    PROCEDURE reject_recipes_partial_bulk (
+        p_recipe_ids      IN  t_num_tab,
+        p_moderator_email IN  VARCHAR2,
+        p_motifs          IN  t_varchar_tab,
+        p_invalid_prods   IN  t_rejected_item_tab,
+        p_invalid_steps   IN  t_rejected_item_tab,
+        p_rejected_count  OUT NUMBER
+    );
 END pkg_recipes;
 /

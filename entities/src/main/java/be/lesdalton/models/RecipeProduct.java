@@ -7,6 +7,7 @@ public class RecipeProduct {
     private Product product;
     private StockUnit stockUnit;
     private double quantity;
+    private int orderNumber;
 
     public RecipeProduct() {
     }
@@ -48,5 +49,13 @@ public class RecipeProduct {
             throw new IllegalArgumentException("The quantity must be positive");
         }
         this.quantity = quantity;
+    }
+
+    public int getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(int orderNumber) {
+        this.orderNumber = orderNumber;
     }
 }
