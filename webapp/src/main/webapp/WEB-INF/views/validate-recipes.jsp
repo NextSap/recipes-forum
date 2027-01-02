@@ -45,6 +45,10 @@
         </div>
     </header>
 
+    <a href="<%= contextPath %>/recipes" class="back-link">
+        &larr; recettes
+    </a>
+
     <!-- Flash message -->
     <% if (flashMessage != null) { %>
     <div class="alert"><%= flashMessage %></div>

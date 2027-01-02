@@ -48,12 +48,14 @@ public class ValidateRecipesServlet extends HttpServlet {
                 }
                 req.setAttribute("recipeSeenIds", recipeSeenIds);
             }
+            User auth_user = (User) session.getAttribute("currentUser");
+            List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2, auth_user);
+            req.setAttribute("pendingRecipes", pendingRecipes);
+
+            req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
+            return;
         }
-
-        List<RecipeSummaryDto> pendingRecipes = recipeDao.findByStatus(2);
-        req.setAttribute("pendingRecipes", pendingRecipes);
-
-        req.getRequestDispatcher("/WEB-INF/views/validate-recipes.jsp").forward(req, resp);
+        resp.sendRedirect(req.getContextPath() + "/recipes");
     }
 
     @Override

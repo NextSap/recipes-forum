@@ -115,7 +115,7 @@ public class ValidateStepServlet extends HttpServlet {
             }
 
             session.removeAttribute(SESSION_KEY);
-            session.setAttribute("flashMessage", "Sélection effacée pour la recette " + recipe.getName());
+            session.setAttribute("success", "Sélection effacée pour la recette " + recipe.getName());
             resp.sendRedirect(req.getContextPath() + "/modo/recipes");
             return;
         }
