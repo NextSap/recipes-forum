@@ -102,6 +102,48 @@ VALUES (
            NULL
        );
 
+-- ==========================================================
+-- 6. RECIPE
+-- ==========================================================
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (1, 'Velouté carotte et courgette', 'Une entrée douce et onctueuse aux légumes de saison.', SYSDATE - 20, SYSDATE - 18, 42, NULL, 3, 'jean@test.be', 1);
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (2, 'Crêpes classiques', 'Une pâte à crêpes simple et légère pour le dessert ou le goûter.', SYSDATE - 16, SYSDATE - 14, 128, NULL, 3, 'jean@test.be', 1);
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (3, 'Purée de courgettes au beurre', 'Un accompagnement ou plat végétarien fondant et rapide à préparer.', SYSDATE - 5, NULL, 0, NULL, 1, 'gemini@user.com', 1);
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (4, 'Pain perdu', 'La recette traditionnelle anti-gaspillage pour recycler le pain rassis.', SYSDATE - 3, NULL, 0, NULL, 2, 'chatgpt@user.com', 1);
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (5, 'Soupe rapide', 'Une soupe toute prête simplement réchauffée.', SYSDATE - 10, NULL, 5, NULL, 4, 'claude@user.com', 1);
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
+VALUES (6, 'Mousse au chocolat noir', 'Une mousse intense et aérienne au chocolat noir.', SYSDATE - 25, SYSDATE - 22, 87, NULL, 5, 'jean@test.be', 1);
+
+-- ==========================================================
+-- 7. STEP
+-- ==========================================================
+-- Recette 1 : Velouté carotte et courgette
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Éplucher et couper les carottes, les courgettes et l''oignon en morceaux.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Faire revenir l''oignon dans le beurre fondu pendant 5 minutes.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Ajouter les carottes et les courgettes, couvrir d''eau et cuire 25 minutes.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Mixer finement en ajoutant le lait pour obtenir un velouté onctueux.', 1);
+
+-- Recette 2 : Crêpes classiques
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Verser la farine et le sucre dans un saladier, puis former un puits.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Ajouter les oeufs et le beurre fondu, puis mélanger en incorporant le lait progressivement.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Laisser reposer la pâte 30 minutes à température ambiante.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Cuire les crêpes une à deux minutes de chaque côté dans une poêle chaude.', 2);
+
+-- Recette 3 : Purée de courgettes au beurre
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Laver et couper les courgettes en rondelles.', 3);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Les faire cuire à la vapeur ou à l''eau bouillante pendant 15 minutes, puis bien égoutter.', 3);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Écraser ou mixer les courgettes avec le beurre et le lait jusqu''à obtenir une purée lisse.', 3);
+
+-- Recette 4 : Pain perdu
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Couper le pain rassis en tranches épaisses.', 4);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Battre les oeufs avec le lait et le sucre dans un plat creux.', 4);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Tremper rapidement chaque tranche de pain dans le mélange.', 4);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Faire dorer les tranches à la poêle 2 à 3 minutes de chaque côté.', 4);
+
 INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Chauffer la soupe et servir.', 5);
 
 INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Faire fondre le chocolat noir avec le beurre au bain-marie.', 6);
