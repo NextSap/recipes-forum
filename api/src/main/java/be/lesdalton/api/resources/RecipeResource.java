@@ -32,8 +32,6 @@ public class RecipeResource {
 
     private static final String TOKEN = "X-Auth-Token";
 
-
-
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -75,7 +73,7 @@ public class RecipeResource {
 
         try {
             String email = verifyToken.resolveRequesterEmail(headers);
-            if(recipeCreateRequestDto != null)
+            if (recipeCreateRequestDto != null)
                 recipeCreateRequestDto.setUserEmail(email);
             Recipe recipe = RecipeMapper.toEntity(recipeCreateRequestDto);
             boolean isSaved = recipe.save(recipeDao);
@@ -109,8 +107,7 @@ public class RecipeResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", e.getMessage()))
                     .build();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity(Map.of("error", "Unexpected error while creating recipe"))
@@ -164,6 +161,31 @@ public class RecipeResource {
                 .build();
     }
 
+    // MERGE: conservé depuis feature
+    @PUT
+    @Path("/rejectPartial")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response rejectPartialRecipe(Map<Integer, ModerationSelection> selection, @HeaderParam(TOKEN) String headers) throws BackendException {
+        if (selection == null || selection.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Map is null or empty"))
+                    .build();
+        }
+
+        // MERGE: résolution du modérateur via le token comme sur les autres endpoints
+        String moderatorEmail = verifyToken.resolveRequesterEmail(headers);
+
+        boolean success = recipeDao.rejectPartialRecipes(selection, moderatorEmail);
+        if (!success) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(Map.of("error", "Unexpected error while rejecting partial recipes"))
+                    .build();
+        }
+
+        return Response.status(Response.Status.OK).build();
+    }
+
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -171,7 +193,7 @@ public class RecipeResource {
     public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe, @HeaderParam(TOKEN) String headers) throws BackendException {
         recipe.setId(recipeId);
         String email = verifyToken.resolveRequesterEmail(headers);
-        if(!email.equals(recipe.getUser().getEmail())){
+        if (!email.equals(recipe.getUser().getEmail())) {
             return Response.status(Response.Status.FORBIDDEN)
                     .entity(Map.of("error", "vous n'êtes pas autorisé à modifier la recette."))
                     .build();
@@ -242,9 +264,7 @@ public class RecipeResource {
             System.err.println("RecipeResource.findRecipes - " + e.getMessage());
             return error(Response.Status.INTERNAL_SERVER_ERROR, "Erreur interne lors de la recherche des recettes.");
         }
-
     }
-
 
     private Response error(Response.Status status, String message) {
         return Response.status(status).entity(Map.of("error", message)).build();
