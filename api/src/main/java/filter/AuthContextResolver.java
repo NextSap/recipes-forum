@@ -31,7 +31,7 @@ public class AuthContextResolver {
 
         String customToken = headers.getHeaderString("X-Auth-Token");
         if (isUsableToken(customToken)) {
-            return customToken.trim();
+            return customToken;
         }
 
         return null;
