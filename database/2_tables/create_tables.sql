@@ -24,7 +24,7 @@ CREATE TABLE USERS
     firstname     VARCHAR2(100) NOT NULL,
     lastname      VARCHAR2(100) NOT NULL,
     password_hash VARCHAR2(255) NOT NULL,
-    auth_token    VARCHAR2(255),
+    auth_token    VARCHAR2(255) DEFAULT NULL,
     CONSTRAINT uq_users_auth_token UNIQUE (auth_token)
 );
 

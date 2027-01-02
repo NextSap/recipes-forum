@@ -13,11 +13,6 @@ INSERT INTO STATUS (id_status, name) VALUES (5, 'ARCHIVED');
 INSERT INTO TAG (name) VALUES ('Entrée');
 INSERT INTO TAG (name) VALUES ('Plat');
 INSERT INTO TAG (name) VALUES ('Dessert');
-INSERT INTO TAG (name) VALUES ('Végétarien');
-INSERT INTO TAG (name) VALUES ('Vegan');
-INSERT INTO TAG (name) VALUES ('Sans gluten');
-INSERT INTO TAG (name) VALUES ('Sans lactose');
-INSERT INTO TAG (name) VALUES ('Rapide');
 
 -- ==========================================================
 -- 3. STOCK_UNIT
@@ -48,101 +43,85 @@ INSERT INTO PRODUCT (name) VALUES ('Chocolat noir');
 -- ==========================================================
 -- 5. USERS, MODERATORS, ADMINISTRATORS
 -- ==========================================================
-INSERT INTO USERS (email, firstname, lastname, password_hash, auth_token)
+INSERT INTO USERS (email, firstname, lastname, password_hash)
 VALUES (
-           'jean@test.be',
-           'Jean',
-           'Dupont',
-           '323B9B92BAB441089245A17859C09394:DE55D1743F1CF54B3EB9D349A01CF30AA40E8F3CE132B3800ACFF42B1C37CEF5',
-           NULL
+           'jean@test.be', 'Jean', 'Dupont',
+           '323B9B92BAB441089245A17859C09394:DE55D1743F1CF54B3EB9D349A01CF30AA40E8F3CE132B3800ACFF42B1C37CEF5'
        );
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
+
+
+INSERT INTO USERS (email, firstname, lastname, password_hash)
 VALUES (
-           'Admin',
-           'Admin',
-           'admin@admin.com',
-           'password',
-           NULL
+           'julien@modo.be', 'julien', 'louvi',
+           '623AC8C8A3AEFA945938E62DA450F68F:58F71DF606FA3895DD0F6621A58516BAD801AA126AE828AB4A5BCC701C87812A'
        );
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
+INSERT INTO USERS (email, firstname, lastname, password_hash)
 VALUES (
-           'Modo',
-           'Modo',
-           'modo@modo.com',
-           'password',
-           NULL
+           'jeremy@admin.be', 'jeremy', 'Dupuis',
+           'A15F62C74BF301EF831B483415FBC1FE:E44971A26908368D95246F36622A26717B990A7C7B98CD57AAE6D93DB47A661F'
        );
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
-VALUES (
-           'Gemini',
-           'User',
-           'gemini@user.com',
-           'password',
-           NULL
-       );
+INSERT INTO MODERATOR (email) VALUES ('julien@modo.be');
+INSERT INTO ADMINISTRATOR (email) VALUES ('jeremy@admin.be');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
-VALUES (
-           'ChatGPT',
-           'User',
-           'chatgpt@user.com',
-           'password',
-           NULL
-       );
+INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_value, new_value)
+VALUES ('jeremy@admin.be', 'ROLE_CHANGE', 'ADMINISTRATOR', 'jeremy@admin.be', 'USER', 'ADMINISTRATOR');
 
-INSERT INTO USERS (firstname, lastname, email, password_hash, auth_token)
-VALUES (
-           'Claude',
-           'User',
-           'claude@user.com',
-           'password',
-           NULL
-       );
+INSERT INTO AUDIT_LOG (email, operation_type, target_table, business_key, old_value, new_value)
+VALUES ('jeremy@admin.be', 'ROLE_CHANGE', 'MODERATOR', 'julien@modo.be', 'USER', 'MODERATOR');
 
 -- ==========================================================
--- 6. RECIPE
+-- 6. RECIPES (couvrant tous les statuts 1 à 5)
 -- ==========================================================
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (1, 'Velouté carotte et courgette', 'Une entrée douce et onctueuse aux légumes de saison.', SYSDATE - 20, SYSDATE - 18, 42, NULL, 3, 'jean@test.be', 1);
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (2, 'Crêpes classiques', 'Une pâte à crêpes simple et légère pour le dessert ou le goûter.', SYSDATE - 16, SYSDATE - 14, 128, NULL, 3, 'jean@test.be', 1);
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (3, 'Purée de courgettes au beurre', 'Un accompagnement ou plat végétarien fondant et rapide à préparer.', SYSDATE - 5, NULL, 0, NULL, 1, 'gemini@user.com', 1);
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (4, 'Pain perdu', 'La recette traditionnelle anti-gaspillage pour recycler le pain rassis.', SYSDATE - 3, NULL, 0, NULL, 2, 'chatgpt@user.com', 1);
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (5, 'Soupe rapide', 'Une soupe toute prête simplement réchauffée.', SYSDATE - 10, NULL, 5, NULL, 4, 'claude@user.com', 1);
-INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, photo, id_status, email, version)
-VALUES (6, 'Mousse au chocolat noir', 'Une mousse intense et aérienne au chocolat noir.', SYSDATE - 25, SYSDATE - 22, 87, NULL, 5, 'jean@test.be', 1);
+
+-- Recette 1 : PUBLISHED (3)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (1, 'Velouté de carottes et courgettes', 'Un velouté doux et onctueux parfait pour les soirées fraîches.',
+        SYSDATE - 20, SYSDATE - 18, 142, 3, 'jean@test.be', 1);
+
+-- Recette 2 : PUBLISHED (3)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (2, 'Crêpes classiques au lait', 'La pâte à crêpes légère et inratable pour un dessert gourmand.',
+        SYSDATE - 15, SYSDATE - 14, 310, 3, 'julien@modo.be', 2);
+
+-- Recette 3 : TO_VALIDATE (2)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (3, 'Gratin de courgettes fondant', 'Courgettes en rondelles nappées d''une sauce légère au lait et au beurre.',
+        SYSDATE - 5, NULL, 0, 2, 'jean@test.be', 1);
+
+-- Recette 4 : DRAFT (1)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (4, 'Pain perdu caramélisé', 'Des tranches de pain rassis trempées dans un mélange lait-oeufs et dorées au beurre.',
+        SYSDATE - 2, NULL, 0, 1, 'jeremy@admin.be', 1);
+
+-- Recette 5 : REJECTED (4)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (5, 'Soupe express', 'Recette trop vague de soupe rapide.',
+        SYSDATE - 10, NULL, 5, 4, 'jean@test.be', 1);
+
+-- Recette 6 : ARCHIVED (5)
+INSERT INTO RECIPE (id_recipe, name, description, creation_date, publication_date, views_count, id_status, email, version)
+VALUES (6, 'Mousse au chocolat traditionnelle', 'Ancienne version de la mousse au chocolat maison.',
+        SYSDATE - 60, SYSDATE - 55, 89, 5, 'jean@test.be', 1);
 
 -- ==========================================================
--- 7. STEP
+-- 7. STEPS
 -- ==========================================================
--- Recette 1 : Velouté carotte et courgette
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Éplucher et couper les carottes, les courgettes et l''oignon en morceaux.', 1);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Faire revenir l''oignon dans le beurre fondu pendant 5 minutes.', 1);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Ajouter les carottes et les courgettes, couvrir d''eau et cuire 25 minutes.', 1);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Mixer finement en ajoutant le lait pour obtenir un velouté onctueux.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Éplucher et couper les carottes, courgettes et l''oignon en dés.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Faire revenir les légumes dans le beurre pendant 5 minutes.', 1);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Couvrir d''eau, cuire 25 minutes puis mixer finement avec un peu de lait.', 1);
 
--- Recette 2 : Crêpes classiques
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Verser la farine et le sucre dans un saladier, puis former un puits.', 2);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Ajouter les oeufs et le beurre fondu, puis mélanger en incorporant le lait progressivement.', 2);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Laisser reposer la pâte 30 minutes à température ambiante.', 2);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Cuire les crêpes une à deux minutes de chaque côté dans une poêle chaude.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Mélanger la farine et le sucre dans un grand saladier.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Incorporer les oeufs puis verser le lait progressivement en fouettant.', 2);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Laisser reposer 30 minutes puis cuire dans une poêle chaude beurrée.', 2);
 
--- Recette 3 : Purée de courgettes au beurre
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Laver et couper les courgettes en rondelles.', 3);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Les faire cuire à la vapeur ou à l''eau bouillante pendant 15 minutes, puis bien égoutter.', 3);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Écraser ou mixer les courgettes avec le beurre et le lait jusqu''à obtenir une purée lisse.', 3);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Couper les courgettes en fines rondelles et les disposer dans un plat.', 3);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Ajouter le lait, des noisettes de beurre et enfourner 35 minutes à 180°C.', 3);
 
--- Recette 4 : Pain perdu
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Couper le pain rassis en tranches épaisses.', 4);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Battre les oeufs avec le lait et le sucre dans un plat creux.', 4);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (3, 'Tremper rapidement chaque tranche de pain dans le mélange.', 4);
-INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (4, 'Faire dorer les tranches à la poêle 2 à 3 minutes de chaque côté.', 4);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Battre l''oeuf avec le lait et le sucre dans une assiette creuse.', 4);
+INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (2, 'Tremper les tranches de pain puis les dorer 2 minutes de chaque côté au beurre.', 4);
 
 INSERT INTO STEP (order_number, instruction, id_recipe) VALUES (1, 'Chauffer la soupe et servir.', 5);
 
@@ -201,7 +180,6 @@ INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_un
 SELECT 6, 3, p.id_product, 30, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Sucre' AND u.unit_reference = 'g';
 INSERT INTO RECIPE_PRODUCT (id_recipe, order_number, id_product, quantity, id_unit)
 SELECT 6, 4, p.id_product, 50, u.id_unit FROM PRODUCT p, STOCK_UNIT u WHERE p.name = 'Beurre' AND u.unit_reference = 'g';
-
 -- ==========================================================
 -- 9. RECIPE_TAG
 -- ==========================================================
