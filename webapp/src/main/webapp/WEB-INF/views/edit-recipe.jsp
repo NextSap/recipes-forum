@@ -55,6 +55,7 @@
 
     <form id="editRecipeForm" action="<%= contextPath %>/recipes/edit" method="post" enctype="multipart/form-data" class="recipe-form">
         <input type="hidden" name="recipeId" value="<%= recipe.getId() %>">
+        <input type="hidden" name="version" value="<%= recipe.getVersion() %>">
 
         <!-- Recipe -->
         <section class="form-card">
@@ -169,7 +170,7 @@
         </section>
 
         <div class="form-footer">
-            <a href="<%= contextPath %>/my-recipes" class="btn-outline">Annuler</a>
+            <a href="<%= contextPath %>/recipes/mine" class="btn-outline">Annuler</a>
             <button type="submit" name="statusId" value="1" class="btn-outline">
                 Sauvegarder comme brouillon
             </button>

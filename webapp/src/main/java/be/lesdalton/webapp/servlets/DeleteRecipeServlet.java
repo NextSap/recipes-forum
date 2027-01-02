@@ -24,24 +24,28 @@ public class DeleteRecipeServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
 
         String selectedIdParam = req.getParameter("id");
+        String versionParam = req.getParameter("version");
         String flashMessage = "Une erreur est survenue lors de la suppression de la recette.";
 
         if (selectedIdParam != null) {
             int recipeId = -1;
+            int version = -1;
             try {
                 recipeId = Integer.parseInt(selectedIdParam);
+                version = Integer.parseInt(versionParam);
             } catch (NumberFormatException _) {
             }
 
-            if (recipeId != -1) {
+            if (recipeId != -1 && version != -1) {
                 try {
                     Recipe recipe = Recipe.get(recipeDao, recipeId);
+                    recipe.setVersion(version);
                     boolean success = recipe.delete(recipeDao);
 
                     if (success)
                         flashMessage = "La recette a été supprimée avec succès.";
 
-                } catch (BackendException _) {
+                } catch (BackendException | NullPointerException _) {
                 }
             }
         }

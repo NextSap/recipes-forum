@@ -4,6 +4,7 @@ import be.lesdalton.dao.Dao;
 import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Base64;
@@ -156,10 +157,14 @@ public class Recipe {
     }
 
     public boolean save(Dao<Integer, Recipe> dao) throws BackendException {
+        if (this.id_recipe > 0) {
+            requireValidVersion();
+        }
         return dao.save(this);
     }
 
     public boolean delete(Dao<Integer, Recipe> dao) throws BackendException {
+        requireValidVersion();
         return dao.delete(this);
     }
 
@@ -175,6 +180,15 @@ public class Recipe {
     }
 
     // Utility methods
+    private void requireValidVersion() throws BackendException {
+        if (this.version == null || this.version < 1) {
+            throw new BackendException(
+                    ErrorCode.INVALID_INPUT,
+                    "Version de la recette manquante ou invalide."
+            );
+        }
+    }
+
     public void setTagsFromRaw(String rawTags) {
         if (rawTags == null || rawTags.isBlank()) {
             this.tags = List.of();

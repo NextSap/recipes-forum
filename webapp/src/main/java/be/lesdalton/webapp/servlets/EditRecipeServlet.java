@@ -89,10 +89,21 @@ public class EditRecipeServlet extends HttpServlet {
         HttpSession session = req.getSession();
         req.setCharacterEncoding("UTF-8");
 
-        int recipeId = Integer.parseInt(req.getParameter("recipeId"));
+
+        int recipeId;
+        int statusId;
+        int version;
+        try {
+            recipeId = Integer.parseInt(req.getParameter("recipeId"));
+            statusId = Integer.parseInt(req.getParameter("statusId"));
+            version = Integer.parseInt(req.getParameter("version"));
+        } catch (NumberFormatException e) {
+            session.setAttribute("flashError", "Données du formulaire invalides.");
+            resp.sendRedirect(req.getContextPath() + "/recipes/mine");
+            return;
+        }
         String title = req.getParameter("title");
         String description = req.getParameter("description");
-        int statusId = Integer.parseInt(req.getParameter("statusId"));
 
         User currentUser = (User) session.getAttribute("currentUser");
 
@@ -112,6 +123,8 @@ public class EditRecipeServlet extends HttpServlet {
 
         try {
             Recipe recipe = RecipeMapper.toEntity(recipeId, title, description, statusId, currentUser, photo, tagsParams, productIds, quantities, unitIds, instructions);
+            recipe.setVersion(version);
+
             boolean updated = recipeDao.update(recipe);
             if (updated) {
                 session.setAttribute("flashSuccess", "Recette mise à jour avec succès.");

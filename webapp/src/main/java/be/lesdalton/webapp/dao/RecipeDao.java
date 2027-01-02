@@ -51,7 +51,8 @@ public class RecipeDao implements IRecipeDao {
     public boolean delete(Recipe recipe) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .uri(URI.create(endpoint + "/" + recipe.getId() + "?version=" + recipe.getVersion()))
+                    .header("Accept", "application/json")
                     .DELETE()
                     .build();
 

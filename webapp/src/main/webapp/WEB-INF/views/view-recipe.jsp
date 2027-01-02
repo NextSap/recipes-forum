@@ -101,6 +101,7 @@
                 <form action="<%= contextPath %>/recipes/delete" method="post"
                       onsubmit="return confirm('Supprimer définitivement cette recette ?');">
                     <input type="hidden" name="id" value="<%= recipe.getId() %>">
+                    <input type="hidden" name="version" value="<%= recipe.getVersion() %>">
                     <button type="submit" class="btn btn-danger">Supprimer la recette</button>
                 </form>
             <% } %>

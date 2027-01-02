@@ -30,7 +30,7 @@ public class RecipeDao implements IRecipeDao {
 
     @Override
     public boolean delete(Recipe recipe) throws BackendException {
-        String sql = "{ ? = call PKG_RECIPES.DELETE_RECIPE(?, ?) }";
+        String sql = "{ ? = call PKG_RECIPES.DELETE_RECIPE(?, ?, ?) }";
 
         try (Connection connection = Database.getInstance().getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
@@ -39,6 +39,7 @@ public class RecipeDao implements IRecipeDao {
 
             statement.setInt(2, recipe.getId());
             statement.setString(3, recipe.getUser().getEmail());
+            statement.setInt(4, recipe.getVersion());
 
             statement.execute();
             return statement.getBoolean(1);
@@ -474,7 +475,8 @@ public class RecipeDao implements IRecipeDao {
     }
 
     private boolean update(Recipe recipe) throws BackendException {
-        String sql = "{ call PKG_RECIPES.UPDATE_RECIPE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
         Array stepsArray = null;
         Array recipeProductsArray = null;
@@ -534,14 +536,15 @@ public class RecipeDao implements IRecipeDao {
 
             statement.setInt(5, recipe.getStatus().getId());
             statement.setString(6, recipe.getUser().getEmail());
-            statement.setArray(7, stepsArray);
-            statement.setArray(8, recipeProductsArray);
-            statement.setArray(9, tagsArray);
-            statement.registerOutParameter(10, Types.INTEGER);
+            statement.setInt(7, recipe.getVersion());
+            statement.setArray(8, stepsArray);
+            statement.setArray(9, recipeProductsArray);
+            statement.setArray(10, tagsArray);
+            statement.registerOutParameter(11, Types.INTEGER);
 
             statement.execute();
 
-            int recipesUpdatedNumber = statement.getInt(10);
+            int recipesUpdatedNumber = statement.getInt(11);
             return recipesUpdatedNumber > 0;
         } catch (SQLException e) {
             System.err.println(
@@ -676,9 +679,11 @@ public class RecipeDao implements IRecipeDao {
         String oracleMsg = extractOracleUserMessage(e);
         return switch (e.getErrorCode()) {
             // Here it's only the codes for the find recipes method but it can be extend for all the methods
-            case 20001, 20041, 20042, 20044, 20045 -> new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
-            case 20043 -> new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
-            default -> new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
+            case 20001, 20041, 20042, 20044, 20045, 20054 -> new BackendException(ErrorCode.INVALID_INPUT, oracleMsg, e);
+            case 20043, 20051, 20052                        -> new BackendException(ErrorCode.FORBIDDEN_OPERATION, oracleMsg, e);
+            case 20050                                    -> new BackendException(ErrorCode.RECIPE_NOT_FOUND, oracleMsg, e);
+            case 20053                                    -> new BackendException(ErrorCode.OLD_RECIPE_VERSION, oracleMsg, e);
+            default                                       -> new BackendException(ErrorCode.TECHNICAL_ERROR, fallbackMsg, e);
         };
     }
 

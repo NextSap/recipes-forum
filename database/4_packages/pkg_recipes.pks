@@ -34,6 +34,7 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_photo IN BLOB,
         p_status_id IN NUMBER,
         p_user_email IN VARCHAR2,
+        p_version IN NUMBER,
         p_steps IN T_STEP_TAB,
         p_products IN T_RECIPE_PRODUCT_TAB,
         p_tags IN T_ID_TAB,
@@ -82,7 +83,8 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
 
     FUNCTION delete_recipe(
         p_id_recipe IN  recipe.id_recipe%TYPE,
-        p_email     IN  recipe.email%TYPE
+        p_email     IN  recipe.email%TYPE,
+        p_version   IN  recipe.version%TYPE
     ) RETURN BOOLEAN;
 
 END pkg_recipes;
