@@ -665,7 +665,8 @@ create or replace PACKAGE BODY pkg_recipes AS
     ) IS
     BEGIN
         UPDATE recipe r
-        SET r.views_count = r.views_count + 1
+        SET r.views_count = r.views_count + 1,
+            r.last_viewed_date = SYSDATE
         WHERE r.id_recipe = p_id_recipe
           AND r.id_status = (SELECT s.id_status FROM status s WHERE s.name = 'PUBLISHED')
         RETURNING r.views_count INTO p_views;
