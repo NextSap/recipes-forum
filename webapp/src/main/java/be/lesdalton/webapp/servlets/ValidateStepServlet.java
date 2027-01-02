@@ -17,7 +17,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import static be.lesdalton.webapp.utils.ServletUtils.parseIntList;
 
 @WebServlet("/modo/recipes/steps")
 public class ValidateStepServlet extends HttpServlet {
