@@ -25,8 +25,8 @@ create or replace PACKAGE BODY pkg_recipes AS
         END IF;
 
         IF p_recipe_products IS NOT NULL AND p_recipe_products.COUNT > 0 THEN
-            INSERT INTO recipe_product (id_recipe, id_product, quantity, id_unit)
-            SELECT p_id_recipe, id_product, quantity, id_unit
+            INSERT INTO recipe_product (id_recipe, order_number, id_product, quantity, id_unit)
+            SELECT p_id_recipe, ROWNUM, id_product, quantity, id_unit
             FROM TABLE (p_recipe_products);
         END IF;
 
@@ -128,6 +128,7 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- RecipeProducts
         OPEN p_prods_cursor FOR
             SELECT rp.id_recipe,
+                   rp.order_number,
                    rp.quantity,
                    p.id_product AS product_id,
                    p.name       AS product_name,
@@ -138,7 +139,8 @@ create or replace PACKAGE BODY pkg_recipes AS
                      JOIN stock_unit su ON rp.id_unit = su.id_unit
                      JOIN recipe r ON rp.id_recipe = r.id_recipe
             WHERE p_status_id IS NULL
-               OR r.id_status = p_status_id;
+               OR r.id_status = p_status_id
+            ORDER BY rp.id_recipe, rp.order_number;
 
         -- Steps
         OPEN p_steps_cursor FOR
@@ -157,8 +159,14 @@ create or replace PACKAGE BODY pkg_recipes AS
     PROCEDURE update_recipes_status (
         p_recipe_ids        IN  T_ID_TAB,
         p_new_status_id     IN  NUMBER,
-        p_moderator_email   IN  VARCHAR2
+        p_moderator_email   IN  VARCHAR2,
+        p_motif             IN  VARCHAR2
     ) IS
+        TYPE t_recipe_id_tab IS TABLE OF recipe.id_recipe%TYPE;
+        TYPE t_status_tab    IS TABLE OF recipe.id_status%TYPE;
+
+        l_recipe_ids   t_recipe_id_tab;
+        l_old_statuses t_status_tab;
     BEGIN
         IF p_recipe_ids IS NULL OR p_recipe_ids.COUNT = 0 THEN
             RAISE_APPLICATION_ERROR(-20002, 'Aucune recette à mettre à jour');
@@ -166,12 +174,44 @@ create or replace PACKAGE BODY pkg_recipes AS
 
         -- TODO check whether p_moderator_email is a modo/admin or not using a User package procedure
 
-        FORALL i IN 1 .. p_recipe_ids.COUNT
+        -- take recipe and old status
+        SELECT r.id_recipe, r.id_status
+            BULK COLLECT INTO l_recipe_ids, l_old_statuses
+        FROM recipe r
+        WHERE r.id_recipe IN (SELECT COLUMN_VALUE FROM TABLE(p_recipe_ids))
+          AND LOWER(r.email) <> LOWER(p_moderator_email)
+          AND r.id_status <> p_new_status_id;
+
+        IF l_recipe_ids.COUNT = 0 THEN
+            RETURN;
+        END IF;
+
+        -- update the recipe with new status
+        FORALL i IN 1 .. l_recipe_ids.COUNT
             UPDATE recipe
             SET id_status = p_new_status_id,
                 publication_date = CASE WHEN p_new_status_id = 3 THEN SYSDATE ELSE publication_date END
-            WHERE id_recipe = p_recipe_ids(i)
+            WHERE id_recipe = l_recipe_ids(i)
               AND LOWER(email) <> LOWER(p_moderator_email); -- TODO raise exception if email == p_admin_email ?
+
+        -- insert into modo history
+        FORALL i IN 1 .. l_recipe_ids.COUNT
+            INSERT INTO moderation_history (
+                id_recipe,
+                email,
+                old_status,
+                new_status,
+                event_date,
+                motif
+            )
+            VALUES (
+                       l_recipe_ids(i),
+                       p_moderator_email,
+                       l_old_statuses(i),
+                       p_new_status_id,
+                       SYSDATE,
+                       p_motif
+                   );
 
     EXCEPTION
         WHEN OTHERS THEN
@@ -219,9 +259,10 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- RecipeProducts
         DELETE FROM recipe_product WHERE id_recipe = p_id_recipe;
         IF p_products IS NOT NULL AND p_products.COUNT > 0 THEN
+            -- MERGE: ajout order_number (i) depuis la structure de table feature
             FORALL i IN 1 .. p_products.COUNT
-                INSERT INTO recipe_product (id_recipe, id_product, quantity, id_unit)
-                VALUES (p_id_recipe, p_products(i).id_product, p_products(i).quantity, p_products(i).id_unit);
+                INSERT INTO recipe_product (id_recipe, order_number, id_product, quantity, id_unit)
+                VALUES (p_id_recipe, i, p_products(i).id_product, p_products(i).quantity, p_products(i).id_unit);
         END IF;
 
         -- Tags
@@ -257,9 +298,8 @@ create or replace PACKAGE BODY pkg_recipes AS
             SELECT
                 r.id_recipe, r.name, r.description, r.creation_date,
                 r.publication_date, r.views_count, r.photo, r.version,
-                u.FIRSTNAME AS user_firstname, u.LASTNAME AS user_lastname,
                 s.id_status AS status_id, s.name AS status_name,
-                u.email AS user_email
+                u.email AS user_email, u.firstname, u.lastname
             FROM recipe r
                      JOIN status s ON r.id_status = s.id_status
                      JOIN users u ON r.email = u.email
@@ -275,13 +315,15 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- RecipeProducts
         OPEN p_prods_cursor FOR
             SELECT
+                rp.order_number, -- MERGE: ajouté depuis feature pour RecipeDao.findById
                 rp.quantity,
                 p.id_product AS product_id, p.name AS product_name,
                 su.id_unit AS unit_id, su.unit_reference
             FROM recipe_product rp
                      JOIN product p ON rp.id_product = p.id_product
                      JOIN stock_unit su ON rp.id_unit = su.id_unit
-            WHERE rp.id_recipe = p_id_recipe;
+            WHERE rp.id_recipe = p_id_recipe
+            ORDER BY rp.order_number ASC;
 
         -- Steps
         OPEN p_steps_cursor FOR
@@ -680,5 +722,232 @@ create or replace PACKAGE BODY pkg_recipes AS
             RAISE;
     END delete_recipe;
 
+    PROCEDURE reject_recipes_partial_bulk (
+        p_recipe_ids      IN  t_num_tab,
+        p_moderator_email IN  VARCHAR2,
+        p_motifs          IN  t_varchar_tab,
+        p_invalid_prods   IN  t_rejected_item_tab,
+        p_invalid_steps   IN  t_rejected_item_tab,
+        p_rejected_count  OUT NUMBER
+    ) IS
+        dml_errors EXCEPTION;
+        PRAGMA EXCEPTION_INIT(dml_errors, -24381);
+
+        TYPE t_detail_rec IS RECORD (
+                                        id_moderation NUMBER,
+                                        id_recipe     NUMBER,
+                                        order_number  NUMBER,
+                                        reason        VARCHAR2(500)
+                                    );
+        TYPE t_detail_tab IS TABLE OF t_detail_rec;
+
+        v_rejected_status_id NUMBER;
+        v_old_statuses       t_num_tab := t_num_tab();
+        v_mod_ids            t_num_tab := t_num_tab();
+        v_valid_recipe_ids   t_num_tab := t_num_tab();
+        v_valid_old_stats    t_num_tab := t_num_tab();
+        v_valid_motifs       t_varchar_tab := t_varchar_tab();
+        v_prod_details       t_detail_tab := t_detail_tab();
+        v_step_details       t_detail_tab := t_detail_tab();
+        v_idx                PLS_INTEGER;
+        v_err_code           NUMBER;
+        v_err_msg            VARCHAR2(4000);
+        v_err_idx PLS_INTEGER;
+    BEGIN
+        p_rejected_count := 0;
+
+        IF p_recipe_ids IS NULL OR p_recipe_ids.COUNT = 0 THEN
+            RETURN;
+        END IF;
+
+        SELECT id_status
+        INTO v_rejected_status_id
+        FROM status
+        WHERE name = 'REJECTED';
+
+        -- take recipes and old status from recipe inside p_recipe_ids
+        DECLARE
+            TYPE t_seen_tab IS TABLE OF PLS_INTEGER INDEX BY PLS_INTEGER;
+            v_seen t_seen_tab;
+            v_id   recipe.id_recipe%TYPE;
+            v_stat recipe.id_status%TYPE;
+
+            CURSOR c_recipes IS
+                SELECT r.id_recipe, r.id_status
+                FROM recipe r
+                WHERE r.id_recipe IN (
+                    SELECT COLUMN_VALUE
+                    FROM TABLE(p_recipe_ids)
+                    WHERE COLUMN_VALUE IS NOT NULL
+                )
+                    FOR UPDATE OF r.id_status; -- lock for one writing
+        BEGIN
+            OPEN c_recipes;
+            LOOP
+                FETCH c_recipes INTO v_id, v_stat;
+                EXIT WHEN c_recipes%NOTFOUND;
+
+                IF NOT v_seen.EXISTS(v_id) THEN
+                    v_seen(v_id) := 1;
+                    v_valid_recipe_ids.EXTEND;
+                    v_valid_old_stats.EXTEND;
+                    v_valid_recipe_ids(v_valid_recipe_ids.COUNT) := v_id;
+                    v_valid_old_stats(v_valid_old_stats.COUNT)   := v_stat;
+                END IF;
+            END LOOP;
+            CLOSE c_recipes;
+        END;
+
+        v_old_statuses.EXTEND(v_valid_recipe_ids.COUNT);
+        v_valid_motifs.EXTEND(v_valid_recipe_ids.COUNT);
+
+        v_idx := 0;
+        FOR i IN 1 .. v_valid_recipe_ids.COUNT LOOP
+                IF v_valid_old_stats(i) <> v_rejected_status_id THEN -- to not modify recipe already rejected
+                    v_idx := v_idx + 1;
+                    v_valid_recipe_ids(v_idx) := v_valid_recipe_ids(i);
+                    v_old_statuses(v_idx)     := v_valid_old_stats(i);
+
+                    -- verify the motif
+                    IF p_motifs IS NOT NULL AND p_motifs.EXISTS(i) AND p_motifs(i) IS NOT NULL THEN
+                        v_valid_motifs(v_idx) := p_motifs(i);
+                    ELSE
+                        v_valid_motifs(v_idx) := 'Rejet partiel';
+                    END IF;
+                END IF;
+            END LOOP;
+
+        -- trim unused slots after compaction
+        IF v_valid_recipe_ids.COUNT > v_idx THEN
+            v_valid_recipe_ids.TRIM(v_valid_recipe_ids.COUNT - v_idx);
+            v_old_statuses.TRIM(v_old_statuses.COUNT - v_idx);
+            v_valid_motifs.TRIM(v_valid_motifs.COUNT - v_idx);
+        END IF;
+
+        -- update the new status
+        IF v_valid_recipe_ids.COUNT > 0 THEN
+            FORALL i IN 1 .. v_valid_recipe_ids.COUNT SAVE EXCEPTIONS
+                UPDATE recipe
+                SET id_status = v_rejected_status_id
+                WHERE id_recipe = v_valid_recipe_ids(i);
+
+            -- insert in modo history
+            v_mod_ids := t_num_tab();
+            FORALL i IN 1 .. v_valid_recipe_ids.COUNT SAVE EXCEPTIONS
+                INSERT INTO moderation_history (
+                    id_recipe, email, old_status, new_status, motif
+                ) VALUES (
+                             v_valid_recipe_ids(i),
+                             p_moderator_email,
+                             v_old_statuses(i),
+                             v_rejected_status_id,
+                             v_valid_motifs(i)
+                         )
+                RETURNING id_moderation BULK COLLECT INTO v_mod_ids;
+
+            p_rejected_count := v_mod_ids.COUNT;
+
+            -- all refused ingredint
+            IF p_invalid_prods IS NOT NULL AND p_invalid_prods.COUNT > 0 THEN
+                FOR i IN 1 .. p_invalid_prods.COUNT LOOP
+                        IF p_invalid_prods(i).order_number IS NOT NULL THEN
+                            FOR k IN 1 .. v_mod_ids.COUNT LOOP
+                                    IF v_valid_recipe_ids(k) = p_invalid_prods(i).id_recipe THEN
+                                        v_prod_details.EXTEND;
+                                        v_prod_details(v_prod_details.COUNT).id_moderation := v_mod_ids(k);
+                                        v_prod_details(v_prod_details.COUNT).id_recipe     := p_invalid_prods(i).id_recipe;
+                                        v_prod_details(v_prod_details.COUNT).order_number  := p_invalid_prods(i).order_number;
+                                        v_prod_details(v_prod_details.COUNT).reason        := NVL(p_invalid_prods(i).reason, 'Ingrédient refusé');
+                                    END IF;
+                                END LOOP;
+                        END IF;
+                    END LOOP;
+
+                IF v_prod_details.COUNT > 0 THEN
+                    FORALL d IN 1 .. v_prod_details.COUNT SAVE EXCEPTIONS
+                        INSERT INTO moderation_rejected_product (id_moderation, id_recipe, order_number, reason)
+                        SELECT v_prod_details(d).id_moderation,
+                               v_prod_details(d).id_recipe,
+                               v_prod_details(d).order_number,
+                               v_prod_details(d).reason
+                        FROM dual
+                        WHERE EXISTS (
+                            SELECT 1
+                            FROM recipe_product rp
+                            WHERE rp.id_recipe = v_prod_details(d).id_recipe
+                              AND rp.order_number = v_prod_details(d).order_number
+                        );
+                END IF;
+            END IF;
+
+            -- all refused step
+            IF p_invalid_steps IS NOT NULL AND p_invalid_steps.COUNT > 0 THEN
+                FOR i IN 1 .. p_invalid_steps.COUNT LOOP
+                        IF p_invalid_steps(i).order_number IS NOT NULL THEN
+                            FOR k IN 1 .. v_mod_ids.COUNT LOOP
+                                    IF v_valid_recipe_ids(k) = p_invalid_steps(i).id_recipe THEN
+                                        v_step_details.EXTEND;
+                                        v_step_details(v_step_details.COUNT).id_moderation := v_mod_ids(k);
+                                        v_step_details(v_step_details.COUNT).id_recipe     := p_invalid_steps(i).id_recipe;
+                                        v_step_details(v_step_details.COUNT).order_number  := p_invalid_steps(i).order_number;
+                                        v_step_details(v_step_details.COUNT).reason        := NVL(p_invalid_steps(i).reason, 'Étape refusée');
+                                    END IF;
+                                END LOOP;
+                        END IF;
+                    END LOOP;
+
+                IF v_step_details.COUNT > 0 THEN
+                    FORALL d IN 1 .. v_step_details.COUNT SAVE EXCEPTIONS
+                        INSERT INTO moderation_rejected_step (id_moderation, id_recipe, order_number, reason)
+                        SELECT v_step_details(d).id_moderation,
+                               v_step_details(d).id_recipe,
+                               v_step_details(d).order_number,
+                               v_step_details(d).reason
+                        FROM dual
+                        WHERE EXISTS (
+                            SELECT 1
+                            FROM step st
+                            WHERE st.id_recipe = v_step_details(d).id_recipe
+                              AND st.order_number = v_step_details(d).order_number
+                        );
+                END IF;
+            END IF;
+        END IF;
+
+    EXCEPTION
+        WHEN dml_errors THEN
+            FOR j IN 1 .. SQL%BULK_EXCEPTIONS.COUNT LOOP
+                    v_err_idx  := SQL%BULK_EXCEPTIONS(j).ERROR_INDEX;
+                    v_err_code := SQL%BULK_EXCEPTIONS(j).ERROR_CODE;
+                    v_err_msg  := SQLERRM(-v_err_code);
+                    INSERT INTO error_log (
+                        event_date, operation, error_code, error_message, error_stack, error_backtrace, context
+                    ) VALUES (
+                                         SYSDATE,
+                                         'PKG_RECIPES.reject_recipes_partial_bulk',
+                                         v_err_code,
+                                         SUBSTR(v_err_msg, 1, 4000),
+                                         SUBSTR(DBMS_UTILITY.FORMAT_ERROR_STACK, 1, 4000),
+                                         SUBSTR(DBMS_UTILITY.FORMAT_ERROR_BACKTRACE, 1, 4000),
+                                         'moderator=' || p_moderator_email || ', idx=' || TO_CHAR(v_err_idx)
+                             );
+                END LOOP;
+            RAISE;
+        WHEN OTHERS THEN
+            v_err_code := SQLCODE;
+            v_err_msg  := SQLERRM;
+            INSERT INTO error_log (
+                event_date, operation, error_code, error_message, error_stack, error_backtrace, context
+            ) VALUES (
+                                 SYSDATE,
+                                 'PKG_RECIPES.reject_recipes_partial_bulk',
+                                 v_err_code,
+                                 v_err_msg,
+                                 DBMS_UTILITY.FORMAT_ERROR_STACK,
+                                 DBMS_UTILITY.FORMAT_ERROR_BACKTRACE,
+                                 'moderator=' || p_moderator_email
+                     );
+            RAISE;
+    END reject_recipes_partial_bulk;
 END pkg_recipes;
 /
