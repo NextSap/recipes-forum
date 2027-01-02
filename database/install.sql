@@ -5,7 +5,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
 /
-@1_drop/drop_tables.sql
+@uninstall.sql
 
 -- 2. Tables creation
 BEGIN
@@ -49,10 +49,10 @@ END;
 /
 @5_triggers/create_triggers.sql
 
--- 5. Tables population
+-- 7. Tables population
 BEGIN
     DBMS_OUTPUT.PUT_LINE('======================================================');
-    DBMS_OUTPUT.PUT_LINE('5. Tables population');
+    DBMS_OUTPUT.PUT_LINE('7. Tables population');
     DBMS_OUTPUT.PUT_LINE('======================================================');
 END;
 /
