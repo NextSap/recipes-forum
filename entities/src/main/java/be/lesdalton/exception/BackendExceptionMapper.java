@@ -39,8 +39,8 @@ public class BackendExceptionMapper implements ExceptionMapper<BackendException>
 
     private Response.Status toHttpStatus(ErrorCode code) {
         return switch (code) {
-            case USER_NOT_FOUND      -> Response.Status.NOT_FOUND;
-            case USER_ALREADY_EXISTS -> Response.Status.CONFLICT;
+            case USER_NOT_FOUND, RECIPE_NOT_FOUND      -> Response.Status.NOT_FOUND;
+            case USER_ALREADY_EXISTS, OLD_RECIPE_VERSION -> Response.Status.CONFLICT;
             case INVALID_INPUT       -> Response.Status.BAD_REQUEST;
             case FORBIDDEN_OPERATION -> Response.Status.FORBIDDEN;
             case TECHNICAL_ERROR     -> Response.Status.INTERNAL_SERVER_ERROR;

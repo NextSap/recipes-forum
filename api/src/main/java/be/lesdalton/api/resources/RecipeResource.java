@@ -6,6 +6,7 @@ import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.dto.UpdateStatusRequestDto;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
@@ -140,6 +141,10 @@ public class RecipeResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe) throws BackendException {
+        if (recipe == null || recipe.getVersion() == null || recipe.getVersion() < 1) {
+            throw new BackendException(ErrorCode.INVALID_INPUT, "Version de la recette manquante ou invalide.");
+        }
+
         recipe.setId(recipeId);
 
         boolean updated = recipe.save(recipeDao);
@@ -147,13 +152,14 @@ public class RecipeResource {
         if (updated) {
             return Response.ok(Map.of(
                     "message", "Recette mise à jour avec succès",
-                    "id", recipeId
+                    "id", recipeId,
+                    "version", recipe.getVersion() + 1
             )).build();
-        } else {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity(Map.of("error", "Recette introuvable ou vous n'êtes pas autorisé à la modifier."))
-                    .build();
         }
+
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(Map.of("error", "La recette n'a pas pu être mise à jour"))
+                .build();
     }
 
     @GET
@@ -233,8 +239,13 @@ public class RecipeResource {
 
     @DELETE
     @Path("/{id}")
-    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+    public Response deleteRecipe(@PathParam("id") int recipeId, @QueryParam("version") Integer version) throws BackendException {
+        if (version == null || version < 1) {
+            throw new BackendException(ErrorCode.INVALID_INPUT, "Version de la recette manquante ou invalide.");
+        }
+
         Recipe recipe = Recipe.get(recipeDao, recipeId);
+        recipe.setVersion(version);
         String email = "jean@test.be"; // TODO get from api-key
 
         if (recipe == null || !recipe.getUser().getEmail().equals(email))
