@@ -15,7 +15,7 @@
     --role-pill-bg: #EDEAE4;
 }
 
-*, *::before, *::after {
+* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -39,7 +39,6 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
     margin-bottom: 24px;
 }
 
@@ -61,29 +60,11 @@ body {
     line-height: 1.15;
 }
 
-/* Sections (validate-step.jsp) */
-.mod-section {
-    margin-bottom: 28px;
-}
-
-.section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--text-dark);
-    margin-bottom: 12px;
-}
-
 /* Batch Actions */
 .batch-actions {
     display: flex;
     gap: 12px;
     margin-bottom: 20px;
-}
-
-.form-actions {
-    margin-top: 32px;
-    margin-bottom: 0;
 }
 
 .btn-terracotta {
@@ -222,12 +203,6 @@ body {
     margin-bottom: 2px;
 }
 
-.recipe-description {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin-top: 4px;
-}
-
 .recipe-author {
     font-size: 0.82rem;
     color: var(--text-muted);
@@ -254,24 +229,4 @@ body {
     border-radius: 8px;
     font-size: 0.85rem;
     margin-bottom: 16px;
-    background-color: #FDECEC;
-    color: var(--red);
-    border: 1px solid #F2C6C4;
-}
-
-.success {
-    display: flex;
-    align-content: center;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    margin-bottom: 16px;
-    background-color: white;
-    color: green;
-    border: 1px solid darkgreen;
-}
-.status-note{
-    color: green;
-    display: flex;
-    align-content: center;
 }

@@ -110,9 +110,9 @@
                             <option value="">Choisir un ingrédient</option>
                             <%
                                 for (Product product : products) {
-                                    boolean selected = rp.getProductId() == product.getId_product();
+                                    boolean selected = rp.getProductId() == product.getId();
                             %>
-                            <option value="<%= product.getId_product() %>" <%= selected ? "selected" : "" %>>
+                            <option value="<%= product.getId() %>" <%= selected ? "selected" : "" %>>
                                 <%= product.getName() %>
                             </option>
                             <%
@@ -128,9 +128,9 @@
                             <option value="">Unité</option>
                             <%
                                 for (StockUnit unit : stockUnits) {
-                                    boolean selected = rp.getStockUnitId() == unit.getId_unit();
+                                    boolean selected = rp.getStockUnitId() == unit.getId();
                             %>
-                            <option value="<%= unit.getId_unit() %>" <%= selected ? "selected" : "" %>>
+                            <option value="<%= unit.getId() %>" <%= selected ? "selected" : "" %>>
                                 <%= unit.getUnitReference() %>
                             </option>
                             <%
@@ -200,7 +200,7 @@
         <%
             for (Product product : products) {
         %>
-        <option value="<%= product.getId_product() %>">
+        <option value="<%= product.getId() %>">
             <%= product.getName() %>
         </option>
         <%
@@ -216,7 +216,7 @@
         <%
             for (StockUnit unit : stockUnits) {
         %>
-        <option value="<%= unit.getId_unit() %>">
+        <option value="<%= unit.getId() %>">
             <%= unit.getUnitReference() %>
         </option>
         <%

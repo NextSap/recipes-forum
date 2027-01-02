@@ -3,14 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
          version="6.1">
-    <error-page>
-        <error-code>403</error-code>
-        <location>/WEB-INF/views/errors/403.jsp</location>
-    </error-page>
-    <error-page>
-        <error-code>400</error-code>
-        <location>/WEB-INF/views/errors/400.jsp</location>
-    </error-page>
+
     <!-- for connected user -->
     <filter>
         <filter-name>AuthFilter</filter-name>
@@ -62,16 +55,25 @@
     </filter>
     <filter-mapping>
         <filter-name>ModoRoleFilter</filter-name>
-        <url-pattern>/modo<!--/*--></url-pattern> <!-- add page for modo and admin -->
-    </filter-mapping>
-    <!-- to show the button if it's admin or modo-->
-    <filter>
-        <filter-name>NavContextFilter</filter-name>
-        <filter-class>be.lesdalton.webapp.filters.NavContextFilter</filter-class>
-    </filter>
-    <filter-mapping>
-        <filter-name>NavContextFilter</filter-name>
-        <url-pattern>/*</url-pattern>
         <url-pattern>/modo/*</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
+
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/errors/403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/errors/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>405</error-code>
+        <location>/WEB-INF/views/errors/405.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/errors/500.jsp</location>
+    </error-page>
+
+
 </web-app>
