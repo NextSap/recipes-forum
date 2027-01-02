@@ -120,30 +120,6 @@ public class UserDao implements IUserDao<String, User> {
     }
 
     // auth_token
-    public String issueAuthToken(String email) throws BackendException {
-        if (email == null || email.isBlank()) {
-            throw new BackendException(ErrorCode.INVALID_INPUT, "Email requis pour générer un token");
-        }
-
-        String sql = "{call PKG_USER.ISSUE_AUTH_TOKEN(?, ?)}";
-
-        try (Connection connection = Database.getInstance().getConnection();
-             CallableStatement statement = connection.prepareCall(sql)) {
-
-            statement.setString(1, email.trim().toLowerCase());
-            statement.registerOutParameter(2, Types.VARCHAR);
-
-            statement.execute();
-
-            String token = statement.getString(2);
-            if (token == null || token.isBlank()) {
-                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Impossible de générer un token");
-            }
-            return token;
-        } catch (SQLException e) {
-            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la génération du token", e);
-        }
-    }
 
     public void revokeAuthToken(String authToken) throws BackendException {
         if (authToken == null || authToken.isBlank()) {
