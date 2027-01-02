@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -34,6 +36,10 @@ p {
     margin: 0 0 16px;
     color: #5c625d;
     line-height: 1.6;
+}
+
+p:last-child {
+    margin-bottom: 0;
 }
 
 a {

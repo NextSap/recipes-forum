@@ -114,7 +114,7 @@ public class EditRecipeServlet extends HttpServlet {
             Recipe recipe = RecipeMapper.toEntity(recipeId, title, description, statusId, currentUser, photo, tagsParams, productIds, quantities, unitIds, instructions);
             User auth_user = (User) session.getAttribute("currentUser");
 
-            boolean updated = recipe.update(recipeDao, auth_user);
+            boolean updated = recipeDao.update(recipe, auth_user);
             if (updated) {
                 session.setAttribute("flashSuccess", "Recette mise à jour avec succès.");
                 resp.sendRedirect(req.getContextPath() + "/recipes/mine");

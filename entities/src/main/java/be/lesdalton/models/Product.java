@@ -23,7 +23,7 @@ public class Product {
         this.name = name;
     }
 
-    public int getId() {
+    public int getId_product() {
         return id_product;
     }
 
@@ -31,7 +31,7 @@ public class Product {
         return name;
     }
 
-    public void setId(int id_product) {
+    public void setId_product(int id_product) {
         this.id_product = id_product;
     }
 
