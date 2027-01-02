@@ -83,6 +83,7 @@ public class ValidateRecipesServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + req.getServletPath());
             return;
         }
+        User authUser = (User) session.getAttribute("currentUser");
 
         if ("publish".equals(action)) {
             //test if selected recipe has partial selection
@@ -97,7 +98,7 @@ public class ValidateRecipesServlet extends HttpServlet {
                 return;
             }
                 // else publish recipe
-            boolean success = recipeDao.updateStatus(recipeIds, 3);
+            boolean success = recipeDao.updateStatus(recipeIds, 3, authUser);
 
             if(success)
                 session.setAttribute("success","Les recettes ont été publiées avec succès.");
@@ -124,7 +125,7 @@ public class ValidateRecipesServlet extends HttpServlet {
             if(!fullRejectIds.isEmpty())
             {
                 // global reject : only fullRejectIds
-                boolean isRejected = recipeDao.updateStatus(fullRejectIds,4);
+                boolean isRejected = recipeDao.updateStatus(fullRejectIds,4, authUser);
                 if(isRejected)
                     session.setAttribute("success", "Les recettes ont été refusée avec succès.");
                 else

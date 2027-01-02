@@ -608,7 +608,7 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    private boolean update(Recipe recipe) throws BackendException {
+    public boolean update(Recipe recipe) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
         Array stepsArray = null;
