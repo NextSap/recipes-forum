@@ -62,14 +62,107 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         RETURN UTL_RAW.SUBSTR(v_hash, 1, 16);
     END generate_salt;
 
-    /*return 0 if error, 1 if ok*/
+    -- function that generates a random auth token
+    FUNCTION generate_auth_token RETURN users.auth_token%TYPE IS
+        v_hash RAW(32);
+    BEGIN
+        SELECT STANDARD_HASH(
+                       SYS_GUID() || TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF6') || SYS_GUID(),
+                       'SHA256'
+               )
+        INTO v_hash
+        FROM DUAL;
+
+        RETURN 'tok_' || LOWER(RAWTOHEX(v_hash));
+    END generate_auth_token;
+
+    -- connecion or rotation
+    PROCEDURE issue_auth_token(
+        p_email      IN  users.email%TYPE,
+        p_auth_token OUT users.auth_token%TYPE
+    ) IS
+        v_email users.email%TYPE;
+        v_token users.auth_token%TYPE;
+    BEGIN
+        p_auth_token := NULL;
+
+        IF p_email IS NULL OR TRIM(p_email) IS NULL THEN
+            RETURN;
+        END IF;
+
+        v_email := LOWER(TRIM(p_email));
+        v_token := generate_auth_token();
+
+        UPDATE users
+        SET auth_token = v_token
+        WHERE email = v_email;
+
+        IF SQL%ROWCOUNT = 1 THEN
+            p_auth_token := v_token;
+        END IF;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END issue_auth_token;
+
+    -- research
+    PROCEDURE find_email_by_token(
+        p_auth_token IN  users.auth_token%TYPE,
+        p_email      OUT users.email%TYPE
+    ) IS
+        v_token users.auth_token%TYPE;
+    BEGIN
+        p_email := NULL;
+
+        IF p_auth_token IS NULL OR TRIM(p_auth_token) IS NULL THEN
+            RETURN;
+        END IF;
+
+        v_token := TRIM(p_auth_token);
+
+        BEGIN
+            SELECT email
+            INTO p_email
+            FROM users
+            WHERE auth_token = v_token;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                p_email := NULL;
+        END;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END find_email_by_token;
+
+    -- deconexion
+    PROCEDURE revoke_auth_token(
+        p_auth_token IN users.auth_token%TYPE
+    ) IS
+        v_token users.auth_token%TYPE;
+    BEGIN
+        IF p_auth_token IS NULL OR TRIM(p_auth_token) IS NULL THEN
+            RETURN;
+        END IF;
+
+        v_token := TRIM(p_auth_token);
+
+        UPDATE users
+        SET auth_token = NULL
+        WHERE auth_token = v_token;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END revoke_auth_token;
+
+    /*return 0 if error, 1 if ok, 2 if bad credentials*/
     PROCEDURE auth_user(
-        p_email     IN  users.email%TYPE,
-        p_password  IN  VARCHAR2,
-        p_is_valid  OUT NUMBER,
-        p_firstname OUT users.firstname%TYPE,
-        p_lastname  OUT users.lastname%TYPE,
-        p_role      OUT VARCHAR2
+        p_email      IN  users.email%TYPE,
+        p_password   IN  VARCHAR2,
+        p_is_valid   OUT NUMBER,
+        p_firstname  OUT users.firstname%TYPE,
+        p_lastname   OUT users.lastname%TYPE,
+        p_role       OUT VARCHAR2,
+        p_auth_token OUT users.auth_token%TYPE
     ) IS
         v_email         users.email%TYPE;
         v_firstname     users.firstname%TYPE;
@@ -79,12 +172,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         v_stored_hash   RAW(32);
         v_computed_hash RAW(32);
         v_role          VARCHAR2(20);
+        v_token         users.auth_token%TYPE;
     BEGIN
-
-        p_is_valid  := 0;
-        p_firstname := NULL;
-        p_lastname  := NULL;
-        p_role      := NULL;
+        p_is_valid   := 0;
+        p_firstname  := NULL;
+        p_lastname   := NULL;
+        p_role       := NULL;
+        p_auth_token := NULL;
 
         IF p_email IS NULL OR TRIM(p_email) IS NULL OR p_password IS NULL THEN
             RETURN;
@@ -118,13 +212,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
             INTO v_role
             FROM DUAL;
 
-            p_is_valid  := 1;
-            p_firstname := v_firstname;
-            p_lastname  := v_lastname;
+            issue_auth_token(v_email, v_token);
 
-            p_role      := v_role;
+            p_is_valid   := 1;
+            p_firstname  := v_firstname;
+            p_lastname   := v_lastname;
+            p_role       := v_role;
+            p_auth_token := v_token;
         ELSE
-            p_is_valid  := 2;
+            p_is_valid := 2;
         END IF;
     EXCEPTION
         WHEN OTHERS THEN
@@ -136,7 +232,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         p_firstname   IN     users.firstname%TYPE,
         p_lastname    IN     users.lastname%TYPE,
         p_password    IN     VARCHAR2,
-        p_is_created  OUT    NUMBER
+        p_is_created  OUT    NUMBER,
+        p_auth_token  OUT    users.auth_token%type
     ) IS
         v_email      users.email%TYPE;
         v_firstname  users.firstname%TYPE;
@@ -145,6 +242,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         v_salt       RAW(16);
         v_hash       RAW(32);
         v_stored     users.password_hash%TYPE;
+        v_auth_token users.auth_token%TYPE;
     BEGIN
         p_is_created := 0;
 
@@ -174,9 +272,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_user AS
         v_hash   := compute_hash(p_password, v_salt);
         v_stored := RAWTOHEX(v_salt) || c_sep || RAWTOHEX(v_hash);
 
-        INSERT INTO users (email, firstname, lastname, password_hash)
-        VALUES (v_email, v_firstname, v_lastname, v_stored);
+        v_auth_token := generate_auth_token();
 
+        INSERT INTO users (email, firstname, lastname, password_hash, auth_token)
+        VALUES (v_email, v_firstname, v_lastname, v_stored, v_auth_token);
+
+        p_auth_token := v_auth_token;
         p_is_created := 1;
     EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN

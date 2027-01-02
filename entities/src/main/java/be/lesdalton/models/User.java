@@ -28,6 +28,7 @@ public class User {
     private String email;
     private String firstname;
     private String lastname;
+    private String authToken;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
@@ -37,6 +38,13 @@ public class User {
 
     }
 
+    public User(String email, String firstname, String lastname, String password, String authToken) throws BackendException {
+        setEmail(email);
+        setFirstname(firstname);
+        setLastname(lastname);
+        setPassword(password);
+        setAuthToken(authToken);
+    }
     public User(String email, String firstname, String lastname, String password) throws BackendException {
         setEmail(email);
         setFirstname(firstname);
@@ -49,7 +57,7 @@ public class User {
         setPassword(password);
     }
 
-    public static User createForRole(String role, String email, String firstname, String lastname)
+    public static User createForRole(String role, String email, String firstname, String lastname, String authToken)
             throws BackendException {
         User user = switch (role == null ? "USER" : role.trim().toUpperCase()) {
             case "ADMIN" -> new Admin();
@@ -59,11 +67,23 @@ public class User {
         user.setEmail(email);
         user.setFirstname(firstname);
         user.setLastname(lastname);
+        user.setAuthToken(authToken);
         return user;
     }
 
     // getter and setter
 
+
+    public String getAuthToken() {
+        return authToken;
+    }
+
+    public void setAuthToken(String authToken) throws BackendException {
+        if (authToken == null || authToken.isBlank()) {
+            throw new BackendException(ErrorCode.INVALID_INPUT, "auth_token cannot be null");
+        }
+        this.authToken = authToken;
+    }
 
     public String getEmail() {
         return email;
@@ -129,7 +149,10 @@ public class User {
         };
     }
 
-
+    public void clearAuthToken()
+    {
+        authToken = null;
+    }
 
     public boolean createAccount(IUserDao<String, User> userDao) throws BackendException
     {

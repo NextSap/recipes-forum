@@ -1,5 +1,6 @@
 package be.lesdalton.webapp.servlets;
 
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -32,7 +33,9 @@ public class AskForValidationServlet extends HttpServlet {
             }
 
             if (recipeId != -1) {
-                boolean success = recipeDao.updateStatus(Collections.singletonList(recipeId), 2); // 2 = TO_VALIDATE
+                User auth_user = (User) session.getAttribute("currentUser");
+
+                boolean success = recipeDao.updateStatus(Collections.singletonList(recipeId), 2, auth_user); // 2 = TO_VALIDATE
 
                 if (success)
                     flashMessage = "La demande de validation de la recette a été envoyée avec succès.";

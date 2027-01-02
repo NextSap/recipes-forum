@@ -6,12 +6,16 @@ import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.dto.UpdateStatusRequestDto;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
+import be.lesdalton.exception.ErrorCode;
 import be.lesdalton.mapper.RecipeMapper;
 import be.lesdalton.models.*;
 import be.lesdalton.api.dao.RecipeDao;
 import be.lesdalton.models.RecipeSearchCriteria;
+import filter.AuthContextResolver;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -23,6 +27,12 @@ public class RecipeResource {
 
     @Inject
     private RecipeDao recipeDao;
+    @Inject
+    private AuthContextResolver verifyToken;
+
+    private static final String TOKEN = "X-Auth-Token";
+
+
 
     @GET
     @Path("/{id}")
@@ -61,8 +71,12 @@ public class RecipeResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto) {
+    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto, @HeaderParam(TOKEN) String headers) {
+
         try {
+            String email = verifyToken.resolveRequesterEmail(headers);
+            if(recipeCreateRequestDto != null)
+                recipeCreateRequestDto.setUserEmail(email);
             Recipe recipe = RecipeMapper.toEntity(recipeCreateRequestDto);
             boolean isSaved = recipe.save(recipeDao);
 
@@ -80,7 +94,23 @@ public class RecipeResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", message))
                     .build();
-        } catch (Exception e) {
+
+        } catch (BackendException e) {
+            if (e.getErrorCode() == ErrorCode.UNAUTHORIZED) {
+                return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity(Map.of("error", e.getMessage()))
+                        .build();
+            }
+            if (e.getErrorCode() == ErrorCode.FORBIDDEN_OPERATION) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity(Map.of("error", e.getMessage()))
+                        .build();
+            }
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", e.getMessage()))
+                    .build();
+        }
+        catch (Exception e) {
             System.err.println("RecipeResource.addRecipe - Error : " + e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity(Map.of("error", "Unexpected error while creating recipe"))
@@ -118,15 +148,14 @@ public class RecipeResource {
     @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateStatus(UpdateStatusRequestDto dto) throws BackendException {
+    public Response updateStatus(UpdateStatusRequestDto dto, @HeaderParam(TOKEN) String headers) throws BackendException {
+        String email = verifyToken.resolveRequesterEmail(headers);
         if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
                     .build();
 
-        String moderatorEmail = "modo@modo.com"; // TODO get moderatorEmail from api key or jwt
-
-        boolean success = recipeDao.updateStatus(dto.recipeIdList(), moderatorEmail, dto.statusId());
+        boolean success = recipeDao.updateStatus(dto.recipeIdList(), email, dto.statusId());
         if (success)
             return Response.status(Response.Status.OK).build();
 
@@ -139,8 +168,14 @@ public class RecipeResource {
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe) throws BackendException {
+    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe, @HeaderParam(TOKEN) String headers) throws BackendException {
         recipe.setId(recipeId);
+        String email = verifyToken.resolveRequesterEmail(headers);
+        if(!email.equals(recipe.getUser().getEmail())){
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity(Map.of("error", "vous n'êtes pas autorisé à modifier la recette."))
+                    .build();
+        }
 
         boolean updated = recipe.save(recipeDao);
 
@@ -151,7 +186,7 @@ public class RecipeResource {
             )).build();
         } else {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(Map.of("error", "Recette introuvable ou vous n'êtes pas autorisé à la modifier."))
+                    .entity(Map.of("error", "Recette introuvable."))
                     .build();
         }
     }
@@ -233,9 +268,10 @@ public class RecipeResource {
 
     @DELETE
     @Path("/{id}")
-    public Response deleteRecipe(@PathParam("id") int recipeId) throws BackendException {
+    public Response deleteRecipe(@PathParam("id") int recipeId, @HeaderParam(TOKEN) String headers) throws BackendException {
+
         Recipe recipe = Recipe.get(recipeDao, recipeId);
-        String email = "jean@test.be"; // TODO get from api-key
+        String email = verifyToken.resolveRequesterEmail(headers);
 
         if (recipe == null || !recipe.getUser().getEmail().equals(email))
             return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();

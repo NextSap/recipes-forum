@@ -14,11 +14,10 @@ public class RecipeCreateRequestDto {
     public RecipeCreateRequestDto() {
     }
 
-    public RecipeCreateRequestDto(String name, String description, String photoBase64, String userEmail, List<Integer> tagsIds, List<RecipeProductDto> recipeProducts, List<StepDto> steps) {
+    public RecipeCreateRequestDto(String name, String description, String photoBase64, List<Integer> tagsIds, List<RecipeProductDto> recipeProducts, List<StepDto> steps) {
         setName(name);
         setDescription(description);
         setPhotoBase64(photoBase64);
-        setUserEmail(userEmail);
         setTagsIds(tagsIds);
         setRecipeProducts(recipeProducts);
         setSteps(steps);
