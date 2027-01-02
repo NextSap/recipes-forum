@@ -31,6 +31,14 @@ public class StockUnit {
         this.id_unit = id_unit;
     }
 
+    public int getId_unit() {
+        return id_unit;
+    }
+
+    public void setId_unit(int id_unit) {
+        this.id_unit = id_unit;
+    }
+
     public String getUnitReference() {
         return unit_reference;
     }
