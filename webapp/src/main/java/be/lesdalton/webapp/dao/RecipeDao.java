@@ -4,19 +4,22 @@ import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
-import be.lesdalton.models.Recipe;
-import be.lesdalton.models.User;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
 import be.lesdalton.exception.ErrorCode;
+import be.lesdalton.models.ModerationSelection;
+import be.lesdalton.models.Recipe;
 import be.lesdalton.models.RecipePage;
 import be.lesdalton.models.RecipeSearchCriteria;
+import be.lesdalton.models.User;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -38,6 +41,7 @@ public class RecipeDao implements IRecipeDao {
     private String endpoint;
     private HttpClient httpClient;
     private ObjectMapper objectMapper;
+    private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
 
     @PostConstruct
     public void init() {
@@ -47,7 +51,6 @@ public class RecipeDao implements IRecipeDao {
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
-
 
     public boolean delete(Recipe recipe, User auth_user) {
         try {
@@ -63,7 +66,6 @@ public class RecipeDao implements IRecipeDao {
 
             if (response.statusCode() == 200)
                 return true;
-
 
             System.err.println("Erreur API lors de delete(" + recipe.getId() + ") - Code "
                     + response.statusCode() + " : " + response.body());
@@ -193,9 +195,9 @@ public class RecipeDao implements IRecipeDao {
         }
         return false;
     }
+
     @Override
     public boolean update(Recipe recipe, User authUser) {
-
         try {
             String jsonBody = objectMapper.writeValueAsString(recipe);
             String authToken = authUser.getAuthToken() == null ? "" : authUser.getAuthToken();
@@ -234,7 +236,6 @@ public class RecipeDao implements IRecipeDao {
 
     public boolean updateStatus(List<Integer> recipeIdList, int statusId, User auth_user) {
         try {
-
             String jsonPayload = objectMapper.writeValueAsString(Map.of("recipeIdList", recipeIdList, "statusId", statusId));
             String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
 
@@ -249,6 +250,35 @@ public class RecipeDao implements IRecipeDao {
 
             if (response.statusCode() == 200) return true;
         } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap, User authUser) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(selectionMap);
+            String authToken = (authUser != null && authUser.getAuthToken() != null)
+                    ? authUser.getAuthToken()
+                    : "";
+
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint + "/rejectPartial"))
+                    .header("Content-Type", "application/json")
+                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload));
+
+            if (!authToken.isBlank()) {
+                builder.header("X-Auth-Token", authToken.trim());
+            }
+
+            HttpRequest request = builder.build();
+            LOG.info(jsonPayload);
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) return true;
+            LOG.warn("Échec rejet partiel API - HTTP {} : {}", response.statusCode(), response.body());
+        } catch (Exception exception) {
+            LOG.error("echec de rejet API", exception);
             exception.printStackTrace();
         }
         return false;
@@ -272,7 +302,6 @@ public class RecipeDao implements IRecipeDao {
                     requestBuilder.build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
             );
-
 
             // TODO: Be more accurate for the return of error messages
             switch (response.statusCode()) {
@@ -339,10 +368,6 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    private String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
-    }
-
     private String extractError(String body, String fallback) {
         try {
             var node = objectMapper.readTree(body).get("error");
@@ -350,6 +375,10 @@ public class RecipeDao implements IRecipeDao {
         } catch (Exception e) {
             return fallback;
         }
+    }
+
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     @PreDestroy
