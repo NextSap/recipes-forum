@@ -24,7 +24,8 @@ create or replace PACKAGE pkg_recipes AUTHID DEFINER AS
         p_recipes_cursor OUT SYS_REFCURSOR,
         p_tags_cursor OUT SYS_REFCURSOR,
         p_prods_cursor OUT SYS_REFCURSOR,
-        p_steps_cursor OUT SYS_REFCURSOR
+        p_steps_cursor OUT SYS_REFCURSOR,
+        p_email IN users.email%type
     );
 
     PROCEDURE update_recipe(

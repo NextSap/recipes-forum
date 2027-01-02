@@ -91,7 +91,8 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_recipes_cursor OUT SYS_REFCURSOR,
         p_tags_cursor OUT SYS_REFCURSOR,
         p_prods_cursor OUT SYS_REFCURSOR,
-        p_steps_cursor OUT SYS_REFCURSOR
+        p_steps_cursor OUT SYS_REFCURSOR,
+        p_email IN users.email%type
     ) IS
     BEGIN
         -- Recipes
@@ -114,6 +115,10 @@ create or replace PACKAGE BODY pkg_recipes AS
                      JOIN users u ON r.email = u.email
             WHERE p_status_id IS NULL
                OR r.id_status = p_status_id
+            AND NOT (
+                    p_email IS NOT NULL
+                    AND LOWER(r.email) = LOWER(p_email)
+                    )
             ORDER BY r.creation_date ASC;
 
         -- Tags

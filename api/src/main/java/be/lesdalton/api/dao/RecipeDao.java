@@ -325,8 +325,8 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public List<Recipe> findByStatus(Integer statusId) throws BackendException {
-        String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?) }";
+    public List<Recipe> findByStatus(Integer statusId, String email) throws BackendException {
+        String sql = "{ call PKG_RECIPES.GET_RECIPES_BY_STATUS(?, ?, ?, ?, ?, ?) }";
         Map<Integer, Recipe> recipeMap = new LinkedHashMap<>();
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -334,8 +334,15 @@ public class RecipeDao implements IRecipeDao {
 
             if (statusId != null) {
                 statement.setInt(1, statusId);
+                if(statusId == 2&& email != null && !email.isBlank())
+                {
+                    statement.setString(6, email);
+                }else {
+                    statement.setNull(6, Types.VARCHAR);
+                }
             } else {
                 statement.setNull(1, Types.INTEGER);
+                statement.setNull(6, Types.VARCHAR);
             }
 
             statement.registerOutParameter(2, Types.REF_CURSOR);

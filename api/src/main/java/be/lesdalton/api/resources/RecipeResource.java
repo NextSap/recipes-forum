@@ -49,10 +49,11 @@ public class RecipeResource {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getRecipes(@QueryParam("status") Integer statusId) {
+    public Response getRecipes(@QueryParam("status") Integer statusId,@HeaderParam(TOKEN) String headers ) {
         try {
+            String email = verifyToken.resolveRequesterEmail(headers);
             List<Recipe> recipes = (statusId != null)
-                    ? recipeDao.findByStatus(statusId)
+                    ? recipeDao.findByStatus(statusId, email)
                     : recipeDao.findAll();
 
             List<RecipeSummaryDto> recipeSummaryDtoList = RecipeMapper.toRecipeSummaryDtoList(recipes);

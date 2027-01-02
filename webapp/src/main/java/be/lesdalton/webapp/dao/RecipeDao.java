@@ -129,11 +129,14 @@ public class RecipeDao implements IRecipeDao {
         return null;
     }
 
-    public List<RecipeSummaryDto> findByStatus(int statusId) {
+    public List<RecipeSummaryDto> findByStatus(int statusId, User auth_user) {
         try {
+            String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
+
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "?status=" + statusId))
                     .header("Accept", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .GET()
                     .build();
 
