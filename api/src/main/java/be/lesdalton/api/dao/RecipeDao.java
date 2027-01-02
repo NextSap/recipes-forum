@@ -334,7 +334,7 @@ public class RecipeDao implements IRecipeDao {
 
             if (statusId != null) {
                 statement.setInt(1, statusId);
-                if(statusId == 2&& email != null && !email.isBlank())
+                if(statusId == 2 && email != null && !email.isBlank())
                 {
                     statement.setString(6, email);
                 }else {
