@@ -251,26 +251,25 @@ create or replace PACKAGE BODY pkg_recipes AS
         -- Steps
         DELETE FROM step WHERE id_recipe = p_id_recipe;
         IF p_steps IS NOT NULL AND p_steps.COUNT > 0 THEN
-            FORALL i IN 1 .. p_steps.COUNT
-                INSERT INTO step (id_recipe, order_number, instruction)
-                VALUES (p_id_recipe, p_steps(i).order_number, p_steps(i).instruction);
+            INSERT INTO step (id_recipe, order_number, instruction)
+            SELECT p_id_recipe, order_number, instruction
+            FROM TABLE (p_steps);
         END IF;
 
         -- RecipeProducts
         DELETE FROM recipe_product WHERE id_recipe = p_id_recipe;
         IF p_products IS NOT NULL AND p_products.COUNT > 0 THEN
-            -- MERGE: ajout order_number (i) depuis la structure de table feature
-            FORALL i IN 1 .. p_products.COUNT
-                INSERT INTO recipe_product (id_recipe, order_number, id_product, quantity, id_unit)
-                VALUES (p_id_recipe, i, p_products(i).id_product, p_products(i).quantity, p_products(i).id_unit);
+            INSERT INTO recipe_product (id_recipe, order_number, id_product, quantity, id_unit)
+            SELECT p_id_recipe, ROWNUM, id_product, quantity, id_unit
+            FROM TABLE (p_products);
         END IF;
 
         -- Tags
         DELETE FROM recipe_tag WHERE id_recipe = p_id_recipe;
         IF p_tags IS NOT NULL AND p_tags.COUNT > 0 THEN
-            FORALL i IN 1 .. p_tags.COUNT
-                INSERT INTO recipe_tag (id_recipe, id_tag)
-                VALUES (p_id_recipe, p_tags(i));
+            INSERT INTO recipe_tag (id_recipe, id_tag)
+            SELECT DISTINCT p_id_recipe, COLUMN_VALUE
+            FROM TABLE (p_tags);
         END IF;
 
         INSERT INTO audit_log (email, operation_type, target_table, business_key, new_value)
