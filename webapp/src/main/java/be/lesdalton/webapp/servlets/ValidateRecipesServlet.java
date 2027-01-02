@@ -2,9 +2,9 @@ package be.lesdalton.webapp.servlets;
 
 import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.models.ModerationSelection;
+import be.lesdalton.models.User;
 import be.lesdalton.webapp.dao.RecipeDao;
 import jakarta.inject.Inject;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

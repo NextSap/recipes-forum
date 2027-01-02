@@ -9,9 +9,9 @@ public class Modo extends User{
         super();
     }
 
-    public Modo(String email, String firstname, String lastname, String passwordHash)
+    public Modo(String email, String firstname, String lastname, String passwordHash, String authToken)
             throws BackendException {
-        super(email, firstname, lastname, passwordHash);
+        super(email, firstname, lastname, passwordHash,authToken );
     }
 
 }

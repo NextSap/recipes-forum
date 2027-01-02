@@ -2,10 +2,13 @@ package be.lesdalton.webapp.dao;
 
 import be.lesdalton.dao.Dao;
 import be.lesdalton.models.User;
+import be.lesdalton.webapp.servlets.LoginServlet;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,6 +19,7 @@ import java.util.Optional;
 
 @ApplicationScoped
 public class UserDao implements Dao<String, User> {
+    private static final Logger LOG = LoggerFactory.getLogger(UserDao.class);
 
     private static final String DEFAULT_API_BASE_URL = "http://localhost:8080/api"; // security if variable not in env
     private static final String USER_PATH = "/user";
@@ -141,6 +145,37 @@ public class UserDao implements Dao<String, User> {
             System.err.println("UserDao.createAccount - Erreur : " + exception.getMessage());
         }
         return Optional.empty();
+    }
+
+    public void revokeAuthToken(User authUser) {
+        if (authUser == null) {
+            return;
+        }
+
+        URI uri = URI.create(baseUrl + USER_PATH + "/logout");
+        String authToken = authUser.getAuthToken();
+
+        HttpRequest.Builder builder = HttpRequest.newBuilder().uri(uri);
+        if (authToken != null && !authToken.isBlank()) {
+            builder.header("X-Auth-Token", authToken.trim());
+        }
+
+        HttpRequest request = builder
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+
+        try {
+            HttpResponse<String> response =
+                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200 && response.statusCode() != 204) {
+                System.err.println("UserDao.clearAuthToken - HTTP " + response.statusCode() + " pour URI " + uri);
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        } catch (Exception exception) {
+            System.err.println("UserDao.clearAuthToken - Erreur : " + exception.getMessage());
+        }
     }
 
     // closure

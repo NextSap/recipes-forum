@@ -48,8 +48,7 @@
     </filter>
     <filter-mapping>
         <filter-name>AdminRoleFilter</filter-name>
-        <url-pattern>/admin<!--/*--></url-pattern> <!-- add page for admin only -->
-        <url-pattern>/modo<!--/*--></url-pattern>
+        <url-pattern>/admin/*</url-pattern> <!-- add page for admin only -->
     </filter-mapping>
 
     <!-- page for modo and admin -->
@@ -73,5 +72,6 @@
     <filter-mapping>
         <filter-name>NavContextFilter</filter-name>
         <url-pattern>/*</url-pattern>
+        <url-pattern>/modo/*</url-pattern> <!-- add page for modo and admin -->
     </filter-mapping>
 </web-app>

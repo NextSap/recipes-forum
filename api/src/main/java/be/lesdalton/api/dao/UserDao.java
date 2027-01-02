@@ -23,7 +23,7 @@ public class UserDao implements IUserDao<String, User> {
     }
     @Override
     public Optional<User> authenticate(User user, String password) throws BackendException {
-        String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?,?)}";
+        String sql = "{call PKG_USER.AUTH_USER(?,?,?,?,?,?,?)}";
         if(user == null) return Optional.empty();
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -38,11 +38,9 @@ public class UserDao implements IUserDao<String, User> {
             statement.registerOutParameter(4, Types.VARCHAR);
             statement.registerOutParameter(5, Types.VARCHAR);
             statement.registerOutParameter(6, Types.VARCHAR);
+            statement.registerOutParameter(7, Types.VARCHAR);
 
             statement.execute();
-
-
-
 
             int isValid = statement.getInt(3);
 
@@ -52,12 +50,10 @@ public class UserDao implements IUserDao<String, User> {
             String firstname = statement.getString(4);
             String lastname = statement.getString(5);
             String role = statement.getString(6);
+            String authToken = statement.getString(7);
 
 
-            user.setFirstname(firstname);
-            user.setLastname(lastname);
-
-            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname);
+            User authenticated = User.createForRole(role, user.getEmail(), firstname, lastname, authToken);
             return Optional.of(authenticated);
         }catch(SQLException e){
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "error during the authentication", e);
@@ -69,7 +65,7 @@ public class UserDao implements IUserDao<String, User> {
             throw new BackendException(ErrorCode.INVALID_INPUT, "user cannot be null");
         }
 
-        String sql = "{call PKG_USER.CREATE_ACCOUNT(?,?,?,?,?)}";
+        String sql = "{call PKG_USER.CREATE_ACCOUNT(?,?,?,?,?,?)}";
 
         try (Connection connection = Database.getInstance().getConnection();
              CallableStatement statement = connection.prepareCall(sql)) {
@@ -80,17 +76,65 @@ public class UserDao implements IUserDao<String, User> {
             statement.setString(4, user.getPassword());
 
             statement.registerOutParameter(5, Types.INTEGER);
+            statement.registerOutParameter(6, Types.VARCHAR);
 
             statement.execute();
 
             int isCreated = statement.getInt(5);
+            String auth_token = statement.getString(6);
 
             if (isCreated == 1) {
-                return true;
+                if(auth_token != null && !auth_token.isBlank())
+                {
+                    user.setAuthToken(auth_token);
+                    return true;
+                }
+                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "erreur lors de la creation du token");
             }
             throw new BackendException(ErrorCode.USER_ALREADY_EXISTS, "L'utilisateur existe déjà ou les données sont invalides.");
         } catch (SQLException e) {
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la création du compte", e);
+        }
+    }
+
+    public Optional<String> findEmailByToken(String authToken) throws BackendException {
+        if (authToken == null || authToken.isBlank()) {
+            return Optional.empty();
+        }
+
+        String sql = "{call PKG_USER.FIND_EMAIL_BY_TOKEN(?, ?)}";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, authToken.trim());
+            statement.registerOutParameter(2, Types.VARCHAR);
+
+            statement.execute();
+
+            String email = statement.getString(2);
+            return Optional.ofNullable(email);
+        } catch (SQLException e) {
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la résolution du token", e);
+        }
+    }
+
+    // auth_token
+
+    public void revokeAuthToken(String authToken) throws BackendException {
+        if (authToken == null || authToken.isBlank()) {
+            return;
+        }
+
+        String sql = "{call PKG_USER.REVOKE_AUTH_TOKEN(?)}";
+
+        try (Connection connection = Database.getInstance().getConnection();
+             CallableStatement statement = connection.prepareCall(sql)) {
+
+            statement.setString(1, authToken.trim());
+            statement.execute();
+        } catch (SQLException e) {
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Erreur lors de la révocation du token", e);
         }
     }
 }

@@ -7,6 +7,7 @@ import be.lesdalton.dto.RecipeSummaryDto;
 import be.lesdalton.models.ModerationSelection;
 import be.lesdalton.models.Recipe;
 import be.lesdalton.webapp.servlets.ValidateStepServlet;
+import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.enums.ScopeEnum;
 import be.lesdalton.exception.BackendException;
@@ -53,11 +54,14 @@ public class RecipeDao implements IRecipeDao {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
-    @Override
-    public boolean delete(Recipe recipe) {
+
+    public boolean delete(Recipe recipe, User auth_user) {
         try {
+            String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
+
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/" + recipe.getId()))
+                    .header("X-Auth-Token", authToken)
                     .DELETE()
                     .build();
 
@@ -175,13 +179,15 @@ public class RecipeDao implements IRecipeDao {
         return Optional.empty();
     }
 
-    public boolean save(RecipeCreateRequestDto recipeCreateRequestDto) {
+    public boolean save(RecipeCreateRequestDto recipeCreateRequestDto, User authUser) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(recipeCreateRequestDto);
+            String authToken = authUser.getAuthToken() == null ? "" : authUser.getAuthToken();
 
             HttpRequest apiRequest = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 
@@ -193,14 +199,17 @@ public class RecipeDao implements IRecipeDao {
         }
         return false;
     }
+    @Override
+    public boolean update(Recipe recipe, User authUser) {
 
-    public boolean update(Recipe recipe) {
         try {
             String jsonBody = objectMapper.writeValueAsString(recipe);
+            String authToken = authUser.getAuthToken() == null ? "" : authUser.getAuthToken();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/" + recipe.getId()))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
@@ -229,13 +238,16 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public boolean updateStatus(List<Integer> recipeIdList, int statusId) {
+    public boolean updateStatus(List<Integer> recipeIdList, int statusId, User auth_user) {
         try {
+
             String jsonPayload = objectMapper.writeValueAsString(Map.of("recipeIdList", recipeIdList, "statusId", statusId));
+            String authToken = auth_user.getAuthToken() == null ? "" : auth_user.getAuthToken();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(endpoint + "/updateStatus"))
                     .header("Content-Type", "application/json")
+                    .header("X-Auth-Token", authToken)
                     .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 
