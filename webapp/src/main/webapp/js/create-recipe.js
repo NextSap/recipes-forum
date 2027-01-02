@@ -88,6 +88,95 @@ function updateStepNumbers() {
 function toggleQuickAdd(boxId) {
     const box = document.getElementById(boxId);
     box.style.display = (box.style.display === 'none') ? 'flex' : 'none';
+    if (box.style.display === 'flex') {
+        document.getElementById('newProductName').focus();
+    }
+}
+
+// Adds a missing ingredient in the database, then selects it in the form without reloading the page
+async function createProduct() {
+    const box = document.getElementById('newProductBox');
+    const nameInput = document.getElementById('newProductName');
+    const button = document.getElementById('newProductButton');
+    const name = nameInput.value.trim();
+
+    showProductError("");
+    if (name.length === 0) {
+        showProductError("Le nom de l'ingrédient est obligatoire");
+        return;
+    }
+    if (name.length > 150) {
+        showProductError("Le nom de l'ingrédient ne peut pas dépasser 150 caractères");
+        return;
+    }
+
+    button.disabled = true;
+    try {
+        const response = await fetch(box.dataset.url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: new URLSearchParams({name: name})
+        });
+
+        // AuthFilter redirects to the login page when the session has expired
+        if (response.redirected) {
+            showProductError("Ta session a expiré, reconnecte-toi pour ajouter un ingrédient");
+            return;
+        }
+
+        const data = await response.json();
+        if (!response.ok) {
+            showProductError(data.error || "L'ingrédient n'a pas pu être ajouté");
+            return;
+        }
+
+        addProductOption(data.id, data.name);
+        selectProductInForm(data.id);
+
+        nameInput.value = '';
+        box.style.display = 'none';
+    } catch (error) {
+        showProductError("L'ingrédient n'a pas pu être ajouté");
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// Adds the option in every ingredient select and in the template (if it is not already there)
+function addProductOption(id, name) {
+    const template = document.getElementById('productSelectTemplate');
+    const selects = [
+        ...document.querySelectorAll('#productsContainer select[name="productIds[]"]'),
+        ...template.content.querySelectorAll('select[name="productIds[]"]')
+    ];
+
+    selects.forEach(select => {
+        if (!select.querySelector(`option[value="${id}"]`)) {
+            // new Option() sets the text with textContent, so the name cannot inject HTML
+            select.add(new Option(name, id));
+        }
+    });
+}
+
+// Selects the ingredient in the first empty row, or in a new row
+function selectProductInForm(id) {
+    const selects = document.querySelectorAll('#productsContainer select[name="productIds[]"]');
+    let target = Array.from(selects).find(select => select.value === '');
+
+    if (!target) {
+        addProductRow();
+        const rows = document.querySelectorAll('#productsContainer .product-row');
+        target = rows[rows.length - 1].querySelector('select[name="productIds[]"]');
+    }
+    target.value = String(id);
+}
+
+function showProductError(message) {
+    const errorBox = document.getElementById('newProductError');
+    if (errorBox) {
+        errorBox.textContent = message;
+        errorBox.style.display = message ? 'block' : 'none';
+    }
 }
 
 function recipeFormValidation() {

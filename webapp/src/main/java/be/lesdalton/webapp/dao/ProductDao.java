@@ -70,6 +70,50 @@ public class ProductDao implements Dao<Integer, Product> {
         }
     }
 
+    @Override
+    public boolean save(Product product) throws BackendException {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(product);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload, StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(
+                    request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
+            );
+
+            if (response.statusCode() == 201) {
+                Product created = objectMapper.readValue(response.body(), Product.class);
+                product.setId(created.getId());
+                product.setName(created.getName());
+                return true;
+            }
+
+            if (response.statusCode() == 400) {
+                String message = objectMapper.readTree(response.body()).path("message").asText("Nom d'ingrédient invalide.");
+                throw new BackendException(ErrorCode.INVALID_INPUT, message);
+            }
+
+            throw new BackendException(
+                    ErrorCode.TECHNICAL_ERROR,
+                    "Erreur lors de l'ajout de l'ingrédient (HTTP " + response.statusCode() + ")."
+            );
+        } catch (BackendException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Requête interrompue.", e);
+        } catch (IOException e) {
+            throw new BackendException(ErrorCode.TECHNICAL_ERROR, "API injoignable.", e);
+        }
+    }
+
     @PreDestroy
     public void destroy() {
         if (httpClient != null) {

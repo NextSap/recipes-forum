@@ -17,6 +17,7 @@
         <url-pattern>/recipes/askValidation</url-pattern>
         <url-pattern>/recipes/logout</url-pattern>
         <url-pattern>/recipes/mine</url-pattern>
+        <url-pattern>/recipes/products</url-pattern>
     </filter-mapping>
 
     <!-- so the user don't comme back to sign in log in  -->
