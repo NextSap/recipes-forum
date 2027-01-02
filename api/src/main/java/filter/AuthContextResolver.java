@@ -14,7 +14,7 @@ public class AuthContextResolver {
     @Inject
     private UserDao userDao;
 
-    public String resolveRequesterEmail(HttpHeaders headers) throws BackendException {
+    public String resolveRequesterEmail(String headers) throws BackendException {
         String token = extractToken(headers);
         if (token == null) {
             throw new BackendException(ErrorCode.UNAUTHORIZED, "Authentification requise");
@@ -24,14 +24,13 @@ public class AuthContextResolver {
                 .orElseThrow(() -> new BackendException(ErrorCode.UNAUTHORIZED, "Token invalide ou expiré"));
     }
 
-    public String extractToken(HttpHeaders headers) {
+    public String extractToken(String headers) {
         if (headers == null) {
             return null;
         }
 
-        String customToken = headers.getHeaderString("X-Auth-Token");
-        if (isUsableToken(customToken)) {
-            return customToken;
+        if (isUsableToken(headers)) {
+            return headers;
         }
 
         return null;

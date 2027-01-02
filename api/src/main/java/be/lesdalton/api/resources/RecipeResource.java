@@ -30,6 +30,9 @@ public class RecipeResource {
     @Inject
     private AuthContextResolver verifyToken;
 
+    private static final String TOKEN = "X-Auth-Token";
+
+
 
     @GET
     @Path("/{id}")
@@ -68,7 +71,7 @@ public class RecipeResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto, @Context HttpHeaders headers) {
+    public Response addRecipe(RecipeCreateRequestDto recipeCreateRequestDto, @HeaderParam(TOKEN) String headers) {
 
         try {
             String email = verifyToken.resolveRequesterEmail(headers);
@@ -145,8 +148,8 @@ public class RecipeResource {
     @Path("/updateStatus")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateStatus(UpdateStatusRequestDto dto, @Context HttpHeaders httpHeaders) throws BackendException {
-        String email = verifyToken.resolveRequesterEmail(httpHeaders);
+    public Response updateStatus(UpdateStatusRequestDto dto, @HeaderParam(TOKEN) String headers) throws BackendException {
+        String email = verifyToken.resolveRequesterEmail(headers);
         if (dto.recipeIdList() == null || dto.recipeIdList().isEmpty())
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "recipeIds is null or empty"))
@@ -165,9 +168,9 @@ public class RecipeResource {
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe, @Context HttpHeaders httpHeaders) throws BackendException {
+    public Response updateRecipe(@PathParam("id") int recipeId, Recipe recipe, @HeaderParam(TOKEN) String headers) throws BackendException {
         recipe.setId(recipeId);
-        String email = verifyToken.resolveRequesterEmail(httpHeaders);
+        String email = verifyToken.resolveRequesterEmail(headers);
         if(!email.equals(recipe.getUser().getEmail())){
             return Response.status(Response.Status.FORBIDDEN)
                     .entity(Map.of("error", "vous n'êtes pas autorisé à modifier la recette."))
@@ -265,10 +268,10 @@ public class RecipeResource {
 
     @DELETE
     @Path("/{id}")
-    public Response deleteRecipe(@PathParam("id") int recipeId, @Context HttpHeaders httpHeaders) throws BackendException {
+    public Response deleteRecipe(@PathParam("id") int recipeId, @HeaderParam(TOKEN) String headers) throws BackendException {
 
         Recipe recipe = Recipe.get(recipeDao, recipeId);
-        String email = verifyToken.resolveRequesterEmail(httpHeaders);
+        String email = verifyToken.resolveRequesterEmail(headers);
 
         if (recipe == null || !recipe.getUser().getEmail().equals(email))
             return Response.status(Response.Status.NOT_FOUND).entity(Map.of("error", "Recette introuvable.")).build();

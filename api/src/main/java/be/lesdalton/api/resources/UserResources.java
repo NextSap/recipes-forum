@@ -21,6 +21,7 @@ import java.util.Optional;
 @Path("/user")
 public class UserResources {
     private static final Logger LOG = LoggerFactory.getLogger(UserResources.class);
+    private static final String TOKEN = "X-Auth-Token";
 
 
     @Inject
@@ -64,7 +65,7 @@ public class UserResources {
     @POST
     @Path("/logout")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response logout(@Context HttpHeaders headers) throws BackendException {
+    public Response logout(@HeaderParam(TOKEN) String headers) throws BackendException {
         String token = verifyToken.extractToken(headers);
 
         if (token != null) {
