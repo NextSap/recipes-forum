@@ -147,7 +147,7 @@ public class UserDao implements Dao<String, User> {
         return Optional.empty();
     }
 
-    public void clearAuthToken(User authUser) {
+    public void revokeAuthToken(User authUser) {
         if (authUser == null) {
             return;
         }
