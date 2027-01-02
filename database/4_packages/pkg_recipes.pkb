@@ -186,12 +186,20 @@ create or replace PACKAGE BODY pkg_recipes AS
         p_photo IN BLOB,
         p_status_id IN NUMBER,
         p_user_email IN VARCHAR2,
+        p_version IN NUMBER,
         p_steps IN T_STEP_TAB,
         p_products IN T_RECIPE_PRODUCT_TAB,
         p_tags IN T_ID_TAB,
         p_updated_count OUT NUMBER
     ) IS
+        l_owner_email recipe.email%TYPE;
+        l_status_name status.name%TYPE;
+        l_db_version  recipe.version%TYPE;
     BEGIN
+        IF p_version IS NULL OR p_version < 1 THEN
+            RAISE_APPLICATION_ERROR(-20054, 'Version de la recette manquante ou invalide.');
+        END IF;
+
         -- Update recipe
         UPDATE recipe
         SET name        = p_name,
@@ -200,12 +208,33 @@ create or replace PACKAGE BODY pkg_recipes AS
             id_status   = LEAST(2, p_status_id), -- 1 (DRAFT) is OK but not more than 2 (TO_VALIDATE) when updating --> moderator should validate once again
             version     = version + 1
         WHERE id_recipe = p_id_recipe
-          AND LOWER(email) = LOWER(p_user_email);
+          AND LOWER(email) = LOWER(p_user_email)
+          AND id_status <> (SELECT id_status FROM status WHERE name = 'ARCHIVED')
+          AND version = p_version;
 
         p_updated_count := SQL%ROWCOUNT;
 
         IF p_updated_count = 0 THEN
-            RETURN;
+            BEGIN
+                SELECT r.email, s.name, r.version
+                INTO l_owner_email, l_status_name, l_db_version
+                FROM recipe r
+                         JOIN status s ON s.id_status = r.id_status
+                WHERE r.id_recipe = p_id_recipe;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    RAISE_APPLICATION_ERROR(-20050, 'Recette introuvable.');
+            END;
+
+            IF LOWER(l_owner_email) <> LOWER(p_user_email) THEN
+                RAISE_APPLICATION_ERROR(-20051, 'Vous n''êtes pas autorisé à modifier cette recette.');
+            ELSIF l_status_name = 'ARCHIVED' THEN
+                RAISE_APPLICATION_ERROR(-20052, 'Une recette archivée ne peut pas être modifiée.');
+            ELSIF l_db_version <> p_version THEN
+                RAISE_APPLICATION_ERROR(-20053, 'Cette recette a été modifiée par un autre utilisateur. Rechargez la page avant de réessayer.');
+            ELSE
+                RAISE_APPLICATION_ERROR(-20053, 'Conflit lors de la modification de la recette. Rechargez la page.');
+            END IF;
         END IF;
 
         -- Steps
@@ -627,7 +656,8 @@ create or replace PACKAGE BODY pkg_recipes AS
     ) IS
     BEGIN
         UPDATE recipe r
-        SET r.views_count = r.views_count + 1
+        SET r.views_count = r.views_count + 1,
+            r.last_viewed_date = SYSDATE
         WHERE r.id_recipe = p_id_recipe
           AND r.id_status = (SELECT s.id_status FROM status s WHERE s.name = 'PUBLISHED')
         RETURNING r.views_count INTO p_views;
@@ -643,27 +673,46 @@ create or replace PACKAGE BODY pkg_recipes AS
 
     FUNCTION delete_recipe(
         p_id_recipe IN recipe.id_recipe%TYPE,
-        p_email     IN recipe.email%TYPE
+        p_email     IN recipe.email%TYPE,
+        p_version   IN recipe.version%TYPE
     ) RETURN BOOLEAN IS
         l_recipe_name recipe.name%TYPE;
+        l_owner_email recipe.email%TYPE;
+        l_status_name status.name%TYPE;
+        l_db_version recipe.version%TYPE;
     BEGIN
-        BEGIN
-            SELECT name
-            INTO l_recipe_name
-            FROM recipe
-            WHERE id_recipe = p_id_recipe
-              AND LOWER(email) = LOWER(p_email);
-        EXCEPTION
-            WHEN NO_DATA_FOUND THEN
-                RETURN FALSE;
-        END;
+        IF p_version IS NULL OR p_version < 1 THEN
+            RAISE_APPLICATION_ERROR(-20054, 'Version de la recette manquante ou invalide.');
+        END IF;
 
         DELETE FROM recipe
         WHERE id_recipe = p_id_recipe
-          AND LOWER(email) = LOWER(p_email);
+          AND LOWER(email) = LOWER(p_email)
+          AND id_status <> (SELECT id_status FROM status WHERE name = 'ARCHIVED')
+          AND version = p_version
+        RETURNING name INTO l_recipe_name;
 
         IF SQL%ROWCOUNT = 0 THEN
-            RETURN FALSE;
+            BEGIN
+                SELECT r.email, s.name, r.version
+                INTO l_owner_email, l_status_name, l_db_version
+                FROM recipe r
+                         JOIN status s ON s.id_status = r.id_status
+                WHERE r.id_recipe = p_id_recipe;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    RAISE_APPLICATION_ERROR(-20050, 'Recette introuvable.');
+            END;
+
+            IF LOWER(l_owner_email) <> LOWER(p_email) THEN
+                RAISE_APPLICATION_ERROR(-20051, 'Vous n''êtes pas autorisé à supprimer cette recette.');
+            ELSIF l_status_name = 'ARCHIVED' THEN
+                RAISE_APPLICATION_ERROR(-20052, 'Une recette archivée ne peut pas être supprimée.');
+            ELSIF l_db_version <> p_version THEN
+                RAISE_APPLICATION_ERROR(-20053, 'Cette recette a été modifiée par un autre utilisateur. Rechargez la page avant de la supprimer.');
+            ELSE
+                RAISE_APPLICATION_ERROR(-20053, 'Conflit lors de la suppression de la recette. Rechargez la page.');
+            END IF;
         END IF;
 
         INSERT INTO audit_log (email, operation_type, target_table, business_key, new_value)
