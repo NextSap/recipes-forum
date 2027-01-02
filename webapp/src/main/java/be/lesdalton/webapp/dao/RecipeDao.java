@@ -4,9 +4,7 @@ import be.lesdalton.dao.IRecipeDao;
 import be.lesdalton.dto.RecipeCreateRequestDto;
 import be.lesdalton.dto.RecipePageDto;
 import be.lesdalton.dto.RecipeSummaryDto;
-import be.lesdalton.models.ModerationSelection;
 import be.lesdalton.models.Recipe;
-import be.lesdalton.webapp.servlets.ValidateStepServlet;
 import be.lesdalton.models.User;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import be.lesdalton.enums.ScopeEnum;
@@ -19,8 +17,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -42,8 +38,6 @@ public class RecipeDao implements IRecipeDao {
     private String endpoint;
     private HttpClient httpClient;
     private ObjectMapper objectMapper;
-    private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
-
 
     @PostConstruct
     public void init() {
@@ -260,28 +254,6 @@ public class RecipeDao implements IRecipeDao {
         return false;
     }
 
-
-    public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap)
-    {
-        try {
-            String jsonPayload = objectMapper.writeValueAsString(selectionMap); // regarder si le mapping est bon !
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/rejectPartial"))
-                    .header("Content-Type", "application/json")
-                    .method("PUT", HttpRequest.BodyPublishers.ofString(jsonPayload))
-                    .build();
-            LOG.info(jsonPayload);
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) return true;
-        } catch (Exception exception) {
-            LOG.error("echec de rejet API",exception);
-            exception.printStackTrace();
-        }
-        return false;
-    }
-
     @Override
     public RecipePage findRecipes(RecipeSearchCriteria criteria, ScopeEnum scope, String apiKey) throws BackendException {
         try {
@@ -331,6 +303,7 @@ public class RecipeDao implements IRecipeDao {
         addParam(params, "fullText", criteria.getFullText());
         addParam(params, "author", criteria.getAuthor());
         addParam(params, "status", criteria.getStatus());
+
         if (criteria.getSortBy() != null) {
             addParam(params, "sortBy", criteria.getSortBy().name());
         }
@@ -366,6 +339,10 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
     private String extractError(String body, String fallback) {
         try {
             var node = objectMapper.readTree(body).get("error");
@@ -373,10 +350,6 @@ public class RecipeDao implements IRecipeDao {
         } catch (Exception e) {
             return fallback;
         }
-    }
-
-    private String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     @PreDestroy

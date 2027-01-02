@@ -1,9 +1,5 @@
 window.onload =  () => {
     const checkboxes = document.querySelectorAll('.recipe-checkbox:not(:disabled)');
-
-    const batchActions = document.querySelector('.batch-actions');
-    const hasPartialSelections = batchActions?.dataset.hasPartialSelections === 'true';
-
     const selectedCountSpan = document.getElementById('selectedCount');
     const btnPublish = document.getElementById('btnPublishSelected');
     const btnReject = document.getElementById('btnRejectSelected');
@@ -13,7 +9,7 @@ window.onload =  () => {
     function updateBatchButtons() {
         const checkedCount = document.querySelectorAll('.recipe-checkbox:checked').length;
         selectedCountSpan.textContent = checkedCount;
-        btnPublish.disabled = hasPartialSelections || checkedCount === 0 ;
+        btnPublish.disabled = checkedCount === 0;
         btnReject.disabled = checkedCount === 0;
     }
 
@@ -21,7 +17,6 @@ window.onload =  () => {
     updateBatchButtons();
 
     btnPublish.addEventListener('click', () => {
-        if (btnPublish.disabled) return;
         actionInput.value = 'publish';
         form.submit();
     });

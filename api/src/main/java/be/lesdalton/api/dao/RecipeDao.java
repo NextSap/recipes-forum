@@ -16,8 +16,6 @@ import be.lesdalton.models.RecipeSearchCriteria;
 import jakarta.enterprise.context.ApplicationScoped;
 import oracle.jdbc.OracleConnection;
 import oracle.jdbc.OracleTypes;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.sql.*;
@@ -29,7 +27,6 @@ import java.util.Objects;
 
 @ApplicationScoped
 public class RecipeDao implements IRecipeDao {
-    private static final Logger LOG = LoggerFactory.getLogger(RecipeDao.class);
 
     @Override
     public boolean delete(Recipe recipe) throws BackendException {
@@ -56,7 +53,7 @@ public class RecipeDao implements IRecipeDao {
     }
 
     public boolean updateStatus(List<Integer> recipeIdList, String moderatorEmail, int statusId) throws BackendException {
-        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?, ?) }";
+        String sql = "{ call PKG_RECIPES.UPDATE_RECIPES_STATUS(?, ?, ?) }";
         Array recipeIdListArray = null;
 
         try (Connection connection = Database.getInstance().getConnection();
@@ -71,7 +68,6 @@ public class RecipeDao implements IRecipeDao {
                 statement.setArray(1, recipeIdListArray);
                 statement.setInt(2, statusId);
                 statement.setString(3, moderatorEmail);
-                statement.setString(4, "motif"); // TODO to change for the real motif
 
                 statement.execute();
                 return true;
@@ -83,135 +79,22 @@ public class RecipeDao implements IRecipeDao {
                 }
 
                 System.err.println(
-                        "RecipeDao.updateStatus - Erreur SQL [code=" + sqlException.getErrorCode()
+                        "RecipeDao.validateRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
                                 + ", state=" + sqlException.getSQLState()
                                 + "] " + sqlException.getMessage()
                 );
-                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec du changement de status des recettes en base de données");
+                throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la validation des recettes en base de données");
             }
 
         } catch (SQLException connectionException) {
             System.err.println(
-                    "RecipeDao.updateStatus - Erreur de connexion SQL [code=" + connectionException.getErrorCode()
+                    "RecipeDao.validateRecipes - Erreur de connexion SQL [code=" + connectionException.getErrorCode()
                             + ", state=" + connectionException.getSQLState()
                             + "] " + connectionException.getMessage()
             );
             throw new BackendException(ErrorCode.TECHNICAL_ERROR, "Échec de la connexion à la base de données");
         } finally {
             freeQuietly(recipeIdListArray, "recipeIdListArray");
-        }
-    }
-
-    public boolean rejectPartialRecipes(Map<Integer, ModerationSelection> selectionMap, String moderatorEmail)
-            throws BackendException {
-        if (selectionMap == null || selectionMap.isEmpty()) {
-            return true;
-        }
-
-        String sql = "{ call PKG_RECIPES.REJECT_RECIPES_PARTIAL_BULK(?, ?, ?, ?, ?, ?) }";
-        Array recipeIdsArray = null;
-        Array motifsArray = null;
-        Array invalidProdsArray = null;
-        Array invalidStepsArray = null;
-
-        try (Connection connection = Database.getInstance().getConnection();
-             CallableStatement statement = connection.prepareCall(sql)) {
-
-            try {
-                OracleConnection oracleConn = connection.unwrap(OracleConnection.class);
-
-                List<Integer> recipeIds = new ArrayList<>(selectionMap.size());
-                List<String> motifs = new ArrayList<>(selectionMap.size());
-                List<Struct> invalidProds = new ArrayList<>();
-                List<Struct> invalidSteps = new ArrayList<>();
-
-                for (Map.Entry<Integer, ModerationSelection> entry : selectionMap.entrySet()) {
-                    Integer recipeId = entry.getKey();
-                    ModerationSelection selection = entry.getValue();
-                    if (recipeId == null || selection == null) {
-                        continue;
-                    }
-
-                    recipeIds.add(recipeId);
-                    motifs.add("Rejet partiel"); // TODO to change for the real motif
-
-                    if (selection.invalidProducts() != null) {
-                        for (RecipeProduct product : selection.invalidProducts()) {
-                            if (product != null && product.getOrderNumber() != 0) {
-                                invalidProds.add(oracleConn.createStruct(
-                                        "T_REJECTED_ITEM_OBJ",
-                                        new Object[]{recipeId, product.getOrderNumber(), null}
-                                ));
-                            }
-                        }
-                    }
-
-                    if (selection.invalidSteps() != null) {
-                        for (Step step : selection.invalidSteps()) {
-                            if (step != null && step.getOrderNumber() != 0) {
-                                invalidSteps.add(oracleConn.createStruct(
-                                        "T_REJECTED_ITEM_OBJ",
-                                        new Object[]{recipeId, step.getOrderNumber(), null}
-                                ));
-                            }
-                        }
-                    }
-                }
-
-                recipeIdsArray = oracleConn.createOracleArray("T_NUM_TAB", recipeIds.toArray(new Integer[0]));
-                motifsArray = oracleConn.createOracleArray("T_VARCHAR_TAB", motifs.toArray(new String[0]));
-                invalidProdsArray = oracleConn.createOracleArray(
-                        "T_REJECTED_ITEM_TAB",
-                        invalidProds.toArray(new Struct[0])
-                );
-                invalidStepsArray = oracleConn.createOracleArray(
-                        "T_REJECTED_ITEM_TAB",
-                        invalidSteps.toArray(new Struct[0])
-                );
-
-                statement.setArray(1, recipeIdsArray);
-                statement.setString(2, moderatorEmail);
-                statement.setArray(3, motifsArray);
-                statement.setArray(4, invalidProdsArray);
-                statement.setArray(5, invalidStepsArray);
-                statement.registerOutParameter(6, Types.NUMERIC);
-
-                statement.execute();
-                return true;
-
-            } catch (SQLException sqlException) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    sqlException.addSuppressed(rollbackException);
-                }
-
-                System.err.println(
-                        "RecipeDao.rejectPartialRecipes - Erreur SQL [code=" + sqlException.getErrorCode()
-                                + ", state=" + sqlException.getSQLState()
-                                + "] " + sqlException.getMessage()
-                );
-                throw new BackendException(
-                        ErrorCode.TECHNICAL_ERROR,
-                        "Échec du rejet partiel des recettes en base de données"
-                );
-            }
-
-        } catch (SQLException connectionException) {
-            System.err.println(
-                    "RecipeDao.rejectPartialRecipes - Erreur de connexion SQL [code=" + connectionException.getErrorCode()
-                            + ", state=" + connectionException.getSQLState()
-                            + "] " + connectionException.getMessage()
-            );
-            throw new BackendException(
-                    ErrorCode.TECHNICAL_ERROR,
-                    "Échec de la connexion à la base de données"
-            );
-        } finally {
-            freeQuietly(recipeIdsArray, "recipeIdsArray");
-            freeQuietly(motifsArray, "motifsArray");
-            freeQuietly(invalidProdsArray, "invalidProdsArray");
-            freeQuietly(invalidStepsArray, "invalidStepsArray");
         }
     }
 
@@ -260,8 +143,8 @@ public class RecipeDao implements IRecipeDao {
 
                 User user = new User();
                 user.setEmail(rs.getString("user_email"));
-                user.setFirstname(rs.getString("firstname"));
-                user.setLastname(rs.getString("lastname"));
+                user.setFirstname(rs.getString("user_firstname"));
+                user.setLastname(rs.getString("user_lastname"));
                 recipe.setUser(user);
 
                 recipe.setTags(new ArrayList<>());
@@ -282,20 +165,10 @@ public class RecipeDao implements IRecipeDao {
             // RecipeProducts
             try (ResultSet rsProds = stmt.getObject(4, ResultSet.class)) {
                 while (rsProds.next()) {
-                    Product product = new Product();
-                    product.setId_product(rsProds.getInt("product_id"));
-                    product.setName(rsProds.getString("product_name"));
+                    Product product = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                    StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                    StockUnit unit = new StockUnit();
-                    unit.setId_unit(rsProds.getInt("unit_id"));
-                    unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                    RecipeProduct recipeProduct = new RecipeProduct();
-                    recipeProduct.setOrderNumber(rsProds.getInt("order_number"));
-                    recipeProduct.setProduct(product);
-                    recipeProduct.setStockUnit(unit);
-                    recipeProduct.setQuantity(rsProds.getDouble("quantity"));
-
+                    RecipeProduct recipeProduct = new RecipeProduct(product, unit, rsProds.getDouble("quantity"));
                     recipe.getRecipeProducts().add(recipeProduct);
                 }
             }
@@ -399,18 +272,10 @@ public class RecipeDao implements IRecipeDao {
                 while (rsProds.next()) {
                     Recipe r = recipeMap.get(rsProds.getInt("id_recipe"));
                     if (r != null) {
-                        Product p = new Product();
-                        p.setId_product(rsProds.getInt("product_id"));
-                        p.setName(rsProds.getString("product_name"));
+                        Product p = new Product(rsProds.getInt("product_id"), rsProds.getString("product_name"));
+                        StockUnit unit = new StockUnit(rsProds.getInt("unit_id"), rsProds.getString("unit_reference"));
 
-                        StockUnit unit = new StockUnit();
-                        unit.setId_unit(rsProds.getInt("unit_id"));
-                        unit.setUnitReference(rsProds.getString("unit_reference"));
-
-                        RecipeProduct rp = new RecipeProduct();
-                        rp.setProduct(p);
-                        rp.setStockUnit(unit);
-                        rp.setQuantity(rsProds.getDouble("quantity"));
+                        RecipeProduct rp = new RecipeProduct(p, unit, rsProds.getDouble("quantity"));
 
                         r.getRecipeProducts().add(rp);
                     }
@@ -549,8 +414,8 @@ public class RecipeDao implements IRecipeDao {
             Struct[] recipeProductsTab = new Struct[products.size()];
             for (int i = 0; i < products.size(); i++) {
                 RecipeProduct rp = products.get(i);
-                Integer productId = rp.getProduct() != null ? rp.getProduct().getId_product() : null;
-                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId_unit() : null;
+                Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
+                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
 
                 recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
                         productId,
@@ -608,7 +473,7 @@ public class RecipeDao implements IRecipeDao {
         }
     }
 
-    public boolean update(Recipe recipe) throws BackendException {
+    private boolean update(Recipe recipe) throws BackendException {
         String sql = "{ call PKG_RECIPES.UPDATE_RECIPE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
 
         Array stepsArray = null;
@@ -637,8 +502,8 @@ public class RecipeDao implements IRecipeDao {
             Struct[] recipeProductsTab = new Struct[products.size()];
             for (int i = 0; i < products.size(); i++) {
                 RecipeProduct rp = products.get(i);
-                Integer productId = rp.getProduct() != null ? rp.getProduct().getId_product() : null;
-                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId_unit() : null;
+                Integer productId = rp.getProduct() != null ? rp.getProduct().getId() : null;
+                Integer stockUnitId = rp.getStockUnit() != null ? rp.getStockUnit().getId() : null;
 
                 recipeProductsTab[i] = oracleConnection.createStruct("T_RECIPE_PRODUCT_OBJ", new Object[]{
                         productId,
