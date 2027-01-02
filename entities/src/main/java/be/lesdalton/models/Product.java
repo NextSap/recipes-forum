@@ -23,13 +23,6 @@ public class Product {
         this.name = name;
     }
 
-    public int getId() {
-        return id_product;
-    }
-
-    public void setId(int id_product) {
-        this.id_product = id_product;
-    }
 
     public int getId_product() {
         return id_product;
